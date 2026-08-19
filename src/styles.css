@@ -1,3 +1,78 @@
-/* You can add global styles to this file, and also import other style files */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
 
 @import 'tailwindcss';
+@import '@spartan-ng/brain/hlm-tailwind-preset.css';
+
+@theme {
+  --font-sans: 'Poppins', sans-serif;
+
+  --color-hmc-primary: #0ea5e9;
+  --color-hmc-primary-hover: #0284c7;
+  --color-hmc-primary-accent: #0084ff;
+  --color-hmc-background: #f8fafc;
+  --color-hmc-sidebar: #0f172a;
+  --color-hmc-critical: #ef4444;
+  --color-hmc-urgent: #f59e0b;
+  --color-hmc-standard: #10b981;
+  --color-hmc-text-main: #1e293b;
+  --color-hmc-text-muted: #64748b;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --radius: 0.625rem;
+
+    /* K-n-3iyto l-alwan lli sayebna l-foq */
+    --background: var(--color-hmc-background);
+    --foreground: var(--color-hmc-text-main);
+
+    --primary: var(--color-hmc-primary);
+    --primary-foreground: #ffffff;
+
+    --secondary: var(--color-hmc-standard);
+    --secondary-foreground: #ffffff;
+
+    --muted: #f1f5f9;
+    --muted-foreground: var(--color-hmc-text-muted);
+
+    --destructive: var(--color-hmc-critical);
+    --destructive-foreground: #ffffff;
+
+    --card: #ffffff;
+    --card-foreground: var(--color-hmc-text-main);
+    --popover: #ffffff;
+    --popover-foreground: var(--color-hmc-text-main);
+    --border: #e2e8f0;
+    --input: #e2e8f0;
+    --ring: var(--color-hmc-primary);
+  }
+
+  :root.dark {
+    color-scheme: dark;
+    --background: #0f172a;
+    --foreground: #f8fafc;
+    --card: #1e293b;
+    --card-foreground: #f8fafc;
+    --popover: #1e293b;
+    --popover-foreground: #f8fafc;
+    --primary: var(--color-hmc-primary);
+    --primary-foreground: #ffffff;
+    --secondary: var(--color-hmc-standard);
+    --secondary-foreground: #ffffff;
+    --muted: #334155;
+    --muted-foreground: #94a3b8;
+    --destructive: var(--color-hmc-critical);
+    --border: #334155;
+    --input: #334155;
+    --ring: var(--color-hmc-primary);
+  }
+
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+}
