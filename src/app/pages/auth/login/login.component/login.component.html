@@ -1,0 +1,140 @@
+<div class="min-h-screen flex w-full">
+    <div class="w-full lg:w-1/2 flex flex-col items-center justify-center bg-background p-8">
+        <div class="w-full max-w-100 space-y-6">
+            <!-- Logo HMC -->
+            <div class="flex items-center gap-3 mb-8">
+                <div class="bg-primary text-white p-2 rounded-xl">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="100 80 458 482" class="w-10 h-10">
+                        <rect x="0" y="0" width="658" height="642" rx="140" fill="#0ea5e9" />
+                        <path fill="#fff"
+                            d="M291.698 164.689c-22.226 41.169-45.871 94.193-66.257 135.932-3.116-.011-7.563-.098-12.884-.201-28.102-.548-80.587-1.57-90.57 5.737q-.163.57-.298 1.021c-.422 1.439-.605 2.065-.564 2.682.055.834.523 1.639 1.375 4.387 8.079 5.732 67.595 4.341 97.148 3.651l.041-.001.007-.002h.025c5.385-.124 9.768-.227 12.656-.259 18.264-25.042 45.548-88.207 61.952-118.657l26.975 158.304c2.414 13.841 8.922 57.002 13.284 67.653 2.466 1.657 3.235 2.333 4.124 2.572.584.161 1.218.125 2.42.056l.017-.001.043-.003.023-.002c.849-.05 1.979-.114 3.556-.145 5.02-3.523 6.153-5.497 6.769-12.115 5.507-58.88 13.417-117.842 18.598-176.711 12.132 18.977 38.607 67.364 49.486 79.945 2.712.011 6.974.067 12.297.137 30.351.397 95.216 1.243 104.367-3.292l1.811-3.183c-5.543-13.709-63.654-11.586-96.09-10.399-7.099.259-12.967.472-16.785.466-8.298-15.736-45.169-89.754-57.137-97.218-2.935.135-3.914 0-4.7.328-.852.355-1.476 1.255-4.101 3.624-2.698 9.032-3.315 18.47-4.589 27.786-5.365 39.273-8.748 79.151-14.364 118.351l-2.669-3.209c-9.932-47.411-21.543-138.05-33.436-188.237q-2.328-1.543-4.01-2.662c-3.407.387-6.639.183-8.52 3.665" />
+                        <path fill="#70a7c9"
+                            d="m337.297 430.502-1.92-2.305c.014.219.02.491.027.794.034 1.582.085 4.018 1.373 4.415.339-.733.473-.947.52-1.179.029-.139.025-.286.016-.557l-.001-.011v-.034a26 26 0 0 1-.015-1.123" />
+                        <path fill="#fff"
+                            d="M263.515 340.314c-5.408-.68-7.322-.837-12.822-.66-.028 10.243.091 22.616.219 35.86l.004.458c.328 33.419.71 72.261-1.061 96.297-7.421.007-14.912.037-22.436.066h-.202l-.112.002h-.028c-24.162.097-48.669.196-72.41-.502-.032-7.91.111-19.081.275-31.673l.005-.397.005-.383.006-.392v-.027c.436-33.46.996-76.399-1.072-94.928-3.327-2.727-4.556-2.699-7.925-2.623h-.002a68 68 0 0 1-3.971.002c-5.356 4.848-4.58 18.692-4.043 28.29v.026c.107 1.9.203 3.634.242 5.099-.013 2.764-.103 7.126-.215 12.537v.018c-.592 28.527-1.79 86.208 4.626 92.963 16.1 10.172 109.895 13.172 120.96-.307 4.83-17.802 4.136-116.412 2.126-136.924z" />
+                        <path fill="#fff"
+                            d="M505.575 430.564c.264 16.855.514 32.795.332 45.167-9.833-.037-19.938-.003-30.138.03l-.19.001-.115.001h-.275l-.036.001c-21.843.072-44.089.146-64.976-.442-.08-7.499-.001-19.01.088-32.211l.002-.274.006-.599v-.359c.236-34.149.546-78.972-1.492-95.199-4.227-2.657-5.728-2.624-9.518-2.537l-.055.002a85 85 0 0 1-4.523.011c-.006 3.501-.162 9.573-.36 17.296v.026l-.002.013v.004c-.965 37.724-2.935 114.748 6.563 124.441 6.025 6.148 20.13 5.719 29.554 5.429 1.096-.033 2.129-.063 3.08-.083 2.906-.06 7.737.012 13.635.101h.024l.208.002.276.005c22.896.346 61.211.923 66.543-4.45 11.609-11.698 9.27-75.149 8.007-109.328v-.035c-.272-7.347-.495-13.339-.516-17.17l-.307-14.325c-3.686-3.255-10.95-3.184-14.891-.479-1.933 20.738-1.405 54.338-.924 84.931v.03" />
+                        <path fill="#fff"
+                            d="M513.904 118.143c-11.701-6.47-93.906-4.869-108.532-3.68-9.263 8.202-11.764 14.949-11.492 27.828.182 8.704.035 16.22-.102 22.994v.007c-.487 24.736-.78 39.584 15.934 66.32.014-9.156-.071-19.101-.163-29.348v-.036c-.213-24.195-.438-50.068.64-71.172l95.68.084.013 61.748c0 2.307-.053 6.018-.117 10.642-.33 23.56-.992 70.798 3.146 76.6 2.555 1.856 3.19 2.593 3.977 2.831.486.145 1.028.101 2.115.013l.001-.001h.002c.53-.044 1.194-.099 2.043-.145q1.56-1.632 3.895-4.078c2.163-26.022 1.777-54.029 1.397-81.521l-.001-.054v-.025c-.212-15.215-.42-30.273-.191-44.748.197-12.7-3.149-26.507-8.245-34.259" />
+                        <path fill="#fff"
+                            d="M155.531 181.784c-.077-17.207-.139-31.403.163-37.896l94.736-.252.119 62.103c-.172 12.655 3.636 3.833 5.773-1.12l.002-.005.002-.005q.198-.453.371-.855c25.702-68.356 11.641-82.067-58.458-77.256-3.514.243-7.781.253-12.402.266h-.008c-21.689.065-51.149.155-47.289 23.985 2.056 12.689 1.153 38.885.23 65.683l-.002.036-.001.016v.091c-1.1 31.887-2.228 64.59 1.562 76.36 4.263 1.981 5.442 1.759 9.657.967h.003l.972-.183c5.027-7.801 4.759-69.164 4.57-111.935" />
+                        <path fill="#f3f9fb"
+                            d="m277.187 310.334-4.418 1.426c-.124 9.097 2.614 2.751 4.15-.809l.002-.004z" />
+                        <path fill="#0ea5e9" d="M262.402 289.78h26v40h-26z" />
+                    </svg>
+                </div>
+                <div class="flex flex-col">
+                    <span class="font-bold text-xl leading-tight text-foreground">HMC</span>
+                    <span class="text-xs text-muted-foreground leading-tight">Health Medical Connect</span>
+                </div>
+            </div>
+
+            <div class="space-y-1.5">
+                <h1 class="text-3xl font-bold tracking-tight text-foreground">Welcome back</h1>
+                <p class="text-sm text-muted-foreground">Sign in to access your workspace.</p>
+            </div>
+
+            <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="space-y-5">
+                <div class="space-y-2">
+                    <label hlmLabel for="email" class="text-foreground font-semibold">Email</label>
+                    <input hlmInput id="email" type="email" formControlName="email" placeholder="john@example.com"
+                        class="w-full h-11" />
+                </div>
+
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center">
+                        <label hlmLabel for="password" class="text-foreground font-semibold">Password</label>
+                        <a routerLink="/forgot-password" class="text-sm text-primary font-medium hover:underline">Forgot
+                            password?</a>
+                    </div>
+                    <div class="relative">
+                        <input hlmInput id="password" [type]="showPassword ? 'text' : 'password'"
+                            formControlName="password" placeholder="••••••••" class="w-full h-11 pr-10" />
+
+                        <button type="button" (click)="togglePasswordVisibility()"
+                            class="absolute inset-y-0 right-0 flex items-center pr-3 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                            tabindex="-1">
+                            <lucide-icon [name]="showPassword ? eyeOffIcon : eyeIcon" class="w-5 h-5"></lucide-icon>
+                        </button>
+                    </div>
+                </div>
+                <button hlmBtn type="submit"
+                    class="w-full h-11 bg-primary hover:bg-primary/90 text-white flex items-center justify-center gap-2 text-md">
+                    Sign in
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h14" />
+                        <path d="m12 5 7 7-7 7" />
+                    </svg>
+                </button>
+            </form>
+
+            <p class="text-sm text-center text-muted-foreground pt-4">
+                No account? <a routerLink="/register" class="text-primary font-bold hover:underline">Register</a>
+            </p>
+        </div>
+    </div>
+
+    <div
+        class="hidden lg:flex w-1/2 bg-linear-to-br from-hmc-primary via-hmc-primary-accent to-hmc-primary/80 p-12 flex-col justify-between relative overflow-hidden">
+
+        <div
+            class="absolute inset-0 opacity-20 bg-[radial-gradient(#ffffff_1.5px,transparent_1.5px)] bg-size-[28px_28px]">
+        </div>
+
+        <div class="absolute top-8 right-8 z-50">
+            <button (click)="toggleTheme()"
+                class="bg-white text-primary p-2.5 rounded-lg shadow-lg hover:scale-105 transition-transform duration-200 cursor-pointer">
+                <svg *ngIf="isDarkMode" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 2v2" />
+                    <path d="M12 20v2" />
+                    <path d="m4.93 4.93 1.41 1.41" />
+                    <path d="m17.66 17.66 1.41 1.41" />
+                    <path d="M2 12h2" />
+                    <path d="M20 12h2" />
+                    <path d="m6.34 17.66-1.41 1.41" />
+                    <path d="m19.07 4.93-1.41 1.41" />
+                </svg>
+                <svg *ngIf="!isDarkMode" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="relative z-10 my-auto pr-16 space-y-8">
+            <h2 class="text-3xl md:text-4xl font-bold text-white leading-tight tracking-tight">
+                Intelligent care, delivered in the right order.
+            </h2>
+            <p class="text-white/90 text-md max-w-md leading-relaxed">
+                Our triage engine reads reported symptoms and surfaces critical patients instantly — so clinicians spend
+                their attention where it matters most.
+            </p>
+
+            <div class="flex items-center gap-10 pt-6">
+                <div class="space-y-1">
+                    <h4 class="text-3xl font-bold text-white">142</h4>
+                    <p class="text-white/80 text-sm font-medium">Patients today</p>
+                </div>
+                <div class="w-px h-12 bg-white/30"></div>
+                <div class="space-y-1">
+                    <h4 class="text-3xl font-bold text-white">8</h4>
+                    <p class="text-white/80 text-sm font-medium">Critical alerts</p>
+                </div>
+                <div class="w-px h-12 bg-white/30"></div>
+                <div class="space-y-1">
+                    <h4 class="text-3xl font-bold text-white">2.4m</h4>
+                    <p class="text-white/80 text-sm font-medium">Avg. score time</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="relative z-10">
+            <p class="text-white/70 text-xs font-medium tracking-wide">© 2026 Health Medical Connect - University
+                Hospital</p>
+        </div>
+    </div>
+
+</div>
