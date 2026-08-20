@@ -1,59 +1,178 @@
-# HmcFrontend
+# 🏥 HMC Frontend (Health Medical Connect)
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.1.4.
+HMC Frontend is the client-side application for the **Health Medical Connect** hospital management and patient triage system. Built with **Angular (Standalone Components)**, **Tailwind CSS v4**, and **Spartan UI** for a clean, accessible, and high-performance user experience.
 
-## Development server
+---
 
-To start a local development server, run:
+## 🚀 Tech Stack
 
-```bash
-ng serve
-```
+- **Framework:** Angular (Standalone Architecture)
+- **Styling:** Tailwind CSS v4
+- **UI Components:** Spartan UI (`@spartan-ng`)
+- **Icons:** Lucide Icons (`lucide-angular`)
+- **Forms:** Angular Reactive Forms
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+---
 
-## Code scaffolding
+## 🛠️ Getting Started & Installation
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+To run this project locally, follow these steps:
 
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+### 1. Clone the repository
 
 ```bash
-ng generate --help
+git clone [https://github.com/your-username/hmc-frontend.git](https://github.com/your-username/hmc-frontend.git)
+cd hmc-frontend
 ```
 
-## Building
-
-To build the project run:
+### 2. Install dependencies
 
 ```bash
-ng build
+npm install --legacy-peer-deps
+
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+### 3. Run the development server
 
 ```bash
-ng test
+npm start
+
 ```
 
-## Running end-to-end tests
+Open your browser and navigate to `http://localhost:4200/`. The app will automatically reload if you change any of the source files.
 
-For end-to-end (e2e) testing, run:
+---
+
+## 🏛️ Project Architecture & Folder Structure
+
+We follow a clean, scalable, and modular folder structure designed for enterprise-grade Angular applications using Standalone Components:
+
+```text
+src/
+├── app/
+│   ├── core/               # 🔒 Core features (Singletons, Auth Services, Guards, Interceptors)
+│   │   ├── auth/           # Authentication logic & tokens
+│   │   └── interceptors/   # Global HTTP interceptors
+│   │
+│   ├── data/               # 🌍 Data contracts (TypeScript Models & Enums)
+│   │   ├── models/         # Interfaces (User, Patient, Triage, etc.)
+│   │   └── enums/          # Application enums and roles
+│   │
+│   ├── layouts/            # 🏗️ Application layout structures
+│   │   ├── auth-layout/    # Layout for Login / Register / Forgot Password
+│   │   └── main-layout/    # Dashboard layout (Sidenav, Header, Content)
+│   │
+│   ├── pages/              # 📄 Routed view components
+│   │   └── auth/           # Login, Register, Forgot Password components
+│   │
+│   ├── shared/             # 🛠️ Shared UI components, directives, and pipes
+│   │   ├── components/     # Reusable widgets (Spinners, Modals, Tables)
+│   │   ├── directives/     # Custom directives (e.g., Role-based access)
+│   │   └── pipes/          # Custom formatting pipes
+│   │
+│   ├── app.config.ts       # Global application configuration (Providers, HttpClient)
+│   └── app.routes.ts       # Centralized routing definitions
+│
+├── assets/                 # 🖼️ Static assets (Images, Global Icons, Fonts)
+├── libs/                   # 🧩 Spartan UI headless primitives & UI library
+└── styles.css              # 🎨 Global Tailwind CSS v4 setup & theme variables
+
+```
+
+---
+
+## 🧩 Spartan UI Integration & Usage Guide
+
+In this project, we use **Spartan UI** primitives to build accessible, headless-styled components powered by Tailwind CSS.
+
+### 1. Buttons (`hlmBtn`)
+
+```typescript
+import { Component } from '@angular/core';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+
+@Component({
+  selector: 'app-example',
+  standalone: true,
+  imports: [HlmButtonImports],
+  template: `<button hlmBtn variant="default" class="w-full">Click Me</button>`
+})
+
+```
+
+### 2. Inputs & Labels (`hlmInput` & `hlmLabel`)
+
+```typescript
+import { Component } from '@angular/core';
+import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmLabelImports } from '@spartan-ng/helm/label';
+
+@Component({
+  selector: 'app-example-form',
+  standalone: true,
+  imports: [HlmInputImports, HlmLabelImports],
+  template: `
+    <div class="space-y-2">
+      <label hlmLabel for="email">Email Address</label>
+      <input hlmInput id="email" type="email" placeholder="john@example.com" class="w-full" />
+    </div>
+  `
+})
+
+```
+
+---
+
+## 👥 Git Workflow & Conventional Commits
+
+We follow a strict **GitHub Flow** with feature branches and pull requests. Each task or feature is developed in its own isolated branch and merged into the **`staging`** branch first.
+
+### Step-by-Step Task Development Workflow:
+
+1. **Create a feature branch from `staging` (or `main`):**
 
 ```bash
-ng e2e
+git checkout staging
+git pull origin staging
+git checkout -b feature/your-feature-name
+
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+2. **Commit your changes logically (Atomic Commits) using Conventional Commits:**
 
-## Additional Resources
+```bash
+git add src/app/pages/auth/login/
+git commit -m "feat(auth): implement login page UI with show/hide password"
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+```
+
+3. **Push your branch to GitHub:**
+
+```bash
+git push -u origin feature/your-feature-name
+
+```
+
+4. **Open a Pull Request (PR):**
+
+- Go to GitHub and open a Pull Request targeting the **`staging`** branch.
+- Review changes, test integration, and merge once approved.
+
+### Commit Message Format
+
+```text
+<type>(<scope>): <short description>
+
+```
+
+### Allowed Types:
+
+- `feat`: A new feature (e.g., `feat(auth): add login page UI`)
+- `fix`: A bug fix (e.g., `fix(auth): resolve password toggle issue`)
+- `chore`: Maintenance, config changes, or dependencies (e.g., `chore: setup tailwind and spartan ui`)
+- `refactor`: Code change that neither fixes a bug nor adds a feature
+- `style`: Changes that do not affect the meaning of the code (formatting, white-space, etc.)
+
+---
+
+© 2026 Health Medical Connect - University Hospital. All rights reserved.
