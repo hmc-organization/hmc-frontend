@@ -1,5 +1,5 @@
 <div class="min-h-screen flex w-full">
-    <div class="w-full lg:w-1/2 flex flex-col items-center justify-center bg-background p-8">
+    <div class="w-full lg:w-1/2 flex flex-col items-center justify-center bg-background p-8 relative">
         <div class="w-full max-w-100 space-y-6">
             <!-- Logo HMC -->
             <div class="flex items-center gap-3 mb-8">
@@ -38,7 +38,19 @@
                 <div class="space-y-2">
                     <label hlmLabel for="email" class="text-foreground font-semibold">Email</label>
                     <input hlmInput id="email" type="email" formControlName="email" placeholder="john@example.com"
-                        class="w-full h-11" />
+                        class="w-full h-11"
+                        [ngClass]="{'border-red-500 focus-visible:ring-red-500': email?.invalid && (email?.dirty || email?.touched)}" />
+
+                    @if (email?.invalid && (email?.dirty || email?.touched)) {
+                    <div class="text-red-500 text-xs mt-1">
+                        @if (email?.errors?.['required']) {
+                        <span>Email is required.</span>
+                        }
+                        @if (email?.errors?.['email'] || email?.errors?.['pattern']) {
+                        <span>Please enter a valid email address.</span>
+                        }
+                    </div>
+                    }
                 </div>
 
                 <div class="space-y-2">
@@ -49,7 +61,8 @@
                     </div>
                     <div class="relative">
                         <input hlmInput id="password" [type]="showPassword ? 'text' : 'password'"
-                            formControlName="password" placeholder="••••••••" class="w-full h-11 pr-10" />
+                            formControlName="password" placeholder="••••••••" class="w-full h-11 pr-10"
+                            [ngClass]="{'border-red-500 focus-visible:ring-red-500': password?.invalid && (password?.dirty || password?.touched)}" />
 
                         <button type="button" (click)="togglePasswordVisibility()"
                             class="absolute inset-y-0 right-0 flex items-center pr-3 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
@@ -57,15 +70,37 @@
                             <lucide-icon [name]="showPassword ? eyeOffIcon : eyeIcon" class="w-5 h-5"></lucide-icon>
                         </button>
                     </div>
+
+                    @if (password?.invalid && (password?.dirty || password?.touched)) {
+                    <div class="text-red-500 text-xs mt-1 flex flex-col">
+                        @if (password?.errors?.['required']) {
+                        <span>Password is required.</span>
+                        }
+                        @if (password?.errors?.['minlength']) {
+                        <span>Password must be at least 8 characters.</span>
+                        }
+                        @if (password?.errors?.['pattern']) {
+                        <span>Unauthorized characters (&lt; or &gt;) are not allowed.</span>
+                        }
+                    </div>
+                    }
                 </div>
-                <button hlmBtn type="submit"
-                    class="w-full h-11 bg-primary hover:bg-primary/90 text-white flex items-center justify-center gap-2 text-md">
+
+                <button hlmBtn type="submit" [disabled]="loginForm.invalid || isLoading()"
+                    class="w-full h-11 bg-primary hover:bg-primary/90 text-white flex items-center justify-center gap-2 text-md disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed">
+
+                    @if (isLoading()) {
+                    <lucide-icon [name]="loaderIcon" class="w-5 h-5 animate-spin"></lucide-icon>
+                    Signing in...
+                    } @else {
                     Sign in
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M5 12h14" />
                         <path d="m12 5 7 7-7 7" />
                     </svg>
+                    }
+
                 </button>
             </form>
 
@@ -77,7 +112,6 @@
 
     <div
         class="hidden lg:flex w-1/2 bg-linear-to-br from-hmc-primary via-hmc-primary-accent to-hmc-primary/80 p-12 flex-col justify-between relative overflow-hidden">
-
         <div
             class="absolute inset-0 opacity-20 bg-[radial-gradient(#ffffff_1.5px,transparent_1.5px)] bg-size-[28px_28px]">
         </div>
@@ -85,8 +119,10 @@
         <div class="absolute top-8 right-8 z-50">
             <button (click)="toggleTheme()"
                 class="bg-white text-primary p-2.5 rounded-lg shadow-lg hover:scale-105 transition-transform duration-200 cursor-pointer">
-                <svg *ngIf="isDarkMode" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
-                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+
+                @if (isDarkMode) {
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="4" />
                     <path d="M12 2v2" />
                     <path d="M12 20v2" />
@@ -97,10 +133,13 @@
                     <path d="m6.34 17.66-1.41 1.41" />
                     <path d="m19.07 4.93-1.41 1.41" />
                 </svg>
-                <svg *ngIf="!isDarkMode" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
-                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                } @else {
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
                 </svg>
+                }
+
             </button>
         </div>
 
@@ -136,5 +175,4 @@
                 Hospital</p>
         </div>
     </div>
-
 </div>

@@ -1,11 +1,13 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { LucideAngularModule, Eye, EyeOff } from 'lucide-angular';
+import { LucideAngularModule, Eye, EyeOff, LoaderCircle } from 'lucide-angular';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
+import { AuthService } from '../../../../core/services/auth';
+import { toast } from '@spartan-ng/brain/sonner';
 
 @Component({
   selector: 'app-login',
@@ -23,17 +25,35 @@ import { HlmLabelImports } from '@spartan-ng/helm/label';
 })
 export class LoginComponent implements OnInit {
   private fb = inject(FormBuilder);
+  private authService = inject(AuthService);
+  private router = inject(Router);
 
   isDarkMode = false;
-
   showPassword = false;
+  isLoading = signal(false);
+
   readonly eyeIcon = Eye;
   readonly eyeOffIcon = EyeOff;
+  readonly loaderIcon = LoaderCircle;
 
   loginForm: FormGroup = this.fb.group({
-    email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(6)]],
+    email: [
+      '',
+      [
+        Validators.required,
+        Validators.email,
+        Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/),
+      ],
+    ],
+    password: ['', [Validators.required, Validators.minLength(8), Validators.pattern(/^[^<>]*$/)]],
   });
+
+  get email() {
+    return this.loginForm.get('email');
+  }
+  get password() {
+    return this.loginForm.get('password');
+  }
 
   ngOnInit() {
     if (typeof window !== 'undefined') {
@@ -64,9 +84,23 @@ export class LoginComponent implements OnInit {
 
   onSubmit() {
     if (this.loginForm.valid) {
-      console.log('Login credentials:', this.loginForm.value);
+      this.isLoading.set(true);
+
+      this.authService.login(this.loginForm.value).subscribe({
+        next: (response) => {
+          this.isLoading.set(false);
+          toast.success(response.message);
+          this.authService.saveToken(response.data.token);
+        },
+        error: (err) => {
+          this.isLoading.set(false);
+          const errorMsg = err.error?.message || 'An error occurred. Please try again.';
+          toast.error(errorMsg);
+        },
+      });
     } else {
       this.loginForm.markAllAsTouched();
+      toast.warning('Please fill in all required fields correctly.');
     }
   }
 }

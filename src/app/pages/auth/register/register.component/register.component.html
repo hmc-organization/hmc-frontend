@@ -1,11 +1,9 @@
 <div class="min-h-screen flex w-full">
     <div
         class="hidden lg:flex w-1/2 bg-linear-to-br from-hmc-primary via-hmc-primary-accent to-hmc-primary/80 p-12 flex-col justify-between relative overflow-hidden">
-
         <div
             class="absolute inset-0 opacity-20 bg-[radial-gradient(#ffffff_1.5px,transparent_1.5px)] bg-size-[28px_28px]">
         </div>
-
         <div class="relative z-10 my-auto pr-16 space-y-8">
             <h2 class="text-3xl md:text-4xl font-bold text-white leading-tight tracking-tight">
                 Intelligent care, delivered in the right order.
@@ -14,7 +12,6 @@
                 Our triage engine reads reported symptoms and surfaces critical patients instantly — so clinicians spend
                 their attention where it matters most.
             </p>
-
             <div class="flex items-center gap-10 pt-6">
                 <div class="space-y-1">
                     <h4 class="text-3xl font-bold text-white">142</h4>
@@ -32,7 +29,6 @@
                 </div>
             </div>
         </div>
-
         <div class="relative z-10">
             <p class="text-white/70 text-xs font-medium tracking-wide">© 2026 Health Medical Connect - University
                 Hospital</p>
@@ -44,8 +40,9 @@
         <div class="absolute top-8 right-8 z-50">
             <button (click)="toggleTheme()"
                 class="bg-white text-primary p-2.5 rounded-lg shadow-lg hover:scale-105 transition-transform duration-200 cursor-pointer">
-                <svg *ngIf="isDarkMode" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
-                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                @if (isDarkMode) {
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="4" />
                     <path d="M12 2v2" />
                     <path d="M12 20v2" />
@@ -56,15 +53,16 @@
                     <path d="m6.34 17.66-1.41 1.41" />
                     <path d="m19.07 4.93-1.41 1.41" />
                 </svg>
-                <svg *ngIf="!isDarkMode" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
-                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                } @else {
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
                 </svg>
+                }
             </button>
         </div>
 
         <div class="w-full max-w-110 space-y-6 my-8">
-            <!-- Logo HMC -->
             <div class="flex items-center gap-3 mb-8">
                 <div class="bg-primary text-white p-2 rounded-xl">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="100 80 458 482" class="w-10 h-10">
@@ -98,48 +96,135 @@
             </div>
 
             <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="space-y-4">
-
-                <div class="space-y-2">
-                    <label hlmLabel for="fullName" class="text-foreground font-semibold">Full Name</label>
-                    <input hlmInput id="fullName" type="text" formControlName="fullName" placeholder="John Doe"
-                        class="w-full h-11" />
+                <div class="flex gap-4">
+                    <div class="space-y-2 w-1/2">
+                        <label hlmLabel for="firstName" class="text-foreground font-semibold">First Name</label>
+                        <input hlmInput id="firstName" type="text" formControlName="firstName" placeholder="John"
+                            class="w-full h-11"
+                            [ngClass]="{'border-red-500 focus-visible:ring-red-500': firstName?.invalid && (firstName?.dirty || firstName?.touched)}" />
+                        @if (firstName?.invalid && (firstName?.dirty || firstName?.touched)) {
+                        <div class="text-red-500 text-xs mt-1">
+                            @if (firstName?.errors?.['required']) { <span>First Name is required.</span> }
+                        </div>
+                        }
+                    </div>
+                    <div class="space-y-2 w-1/2">
+                        <label hlmLabel for="lastName" class="text-foreground font-semibold">Last Name</label>
+                        <input hlmInput id="lastName" type="text" formControlName="lastName" placeholder="Doe"
+                            class="w-full h-11"
+                            [ngClass]="{'border-red-500 focus-visible:ring-red-500': lastName?.invalid && (lastName?.dirty || lastName?.touched)}" />
+                        @if (lastName?.invalid && (lastName?.dirty || lastName?.touched)) {
+                        <div class="text-red-500 text-xs mt-1">
+                            @if (lastName?.errors?.['required']) { <span>Last Name is required.</span> }
+                        </div>
+                        }
+                    </div>
                 </div>
 
                 <div class="flex gap-4">
                     <div class="space-y-2 w-1/2">
                         <label hlmLabel for="cin" class="text-foreground font-semibold">National ID (CIN)</label>
                         <input hlmInput id="cin" type="text" formControlName="cin" placeholder="AB123456"
-                            class="w-full h-11 uppercase" />
+                            class="w-full h-11 uppercase"
+                            [ngClass]="{'border-red-500 focus-visible:ring-red-500': cin?.invalid && (cin?.dirty || cin?.touched)}" />
+                        @if (cin?.invalid && (cin?.dirty || cin?.touched)) {
+                        <div class="text-red-500 text-xs mt-1">
+                            @if (cin?.errors?.['required']) { <span>CIN is required.</span> }
+                        </div>
+                        }
                     </div>
+
                     <div class="space-y-2 w-1/2">
                         <label hlmLabel for="dateOfBirth" class="text-foreground font-semibold">Date of Birth</label>
-                        <input hlmInput id="dateOfBirth" type="date" formControlName="dateOfBirth"
-                            class="w-full h-11 text-muted-foreground" />
+                        <input hlmInput id="dateOfBirth" type="date" formControlName="dateOfBirth" [max]="todayDate"
+                            class="w-full h-11 text-muted-foreground cursor-pointer"
+                            [ngClass]="{'border-red-500 focus-visible:ring-red-500': dateOfBirth?.invalid && (dateOfBirth?.dirty || dateOfBirth?.touched)}" />
+                        @if (dateOfBirth?.invalid && (dateOfBirth?.dirty || dateOfBirth?.touched)) {
+                        <div class="text-red-500 text-xs mt-1 flex flex-col">
+                            @if (dateOfBirth?.errors?.['required']) { <span>Date of Birth is required.</span> }
+                            @if (dateOfBirth?.errors?.['futureDate']) { <span>Date cannot be in the future.</span> }
+                        </div>
+                        }
                     </div>
                 </div>
 
                 <div class="flex gap-4">
                     <div class="space-y-2 w-1/2">
-                        <label hlmLabel for="email" class="text-foreground font-semibold">Email</label>
-                        <input hlmInput id="email" type="email" formControlName="email" placeholder="john@example.com"
-                            class="w-full h-11" />
+                        <label hlmLabel for="phone" class="text-foreground font-semibold">Phone</label>
+                        <input hlmInput id="phone" type="tel" formControlName="phone" placeholder="+212612345678"
+                            class="w-full h-11"
+                            [ngClass]="{'border-red-500 focus-visible:ring-red-500': phone?.invalid && (phone?.dirty || phone?.touched)}" />
+                        @if (phone?.invalid && (phone?.dirty || phone?.touched)) {
+                        <div class="text-red-500 text-xs mt-1 flex flex-col">
+                            @if (phone?.errors?.['required']) { <span>Phone is required.</span> }
+                            @if (phone?.errors?.['pattern']) { <span>Invalid Moroccan phone number (+212... or
+                                06/07...).</span> }
+                        </div>
+                        }
                     </div>
                     <div class="space-y-2 w-1/2">
-                        <label hlmLabel for="phone" class="text-foreground font-semibold">Phone</label>
-                        <input hlmInput id="phone" type="tel" formControlName="phone" placeholder="+212 6 12 34 56 78"
-                            class="w-full h-11" />
+                        <label hlmLabel for="gender" class="text-foreground font-semibold">Gender</label>
+                        <div>
+                            <hlm-select formControlName="gender" class="w-full">
+                                <hlm-select-trigger class="w-full !h-11">
+                                    <hlm-select-value placeholder="Select Gender" />
+                                </hlm-select-trigger>
+                                <hlm-select-content *hlmSelectPortal>
+                                    <hlm-select-group>
+                                        <hlm-select-label>Gender</hlm-select-label>
+                                        <hlm-select-item value="MALE">Male</hlm-select-item>
+                                        <hlm-select-item value="FEMALE">Female</hlm-select-item>
+                                    </hlm-select-group>
+                                </hlm-select-content>
+                            </hlm-select>
+                        </div>
                     </div>
                 </div>
 
                 <div class="space-y-2">
-                    <label hlmLabel for="password" class="text-foreground font-semibold">Password</label>
-                    <input hlmInput id="password" type="password" formControlName="password" placeholder="••••••••"
-                        class="w-full h-11" />
+                    <label hlmLabel for="email" class="text-foreground font-semibold">Email</label>
+                    <input hlmInput id="email" type="email" formControlName="email" placeholder="john@example.com"
+                        class="w-full h-11"
+                        [ngClass]="{'border-red-500 focus-visible:ring-red-500': email?.invalid && (email?.dirty || email?.touched)}" />
+                    @if (email?.invalid && (email?.dirty || email?.touched)) {
+                    <div class="text-red-500 text-xs mt-1">
+                        @if (email?.errors?.['required']) { <span>Email is required.</span> }
+                        @if (email?.errors?.['email'] || email?.errors?.['pattern']) { <span>Please enter a valid
+                            email.</span> }
+                    </div>
+                    }
                 </div>
 
-                <button hlmBtn type="submit"
-                    class="w-full h-11 bg-primary hover:bg-primary/90 text-white flex items-center justify-center gap-2 text-md mt-4">
+                <div class="space-y-2">
+                    <label hlmLabel for="password" class="text-foreground font-semibold">Password</label>
+                    <div class="relative">
+                        <input hlmInput id="password" [type]="showPassword ? 'text' : 'password'"
+                            formControlName="password" placeholder="••••••••" class="w-full h-11 pr-10"
+                            [ngClass]="{'border-red-500 focus-visible:ring-red-500': password?.invalid && (password?.dirty || password?.touched)}" />
+                        <button type="button" (click)="togglePasswordVisibility()"
+                            class="absolute inset-y-0 right-0 flex items-center pr-3 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                            tabindex="-1">
+                            <lucide-icon [name]="showPassword ? eyeOffIcon : eyeIcon" class="w-5 h-5"></lucide-icon>
+                        </button>
+                    </div>
+                    @if (password?.invalid && (password?.dirty || password?.touched)) {
+                    <div class="text-red-500 text-xs mt-1 flex flex-col">
+                        @if (password?.errors?.['required']) { <span>Password is required.</span> }
+                        @if (password?.errors?.['minlength']) { <span>Password must be at least 8 characters.</span> }
+                        @if (password?.errors?.['pattern']) { <span>Unauthorized characters (&lt; or &gt;) are not
+                            allowed.</span> }
+                    </div>
+                    }
+                </div>
+
+                <button hlmBtn type="submit" [disabled]="registerForm.invalid || isLoading()"
+                    class="w-full h-11 bg-primary hover:bg-primary/90 text-white flex items-center justify-center gap-2 text-md mt-4 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                    @if (isLoading()) {
+                    <lucide-icon [name]="loaderIcon" class="w-5 h-5 animate-spin"></lucide-icon>
+                    Creating account...
+                    } @else {
                     Create account
+                    }
                 </button>
             </form>
 
@@ -148,5 +233,4 @@
             </p>
         </div>
     </div>
-
 </div>
