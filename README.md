@@ -1,12 +1,17 @@
 # 🏥 HMC Frontend (Health Medical Connect)
 
-HMC Frontend is the client-side application for the **Health Medical Connect** hospital management and patient triage system. Built with **Angular (Standalone Components)**, **Tailwind CSS v4**, and **Spartan UI** for a clean, accessible, and high-performance user experience.
+HMC Frontend is the client-side application for the **Health Medical Connect** hospital management and patient triage system. Built with **Angular 22 (Standalone Components)**, **Tailwind CSS v4**, and **Spartan UI** for a clean, accessible, and high-performance user experience.
 
 ---
 
-## 🚀 Tech Stack
+## 🚀 Tech Stack & Prerequisites
 
-- **Framework:** Angular (Standalone Architecture)
+Before you begin, ensure you have the following installed on your machine:
+
+- **Node.js:** `v24.18.0` (or compatible LTS version)
+- **npm:** `v11.16.0` (or later)
+- **Angular CLI:** `v22.1.4`
+- **Framework:** Angular `v22.1.2` (Standalone Architecture)
 - **Styling:** Tailwind CSS v4
 - **UI Components:** Spartan UI (`@spartan-ng`)
 - **Icons:** Lucide Icons (`lucide-angular`)
@@ -23,6 +28,7 @@ To run this project locally, follow these steps:
 ```bash
 git clone [https://github.com/your-username/hmc-frontend.git](https://github.com/your-username/hmc-frontend.git)
 cd hmc-frontend
+
 ```
 
 ### 2. Install dependencies
@@ -32,7 +38,20 @@ npm install --legacy-peer-deps
 
 ```
 
-### 3. Run the development server
+### 3. Configure Environment Variables (Backend Connection)
+
+By default, the application connects to the local Spring Boot backend. Ensure you configure your environment files based on where your backend is running.
+
+Navigate to `src/environments/` and update `environment.development.ts` (and production config if needed):
+
+```typescript
+export const environment = {
+  production: false,
+  apiUrl: 'http://localhost:8080/api', // Change this if your backend runs on a different port or server
+};
+```
+
+### 4. Run the development server
 
 ```bash
 npm start
@@ -63,7 +82,8 @@ src/
 │   │   └── main-layout/    # Dashboard layout (Sidenav, Header, Content)
 │   │
 │   ├── pages/              # 📄 Routed view components
-│   │   └── auth/           # Login, Register, Forgot Password components
+│   │   ├── auth/           # Login, Register, Forgot Password components
+│   │   └── landing/        # Home Landing Page component
 │   │
 │   ├── shared/             # 🛠️ Shared UI components, directives, and pipes
 │   │   ├── components/     # Reusable widgets (Spinners, Modals, Tables)
@@ -129,7 +149,7 @@ We follow a strict **GitHub Flow** with feature branches and pull requests. Each
 
 ### Step-by-Step Task Development Workflow:
 
-1. **Create a feature branch from `staging` (or `main`):**
+1. **Create a feature branch from `staging`:**
 
 ```bash
 git checkout staging
