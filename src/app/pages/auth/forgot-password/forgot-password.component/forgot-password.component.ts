@@ -1,11 +1,14 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { LucideAngularModule, Key, KeyRound } from 'lucide-angular';
+import { LucideAngularModule, KeyRound, LoaderCircle } from 'lucide-angular';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
+import { AuthService } from '../../../../core/services/auth';
+import { toast } from '@spartan-ng/brain/sonner';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-forgot-password',
@@ -23,14 +26,22 @@ import { HlmLabelImports } from '@spartan-ng/helm/label';
 })
 export class ForgotPasswordComponent implements OnInit {
   private fb = inject(FormBuilder);
+  private authService = inject(AuthService);
+
   isDarkMode = false;
   isSubmitted = false;
+  isLoading = signal(false);
 
   readonly keyIcon = KeyRound;
+  readonly loaderIcon = LoaderCircle;
 
   forgotForm: FormGroup = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
   });
+
+  get email() {
+    return this.forgotForm.get('email');
+  }
 
   ngOnInit() {
     if (typeof window !== 'undefined') {
@@ -57,8 +68,22 @@ export class ForgotPasswordComponent implements OnInit {
 
   onSubmit() {
     if (this.forgotForm.valid) {
-      this.isSubmitted = true;
-      console.log('Demande de réinitialisation envoyée pour :', this.forgotForm.value.email);
+      this.isLoading.set(true);
+      const emailValue = this.forgotForm.value.email;
+
+      this.authService
+        .forgotPassword(emailValue)
+        .pipe(finalize(() => this.isLoading.set(false)))
+        .subscribe({
+          next: () => {
+            this.isSubmitted = true;
+            toast.success('Reset link sent to your email!');
+          },
+          error: (err) => {
+            const errorMsg = err.error?.message || 'Failed to send reset link. Try again.';
+            toast.error(errorMsg);
+          },
+        });
     } else {
       this.forgotForm.markAllAsTouched();
     }
