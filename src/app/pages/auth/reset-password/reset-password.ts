@@ -6,9 +6,9 @@ import { LucideAngularModule, Eye, EyeOff, LoaderCircle } from 'lucide-angular';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
-import { AuthService } from '../../../../core/services/auth';
 import { toast } from '@spartan-ng/brain/sonner';
 import { finalize } from 'rxjs';
+import { AuthService } from '../../../core/services/auth';
 
 @Component({
   selector: 'app-reset-password',
@@ -22,7 +22,7 @@ import { finalize } from 'rxjs';
     HlmInputImports,
     HlmLabelImports,
   ],
-  templateUrl: './reset-password.component.html',
+  templateUrl: './reset-password.html',
 })
 export class ResetPasswordComponent implements OnInit {
   private fb = inject(FormBuilder);

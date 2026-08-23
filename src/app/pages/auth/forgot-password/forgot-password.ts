@@ -6,7 +6,7 @@ import { LucideAngularModule, KeyRound, LoaderCircle } from 'lucide-angular';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
-import { AuthService } from '../../../../core/services/auth';
+import { AuthService } from '../../../core/services/auth';
 import { toast } from '@spartan-ng/brain/sonner';
 import { finalize } from 'rxjs';
 
@@ -22,7 +22,7 @@ import { finalize } from 'rxjs';
     HlmInputImports,
     HlmLabelImports,
   ],
-  templateUrl: './forgot-password.component.html',
+  templateUrl: './forgot-password.html',
 })
 export class ForgotPasswordComponent implements OnInit {
   private fb = inject(FormBuilder);
