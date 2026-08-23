@@ -7,7 +7,6 @@ export const roleGuard: CanActivateFn = (route, state) => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
-  // Njbdou l-Adwar li m-smou7 liha mn route data
   const expectedRoles = route.data['roles'] as Array<string>;
   const user = authService.getCurrentUser();
 

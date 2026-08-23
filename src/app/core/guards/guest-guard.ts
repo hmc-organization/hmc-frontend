@@ -7,7 +7,7 @@ export const guestGuard: CanActivateFn = (route, state) => {
   const router = inject(Router);
 
   if (authService.getToken()) {
-    router.navigate(['/dashboard']); // Rak deja m-connecté
+    router.navigate(['/dashboard']);
     return false;
   }
   return true;

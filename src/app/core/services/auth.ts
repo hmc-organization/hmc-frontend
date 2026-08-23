@@ -18,13 +18,10 @@ export class AuthService {
     return this.http.post(`${this.apiUrl}/register`, userData);
   }
 
-  // 🔥 ZEDNA FORGOT PASSWORD
   forgotPassword(email: string): Observable<any> {
-    // K-n-siftou l-email f body (wla kima tsnaha l-controller dyalek f Spring Boot)
     return this.http.post(`${this.apiUrl}/forgot-password`, { email });
   }
 
-  // 🔥 ZEDNA RESET PASSWORD
   resetPassword(token: string, newPassword: string): Observable<any> {
     return this.http.post(`${this.apiUrl}/reset-password`, { token, newPassword });
   }
@@ -55,7 +52,7 @@ export class AuthService {
         id: decodedToken.id,
         name: `${decodedToken.firstName || ''} ${decodedToken.lastName || ''}`.trim() || 'HMC User',
         email: decodedToken.email || decodedToken.sub,
-        role: decodedToken.role || 'RESPONSABLE_IT', // Fallback l t-tajarib
+        role: decodedToken.role || 'RESPONSABLE_IT',
       };
     } catch (error) {
       console.error('Error decoding token', error);

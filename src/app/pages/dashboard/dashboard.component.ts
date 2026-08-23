@@ -5,8 +5,7 @@ import { AuthService } from '../../core/services/auth';
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  templateUrl: './dashboard.html',
-  styleUrl: './dashboard.css',
+  templateUrl: './dashboard.component.html',
 })
 export class DashboardComponent {
   private authService = inject(AuthService);
