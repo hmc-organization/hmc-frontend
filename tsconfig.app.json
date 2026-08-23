@@ -3,6 +3,12 @@
   "compilerOptions": {
     "types": []
   },
-  "include": ["src/**/*.ts", "libs/ui/**/src/**/*.ts"],
-  "exclude": ["src/**/*.spec.ts"]
+  "include": [
+    "src/**/*.ts",
+    "libs/ui/**/src/**/*.ts",
+    "src/app/shared/components/**/src/**/*.ts"
+  ],
+  "exclude": [
+    "src/**/*.spec.ts"
+  ]
 }
