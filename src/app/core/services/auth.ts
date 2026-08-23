@@ -41,4 +41,25 @@ export class AuthService {
     }
     return null;
   }
+
+  getCurrentUser(): any {
+    if (typeof window === 'undefined') return null;
+    const token = this.getToken();
+    if (!token) return null;
+
+    try {
+      const payload = token.split('.')[1];
+      const decodedToken = JSON.parse(atob(payload));
+
+      return {
+        id: decodedToken.id,
+        name: `${decodedToken.firstName || ''} ${decodedToken.lastName || ''}`.trim() || 'HMC User',
+        email: decodedToken.email || decodedToken.sub,
+        role: decodedToken.role || 'RESPONSABLE_IT', // Fallback l t-tajarib
+      };
+    } catch (error) {
+      console.error('Error decoding token', error);
+      return null;
+    }
+  }
 }
