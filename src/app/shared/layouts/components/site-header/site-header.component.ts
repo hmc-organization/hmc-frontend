@@ -1,0 +1,13 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { HlmBreadcrumbImports } from '@spartan-ng/helm/breadcrumb';
+import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
+import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
+
+@Component({
+  selector: 'spartan-site-header-inset',
+  standalone: true,
+  imports: [HlmSidebarImports, HlmSeparatorImports, HlmBreadcrumbImports],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './site-header.component.html',
+})
+export class SiteHeaderComponent {}

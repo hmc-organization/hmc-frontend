@@ -1,0 +1,52 @@
+@let u = user();
+<ul hlmSidebarMenu class="px-0 pb-2">
+    <li hlmSidebarMenuItem>
+        <button hlmSidebarMenuButton size="lg" [hlmDropdownMenuTrigger]="menu" [side]="_menuSide()" align="end"
+            class="cursor-pointer">
+            <hlm-avatar class="rounded-full bg-primary text-white font-bold text-xs flex items-center justify-center">
+                <span>{{ initials() }}</span>
+            </hlm-avatar>
+            <div class="grid flex-1 text-left text-sm leading-tight">
+                <span class="truncate font-semibold capitalize">{{ u.name}}</span>
+                <span class="truncate text-[10px] text-slate-500">{{ u.email }}</span>
+            </div>
+            <lucide-icon [img]="chevronsIcon"
+                class="ml-auto size-4 text-slate-500 shrink-0 group-data-[collapsible=icon]:hidden"></lucide-icon>
+        </button>
+    </li>
+</ul>
+
+<ng-template #menu>
+    <hlm-dropdown-menu class="min-w-64 rounded-2xl shadow-2xl bg-[#0B1120] border-sidebar-border text-slate-200 p-2">
+        <hlm-dropdown-menu-label class="p-2">
+            <div class="flex items-center gap-3 text-left">
+                <hlm-avatar
+                    class="rounded-full bg-primary text-white size-10 font-bold text-sm flex items-center justify-center shrink-0">
+                    <span hlmAvatarFallback>{{ initials() }}</span>
+                </hlm-avatar>
+                <div class="grid flex-1 text-left leading-tight">
+                    <span class="truncate font-bold capitalize text-white text-[14px]">{{ u.name }}</span>
+                    <span class="truncate text-[11px] text-slate-400">{{ u.email }}</span>
+                </div>
+            </div>
+        </hlm-dropdown-menu-label>
+
+        <hlm-dropdown-menu-separator class="bg-sidebar-border my-1" />
+
+        <hlm-dropdown-menu-group class="space-y-1">
+            <button hlmDropdownMenuItem routerLink="/settings"
+                class="cursor-pointer font-medium py-2.5 px-3 rounded-xl hover:bg-sidebar-accent text-slate-300 hover:text-white transition-colors">
+                <lucide-icon [img]="badgeCheckIcon" hlmMenuIcon class="text-slate-400 size-4 mr-3"></lucide-icon>
+                Account Profile
+            </button>
+        </hlm-dropdown-menu-group>
+
+        <hlm-dropdown-menu-separator class="bg-sidebar-border my-1" />
+
+        <button hlmDropdownMenuItem (click)="authService.logout()"
+            class="cursor-pointer font-medium py-2.5 px-3 rounded-xl text-red-500 hover:text-red-400 hover:bg-red-500/10 transition-colors">
+            <lucide-icon [img]="logOutIcon" hlmMenuIcon class="text-red-500 size-4 mr-3"></lucide-icon>
+            Log out
+        </button>
+    </hlm-dropdown-menu>
+</ng-template>
