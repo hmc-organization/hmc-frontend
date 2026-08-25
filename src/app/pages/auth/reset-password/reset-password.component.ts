@@ -8,7 +8,7 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { toast } from '@spartan-ng/brain/sonner';
 import { finalize } from 'rxjs';
-import { AuthService } from '../../../core/services/auth';
+import { AuthService } from '../../../core/services/auth/auth';
 
 @Component({
   selector: 'app-reset-password',

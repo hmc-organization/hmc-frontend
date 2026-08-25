@@ -13,7 +13,7 @@ import { HlmSelectImports } from '@spartan-ng/helm/select';
 
 import { toast } from '@spartan-ng/brain/sonner';
 import { finalize } from 'rxjs';
-import { AuthService } from '../../../core/services/auth';
+import { AuthService } from '../../../core/services/auth/auth';
 import { futureDateValidator } from '../../../core/validators/date.validators';
 
 @Component({
