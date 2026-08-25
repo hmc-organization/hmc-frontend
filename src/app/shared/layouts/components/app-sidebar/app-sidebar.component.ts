@@ -27,7 +27,7 @@ import {
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { NavMainComponent } from '../nav-main/nav-main.component';
 import { NavUserComponent } from '../nav-user/nav-user.component';
-import { AuthService } from '../../../../core/services/auth';
+import { AuthService } from '../../../../core/services/auth/auth';
 
 @Component({
   selector: 'spartan-app-sidebar-inset',

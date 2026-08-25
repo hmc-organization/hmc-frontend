@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { NavUserComponent } from './nav-user.component';
 
-describe('NavUser', () => {
+describe('NavUserComponent', () => {
   let component: NavUserComponent;
   let fixture: ComponentFixture<NavUserComponent>;
 
