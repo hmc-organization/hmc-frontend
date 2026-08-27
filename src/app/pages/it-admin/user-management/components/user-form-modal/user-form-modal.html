@@ -17,6 +17,25 @@
 
         <form [formGroup]="userForm" (ngSubmit)="onSave()" class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
 
+            @if (mode === 'reset-password') {
+            <div class="sm:col-span-2">
+                <label class="block text-[13px] font-semibold text-slate-700 mb-1.5">New Password</label>
+                <input hlmInput type="password" formControlName="newPassword" placeholder="••••••••"
+                    class="w-full h-10 shadow-sm border-slate-200">
+                @if (userForm.get('newPassword')?.touched && userForm.get('newPassword')?.invalid) {
+                <span class="text-xs text-red-500 mt-1 block">Password must be at least 6 characters.</span>
+                }
+            </div>
+            <div class="sm:col-span-2">
+                <label class="block text-[13px] font-semibold text-slate-700 mb-1.5">Confirm New Password</label>
+                <input hlmInput type="password" formControlName="confirmPassword" placeholder="••••••••"
+                    class="w-full h-10 shadow-sm border-slate-200">
+                @if (userForm.hasError('mismatch') && userForm.get('confirmPassword')?.touched) {
+                <span class="text-xs text-red-500 mt-1 block">Passwords do not match.</span>
+                }
+            </div>
+            }
+            @else {
             <div>
                 <label class="block text-[13px] font-semibold text-slate-700 mb-1.5">First name</label>
                 <input hlmInput type="text" formControlName="firstName" placeholder="Youssef"
@@ -88,6 +107,7 @@
                 <span class="text-xs text-red-500 mt-1 block">Password must be at least 6 characters.</span>
                 }
             </div>
+            }
             }
 
             <div class="sm:col-span-2 pt-2 flex justify-end gap-3">

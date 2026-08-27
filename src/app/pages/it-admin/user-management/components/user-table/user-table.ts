@@ -17,7 +17,8 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
-import { UserDTO } from '../../../../../core/services/user/user';
+import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
+import { UserDTO } from '../../../../../core/services/user/user.dto';
 
 @Component({
   selector: 'app-user-table',
@@ -29,6 +30,7 @@ import { UserDTO } from '../../../../../core/services/user/user';
     HlmSkeletonImports,
     HlmTableImports,
     HlmSelectImports,
+    HlmAlertDialogImports,
     ...HlmInputImports,
     ...HlmButtonImports,
   ],
