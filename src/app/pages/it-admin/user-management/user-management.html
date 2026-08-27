@@ -4,7 +4,7 @@
             [currentPage]="currentPage" [(pageSize)]="pageSize" [(searchQuery)]="searchQuery"
             [(selectedRole)]="selectedRole" [isLoading]="isLoading" (search)="onSearch()"
             (pageChange)="changePage($event)" (view)="openShowModal($event)" (edit)="openEditModal($event)"
-            (resetPassword)="$event" (delete)="$event" (add)="openAddModal()">
+            (resetPassword)="openResetPasswordModal($event)" (delete)="onDeleteUser($event)" (add)="openAddModal()">
         </app-user-table>
     </div>
 </div>

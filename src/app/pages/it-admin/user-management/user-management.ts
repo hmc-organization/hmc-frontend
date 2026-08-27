@@ -1,10 +1,12 @@
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { LucideAngularModule } from 'lucide-angular';
-import { UserDTO, UserService } from '../../../core/services/user/user';
 import { HeaderService } from '../../../core/services/header/header';
 import { UserFormModalComponent } from './components/user-form-modal/user-form-modal';
 import { UserTableComponent } from './components/user-table/user-table';
+import { UserDTO } from '../../../core/services/user/user.dto';
+import { UserService } from '../../../core/services/user/user';
+import { toast } from '@spartan-ng/brain/sonner';
 
 @Component({
   selector: 'app-user-management',
@@ -26,9 +28,8 @@ export class UserManagementComponent implements OnInit {
   selectedRole = 'ALL';
   isLoading = true;
 
-  // Modal States
   isModalOpen = false;
-  modalMode: 'create' | 'edit' | 'show' = 'create';
+  modalMode: 'create' | 'edit' | 'show' | 'reset-password' = 'create';
   selectedUser: UserDTO | null = null;
 
   ngOnInit() {
@@ -40,24 +41,23 @@ export class UserManagementComponent implements OnInit {
     this.isLoading = true;
     this.cdr.detectChanges();
 
-    setTimeout(() => {
-      this.userService
-        .getUsers(this.currentPage, this.pageSize, this.searchQuery, this.selectedRole)
-        .subscribe({
-          next: (res) => {
-            this.users = res.data.items;
-            this.totalElements = res.data.totalElements;
-            this.totalPages = res.data.totalPages;
-            this.isLoading = false;
-            this.cdr.detectChanges();
-          },
-          error: (err) => {
-            console.error('Error fetching users:', err);
-            this.isLoading = false;
-            this.cdr.detectChanges();
-          },
-        });
-    }, 1000);
+    this.userService
+      .getUsers(this.currentPage, this.pageSize, this.searchQuery, this.selectedRole)
+      .subscribe({
+        next: (res) => {
+          this.users = res.data.items;
+          this.totalElements = res.data.totalElements;
+          this.totalPages = res.data.totalPages;
+          this.isLoading = false;
+          this.cdr.detectChanges();
+        },
+        error: (err) => {
+          console.error('Error fetching users:', err);
+          toast.error('Failed to load users data.');
+          this.isLoading = false;
+          this.cdr.detectChanges();
+        },
+      });
   }
 
   onSearch() {
@@ -93,6 +93,13 @@ export class UserManagementComponent implements OnInit {
     this.cdr.detectChanges();
   }
 
+  openResetPasswordModal(user: UserDTO) {
+    this.modalMode = 'reset-password';
+    this.selectedUser = user;
+    this.isModalOpen = true;
+    this.cdr.detectChanges();
+  }
+
   closeModal() {
     this.isModalOpen = false;
     this.selectedUser = null;
@@ -100,8 +107,76 @@ export class UserManagementComponent implements OnInit {
   }
 
   handleSaveUser(formData: any) {
-    console.log('Form Submitted Data:', formData);
-    this.closeModal();
-    this.loadUsers();
+    this.isLoading = true;
+    this.cdr.detectChanges();
+
+    const dataToSend = { ...formData };
+    if (this.modalMode === 'edit') {
+      delete dataToSend.password;
+      delete dataToSend.newPassword;
+      delete dataToSend.confirmPassword;
+    }
+
+    if (this.modalMode === 'create') {
+      this.userService.createUser(dataToSend).subscribe({
+        next: () => {
+          this.closeModal();
+          toast.success('User account created successfully!');
+          this.loadUsers();
+        },
+        error: (err) => {
+          console.error(err);
+          this.isLoading = false;
+          toast.error('Error creating user. Email might exist.');
+          this.cdr.detectChanges();
+        },
+      });
+    } else if (this.modalMode === 'edit' && this.selectedUser) {
+      this.userService.updateUser(this.selectedUser.id, dataToSend).subscribe({
+        next: () => {
+          this.closeModal();
+          toast.success('User information updated successfully!');
+          this.loadUsers();
+        },
+        error: (err) => {
+          console.error(err);
+          this.isLoading = false;
+          toast.error('Failed to update user details.');
+          this.cdr.detectChanges();
+        },
+      });
+    } else if (this.modalMode === 'reset-password' && this.selectedUser) {
+      this.userService.resetPassword(this.selectedUser.id, formData.newPassword).subscribe({
+        next: () => {
+          this.closeModal();
+          toast.success('Password has been reset successfully!');
+          this.loadUsers();
+        },
+        error: (err) => {
+          console.error(err);
+          this.isLoading = false;
+          toast.error('Failed to reset password.');
+          this.cdr.detectChanges();
+        },
+      });
+    }
+  }
+
+  onDeleteUser(user: UserDTO) {
+    this.isLoading = true;
+    this.cdr.detectChanges();
+
+    this.userService.deleteUser(user.id).subscribe({
+      next: () => {
+        toast.success('User account deleted permanently.');
+        this.loadUsers();
+      },
+      error: (err) => {
+        console.error(err);
+        this.isLoading = false;
+        toast.error('Error deleting user account.');
+        this.cdr.detectChanges();
+      },
+    });
   }
 }
