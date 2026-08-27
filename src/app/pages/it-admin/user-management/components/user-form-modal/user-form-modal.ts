@@ -84,12 +84,10 @@ export class UserFormModalComponent implements OnInit, OnChanges {
           [Validators.required, Validators.minLength(2), Validators.pattern(/^[a-zA-ZÀ-ÿ\s'-]+$/)],
         ],
         email: [this.userData?.email || '', [Validators.required, Validators.email]],
-
         role: [
           { value: this.userData?.role || 'PATIENT', disabled: isRoleDisabled },
           [Validators.required],
         ],
-
         specialty: [this.userData?.specialty || '—'],
         phone: [
           this.userData?.phone || '',
