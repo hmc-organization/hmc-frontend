@@ -1,13 +1,11 @@
-# Stage 1: Build Frontend
-FROM node:20-alpine AS build
+FROM node:24-alpine AS build
 WORKDIR /app
 COPY package*.json ./
-RUN npm ci
+RUN npm ci --legacy-peer-deps
 COPY . .
 RUN npm run build -- --configuration production
 
-# Stage 2: Serve with Nginx
 FROM nginx:alpine
-COPY --from=build /app/dist/* /usr/share/nginx/html/
+COPY --from=build /app/dist/hmc-frontend/browser /usr/share/nginx/html
 EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]
