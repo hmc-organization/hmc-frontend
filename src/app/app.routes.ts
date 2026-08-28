@@ -51,6 +51,7 @@ export const routes: Routes = [
           import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
       },
 
+      // IT Admin Routes
       {
         path: 'it-admin',
         canActivate: [roleGuard],
