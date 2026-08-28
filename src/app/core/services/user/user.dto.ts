@@ -8,4 +8,10 @@ export interface UserDTO {
   status: string;
   specialty: string;
   lastAccess: string;
+
+  licenseNumber?: string;
+  cin?: string;
+  dateOfBirth?: string;
+  gender?: string;
+  address?: string;
 }

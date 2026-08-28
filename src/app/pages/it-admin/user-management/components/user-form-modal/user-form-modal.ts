@@ -48,6 +48,7 @@ export class UserFormModalComponent implements OnInit, OnChanges {
 
   CloseIcon = X;
   userForm!: FormGroup;
+  todayDate = new Date().toISOString().split('T')[0];
 
   ngOnInit() {
     this.initForm();
@@ -75,20 +76,14 @@ export class UserFormModalComponent implements OnInit, OnChanges {
       const isRoleDisabled = this.mode === 'edit' || this.mode === 'show';
 
       this.userForm = this.fb.group({
-        firstName: [
-          this.userData?.firstName || '',
-          [Validators.required, Validators.minLength(2), Validators.pattern(/^[a-zA-ZÀ-ÿ\s'-]+$/)],
-        ],
-        lastName: [
-          this.userData?.lastName || '',
-          [Validators.required, Validators.minLength(2), Validators.pattern(/^[a-zA-ZÀ-ÿ\s'-]+$/)],
-        ],
+        // Core User Fields
+        firstName: [this.userData?.firstName || '', [Validators.required, Validators.minLength(2)]],
+        lastName: [this.userData?.lastName || '', [Validators.required, Validators.minLength(2)]],
         email: [this.userData?.email || '', [Validators.required, Validators.email]],
         role: [
           { value: this.userData?.role || 'PATIENT', disabled: isRoleDisabled },
           [Validators.required],
         ],
-        specialty: [this.userData?.specialty || '—'],
         phone: [
           this.userData?.phone || '',
           [Validators.required, Validators.pattern(/^\+?[0-9\s-]{10,15}$/)],
@@ -98,17 +93,59 @@ export class UserFormModalComponent implements OnInit, OnChanges {
           '',
           this.mode === 'create' ? [Validators.required, Validators.minLength(6)] : [],
         ],
+
+        // Doctor Specific Fields
+        specialty: [this.userData?.specialty || ''],
+        licenseNumber: [this.userData?.licenseNumber || ''],
+
+        // Patient Specific Fields
+        cin: [this.userData?.cin || ''],
+        dateOfBirth: [this.userData?.dateOfBirth || ''],
+        gender: [this.userData?.gender || ''],
+        address: [this.userData?.address || ''],
       });
+
+      // Listen to Role changes to apply dynamic validation
+      this.userForm.get('role')?.valueChanges.subscribe((role) => {
+        this.updateDynamicValidators(role);
+      });
+
+      // Initialize validators based on current role
+      this.updateDynamicValidators(this.userForm.get('role')?.value);
     }
 
     if (this.mode === 'show') {
       this.userForm.disable();
-    } else {
-      this.userForm.enable();
-      if (this.mode === 'edit') {
-        this.userForm.get('role')?.disable();
-      }
     }
+  }
+
+  updateDynamicValidators(role: string) {
+    const specialtyCtrl = this.userForm.get('specialty');
+    const licenseCtrl = this.userForm.get('licenseNumber');
+    const cinCtrl = this.userForm.get('cin');
+    const dobCtrl = this.userForm.get('dateOfBirth');
+    const genderCtrl = this.userForm.get('gender');
+
+    // Reset all dynamic validators first
+    [specialtyCtrl, licenseCtrl, cinCtrl, dobCtrl, genderCtrl].forEach((ctrl) => {
+      ctrl?.clearValidators();
+      ctrl?.updateValueAndValidity();
+    });
+
+    // Apply specific validators
+    if (role === 'DOCTOR') {
+      specialtyCtrl?.setValidators([Validators.required]);
+      licenseCtrl?.setValidators([Validators.required]);
+    } else if (role === 'PATIENT') {
+      cinCtrl?.setValidators([Validators.required]);
+      dobCtrl?.setValidators([Validators.required]);
+      genderCtrl?.setValidators([Validators.required]);
+    }
+
+    // Refresh UI validation states
+    [specialtyCtrl, licenseCtrl, cinCtrl, dobCtrl, genderCtrl].forEach((ctrl) => {
+      ctrl?.updateValueAndValidity();
+    });
   }
 
   passwordMatchValidator(g: AbstractControl): ValidationErrors | null {
@@ -163,7 +200,22 @@ export class UserFormModalComponent implements OnInit, OnChanges {
     }
 
     if (this.userForm.valid) {
-      this.submitForm.emit(this.userForm.getRawValue());
+      // Clean payload before sending: Remove fields that don't belong to the selected role
+      const payload = { ...this.userForm.getRawValue() };
+      const selectedRole = payload.role;
+
+      if (selectedRole !== 'DOCTOR') {
+        delete payload.specialty;
+        delete payload.licenseNumber;
+      }
+      if (selectedRole !== 'PATIENT') {
+        delete payload.cin;
+        delete payload.dateOfBirth;
+        delete payload.gender;
+        delete payload.address;
+      }
+
+      this.submitForm.emit(payload);
     } else {
       this.userForm.markAllAsTouched();
     }

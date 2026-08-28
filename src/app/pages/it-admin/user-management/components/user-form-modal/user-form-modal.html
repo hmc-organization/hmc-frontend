@@ -1,7 +1,7 @@
 @if (isOpen) {
 <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 transition-all"
     (click)="onClose()">
-    <div class="bg-white dark:bg-[#1e293b] rounded-2xl shadow-2xl w-full max-w-125 overflow-hidden animate-in fade-in zoom-in-95 duration-200 border border-transparent dark:border-slate-800"
+    <div class="bg-white dark:bg-[#1e293b] rounded-2xl shadow-2xl w-full max-w-150 overflow-hidden animate-in fade-in zoom-in-95 duration-200 border border-transparent dark:border-slate-800"
         (click)="$event.stopPropagation()">
 
         <div class="px-6 py-5 border-b border-slate-100 dark:border-slate-800 flex justify-between items-start">
@@ -15,7 +15,8 @@
             </button>
         </div>
 
-        <form [formGroup]="userForm" (ngSubmit)="onSave()" class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <form [formGroup]="userForm" (ngSubmit)="onSave()"
+            class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-5 max-h-[75vh] overflow-y-auto">
 
             @if (mode === 'reset-password') {
             <div class="sm:col-span-2">
@@ -38,6 +39,7 @@
             </div>
             }
             @else {
+
             <div>
                 <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">First
                     name</label>
@@ -68,26 +70,6 @@
             </div>
 
             <div>
-                <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Role</label>
-                <select hlmInput formControlName="role"
-                    class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-sky-500">
-                    <option value="DOCTOR">Doctor</option>
-                    <option value="RECEPTIONIST">Receptionist</option>
-                    <option value="PATIENT">Patient</option>
-                    <option value="IT_MANAGER">IT Manager</option>
-                    <option value="IT_DEV">Dev Team</option>
-                    <option value="DIRECTOR">Director</option>
-                </select>
-            </div>
-
-            <div>
-                <label
-                    class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Specialty</label>
-                <input hlmInput type="text" formControlName="specialty" placeholder="Cardiology"
-                    class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus-visible:ring-sky-500 disabled:opacity-50">
-            </div>
-
-            <div>
                 <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Phone</label>
                 <input hlmInput type="text" formControlName="phone" placeholder="+212600000000"
                     class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus-visible:ring-sky-500 disabled:opacity-50">
@@ -97,7 +79,22 @@
             </div>
 
             <div>
-                <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Status</label>
+                <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">User
+                    Role</label>
+                <select hlmInput formControlName="role"
+                    class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-sky-500">
+                    <option value="PATIENT">Patient</option>
+                    <option value="DOCTOR">Doctor</option>
+                    <option value="RECEPTIONIST">Receptionist</option>
+                    <option value="IT_MANAGER">IT Manager</option>
+                    <option value="IT_DEV">Dev Team</option>
+                    <option value="DIRECTOR">Director</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Account
+                    Status</label>
                 <select hlmInput formControlName="status"
                     class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white cursor-pointer disabled:opacity-50 focus-visible:ring-sky-500">
                     <option value="ACTIVE">Active</option>
@@ -105,10 +102,66 @@
                 </select>
             </div>
 
+            @if (userForm.get('role')?.value === 'DOCTOR') {
+            <div class="sm:col-span-2 border-t border-slate-100 dark:border-slate-800 pt-4 mt-2">
+                <h3 class="text-sm font-bold text-slate-800 dark:text-white mb-4">Doctor Information</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div>
+                        <label
+                            class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Specialty</label>
+                        <input hlmInput type="text" formControlName="specialty" placeholder="e.g. Cardiology"
+                            class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus-visible:ring-sky-500 disabled:opacity-50">
+                    </div>
+                    <div>
+                        <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">License
+                            Number</label>
+                        <input hlmInput type="text" formControlName="licenseNumber" placeholder="DOC-123456"
+                            class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus-visible:ring-sky-500 disabled:opacity-50">
+                    </div>
+                </div>
+            </div>
+            }
+
+            @if (userForm.get('role')?.value === 'PATIENT') {
+            <div class="sm:col-span-2 border-t border-slate-100 dark:border-slate-800 pt-4 mt-2">
+                <h3 class="text-sm font-bold text-slate-800 dark:text-white mb-4">Patient Information</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">CIN
+                            (National ID)</label>
+                        <input hlmInput type="text" formControlName="cin" placeholder="AB123456"
+                            class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white uppercase disabled:opacity-50">
+                    </div>
+                    <div>
+                        <label
+                            class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Gender</label>
+                        <select hlmInput formControlName="gender"
+                            class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white cursor-pointer disabled:opacity-50">
+                            <option value="">Select Gender</option>
+                            <option value="MALE">Male</option>
+                            <option value="FEMALE">Female</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Date of
+                            Birth</label>
+                        <input hlmInput type="date" formControlName="dateOfBirth" [max]="todayDate"
+                            class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white disabled:opacity-50">
+                    </div>
+                    <div>
+                        <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Address
+                            (Optional)</label>
+                        <input hlmInput type="text" formControlName="address" placeholder="Tangier, Morocco"
+                            class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white disabled:opacity-50">
+                    </div>
+                </div>
+            </div>
+            }
+
             @if (mode === 'create') {
-            <div class="sm:col-span-2">
+            <div class="sm:col-span-2 border-t border-slate-100 dark:border-slate-800 pt-4 mt-2">
                 <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Temporary
-                    password</label>
+                    Password</label>
                 <input hlmInput type="password" formControlName="password" placeholder="••••••••"
                     class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus-visible:ring-sky-500">
                 @if (userForm.get('password')?.touched && userForm.get('password')?.invalid) {
@@ -116,22 +169,22 @@
                 }
             </div>
             }
+
             }
 
-            <div class="sm:col-span-2 pt-2 flex justify-end gap-3">
+            <div class="sm:col-span-2 pt-4 flex justify-end gap-3 border-t border-slate-100 dark:border-slate-800 mt-2">
                 <button type="button" hlmBtn variant="outline" (click)="onClose()"
                     class="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 shadow-sm cursor-pointer transition-colors">
                     {{ mode === 'show' ? 'Close' : 'Cancel' }}
                 </button>
                 @if (mode !== 'show') {
-                <button type="submit" hlmBtn variant="default"
-                    class="bg-sky-500 hover:bg-sky-600 text-white shadow-sm shadow-sky-500/20 cursor-pointer transition-colors">
+                <button type="submit" hlmBtn variant="default" [disabled]="userForm.invalid"
+                    class="bg-sky-500 hover:bg-sky-600 text-white shadow-sm shadow-sky-500/20 cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
                     {{ submitButtonText }}
                 </button>
                 }
             </div>
         </form>
-
     </div>
 </div>
 }
