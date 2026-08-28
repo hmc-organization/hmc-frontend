@@ -30,8 +30,8 @@ jobs:
           context: .
           push: true
           tags: |
-            ghcr.io/Marouankh1/hmc-frontend:${{ steps.tag_version.outputs.new_tag }}
-            ghcr.io/Marouankh1/hmc-frontend:latest
+            ghcr.io/marouankh1/hmc-frontend:${{ steps.tag_version.outputs.new_tag }}
+            ghcr.io/marouankh1/hmc-frontend:latest
 
       - name: Slack Notification (Release)
         uses: 8398a7/action-slack@v3
