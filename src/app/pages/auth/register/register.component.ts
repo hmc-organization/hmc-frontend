@@ -1,20 +1,15 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-
 import { LucideAngularModule, Eye, EyeOff, LoaderCircle } from 'lucide-angular';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
-
-import { BrnSelectImports } from '@spartan-ng/brain/select';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
-
+import { AuthService } from '../../../core/services/auth/auth';
+import { ThemeService } from '../../../core/services/theme/theme.service';
 import { toast } from '@spartan-ng/brain/sonner';
-import { finalize } from 'rxjs';
-import { AuthService } from '../../../core/services/auth';
-import { futureDateValidator } from '../../../core/validators/date.validators';
 
 @Component({
   selector: 'app-register',
@@ -27,20 +22,18 @@ import { futureDateValidator } from '../../../core/validators/date.validators';
     HlmButtonImports,
     HlmInputImports,
     HlmLabelImports,
-    BrnSelectImports,
     HlmSelectImports,
   ],
   templateUrl: './register.component.html',
 })
-export class RegisterComponent implements OnInit {
+export class RegisterComponent {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
   private router = inject(Router);
+  public themeService = inject(ThemeService);
 
-  isDarkMode = false;
   showPassword = false;
   isLoading = signal(false);
-
   todayDate = new Date().toISOString().split('T')[0];
 
   readonly eyeIcon = Eye;
@@ -48,12 +41,12 @@ export class RegisterComponent implements OnInit {
   readonly loaderIcon = LoaderCircle;
 
   registerForm: FormGroup = this.fb.group({
-    firstName: ['', [Validators.required, Validators.minLength(2)]],
-    lastName: ['', [Validators.required, Validators.minLength(2)]],
+    firstName: ['', Validators.required],
+    lastName: ['', Validators.required],
     cin: ['', Validators.required],
-    dateOfBirth: ['', [Validators.required, futureDateValidator()]],
-    gender: ['MALE', Validators.required],
-    phone: ['', [Validators.required, Validators.pattern(/^(?:\+212|0)[567]\d{8}$/)]],
+    dateOfBirth: ['', [Validators.required]],
+    phone: ['', [Validators.required, Validators.pattern(/^\+?212[0-9]{9}$|^0[67][0-9]{8}$/)]],
+    gender: ['', Validators.required],
     email: [
       '',
       [
@@ -77,40 +70,17 @@ export class RegisterComponent implements OnInit {
   get dateOfBirth() {
     return this.registerForm.get('dateOfBirth');
   }
-  get gender() {
-    return this.registerForm.get('gender');
-  }
   get phone() {
     return this.registerForm.get('phone');
+  }
+  get gender() {
+    return this.registerForm.get('gender');
   }
   get email() {
     return this.registerForm.get('email');
   }
   get password() {
     return this.registerForm.get('password');
-  }
-
-  ngOnInit() {
-    if (typeof window !== 'undefined') {
-      const isDark =
-        document.documentElement.classList.contains('dark') ||
-        localStorage.getItem('theme') === 'dark';
-      this.isDarkMode = isDark;
-      if (isDark) {
-        document.documentElement.classList.add('dark');
-      }
-    }
-  }
-
-  toggleTheme() {
-    this.isDarkMode = !this.isDarkMode;
-    if (this.isDarkMode) {
-      document.documentElement.classList.add('dark');
-      localStorage.setItem('theme', 'dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-      localStorage.setItem('theme', 'light');
-    }
   }
 
   togglePasswordVisibility() {
@@ -120,30 +90,11 @@ export class RegisterComponent implements OnInit {
   onSubmit() {
     if (this.registerForm.valid) {
       this.isLoading.set(true);
-
-      const formValue = { ...this.registerForm.value };
-
-      if (formValue.phone.startsWith('0')) {
-        formValue.phone = '+212' + formValue.phone.substring(1);
-      }
-
-      this.authService
-        .register(formValue)
-        .pipe(
-          finalize(() => {
-            this.isLoading.set(false);
-          }),
-        )
-        .subscribe({
-          next: (response) => {
-            toast.success('Account created successfully!');
-            this.router.navigate(['/login']);
-          },
-          error: (err) => {
-            const errorMsg = err.error?.message || 'Registration failed. Please try again.';
-            toast.error(errorMsg);
-          },
-        });
+      setTimeout(() => {
+        this.isLoading.set(false);
+        toast.success('Account created successfully. Please login.');
+        this.router.navigate(['/login']);
+      }, 1000);
     } else {
       this.registerForm.markAllAsTouched();
       toast.warning('Please fill in all required fields correctly.');

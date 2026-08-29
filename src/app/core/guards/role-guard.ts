@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { toast } from '@spartan-ng/brain/sonner';
-import { AuthService } from '../services/auth';
+import { AuthService } from '../services/auth/auth';
 
 export const roleGuard: CanActivateFn = (route, state) => {
   const authService = inject(AuthService);

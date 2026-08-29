@@ -1,0 +1,14 @@
+<div class="h-full flex flex-col">
+    <div class="flex-1 flex flex-col overflow-hidden">
+        <app-user-table [users]="users" [totalElements]="totalElements" [totalPages]="totalPages"
+            [currentPage]="currentPage" [(pageSize)]="pageSize" [(searchQuery)]="searchQuery"
+            [(selectedRole)]="selectedRole" [isLoading]="isLoading" (search)="onSearch()"
+            (pageChange)="changePage($event)" (view)="openShowModal($event)" (edit)="openEditModal($event)"
+            (resetPassword)="openResetPasswordModal($event)" (delete)="onDeleteUser($event)" (add)="openAddModal()">
+        </app-user-table>
+    </div>
+</div>
+
+<app-user-form-modal [isOpen]="isModalOpen" [mode]="modalMode" [userData]="selectedUser" (close)="closeModal()"
+    (submitForm)="handleSaveUser($event)">
+</app-user-form-modal>
