@@ -32,22 +32,52 @@ export const routes: Routes = [
       ),
   },
   {
-    path: 'dashboard',
+    path: '',
     canActivate: [authGuard],
     loadComponent: () =>
-      import('./pages/dashboard/dashboard.component').then((m) => m.DashboardComponent),
-  },
-  {
-    path: 'settings',
-    canActivate: [roleGuard],
-    data: { roles: ['ADMIN'] },
-    loadComponent: () =>
-      import('./pages/dashboard/dashboard.component').then((m) => m.DashboardComponent),
-  },
-  {
-    path: '',
-    redirectTo: 'login',
-    pathMatch: 'full',
+      import('./shared/layouts/dashboard-layout/dashboard-layout.component').then(
+        (m) => m.DashboardLayoutComponent,
+      ),
+    children: [
+      {
+        path: '',
+        redirectTo: 'overview',
+        pathMatch: 'full',
+      },
+      {
+        path: 'overview',
+        loadComponent: () =>
+          import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
+      },
+      {
+        path: 'system-monitoring',
+        canActivate: [roleGuard],
+        data: { roles: ['IT_DEV', 'IT_MANAGER'] },
+        loadComponent: () =>
+          import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
+      },
+      {
+        path: 'user-management',
+        canActivate: [roleGuard],
+        data: { roles: ['IT_MANAGER'] },
+        loadComponent: () =>
+          import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
+      },
+      {
+        path: 'triage-queue',
+        canActivate: [roleGuard],
+        data: { roles: ['DOCTOR', 'RECEPTIONIST'] },
+        loadComponent: () =>
+          import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
+      },
+      {
+        path: 'prescriptions',
+        canActivate: [roleGuard],
+        data: { roles: ['DOCTOR', 'PATIENT'] },
+        loadComponent: () =>
+          import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
+      },
+    ],
   },
   {
     path: '**',

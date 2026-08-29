@@ -91,7 +91,8 @@ export class LoginComponent implements OnInit {
           this.isLoading.set(false);
           toast.success(response.message);
           this.authService.saveToken(response.data.token);
-          this.router.navigate(['/dashboard']);
+
+          this.router.navigate(['/']);
         },
         error: (err) => {
           this.isLoading.set(false);
