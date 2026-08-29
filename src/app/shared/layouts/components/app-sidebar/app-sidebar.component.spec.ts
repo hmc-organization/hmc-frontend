@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { AppSidebarComponent } from './app-sidebar.component';
 
-describe('AppSidebar', () => {
+describe('AppSidebarComponent', () => {
   let component: AppSidebarComponent;
   let fixture: ComponentFixture<AppSidebarComponent>;
 

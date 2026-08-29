@@ -1,0 +1,213 @@
+<div class="h-full flex flex-col">
+    <div class="flex flex-col lg:flex-row items-center justify-between gap-4 mb-6 w-full">
+        <div class="flex flex-wrap items-center gap-3 w-full lg:w-auto">
+            <div class="relative w-full sm:w-80 flex items-center">
+                <lucide-icon [img]="SearchIcon"
+                    class="absolute left-1.5 size-4 text-slate-400 pointer-events-none z-10"></lucide-icon>
+                <input hlmInput type="text" placeholder="Name, email..." [(ngModel)]="searchQuery"
+                    (ngModelChange)="searchQueryChange.emit($event)" (keyup.enter)="onSearch()"
+                    class="w-full pl-10 pr-4 h-10 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-sm border-slate-200 dark:border-slate-800 rounded-md outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/20 focus-visible:border-sky-500 transition-all">
+            </div>
+
+            <hlm-select class="w-48" [(ngModel)]="selectedRole" (ngModelChange)="selectedRoleChange.emit($event)"
+                [itemToString]="roleItemToString">
+                <hlm-select-trigger
+                    class="w-full h-10 py-0 text-slate-600 dark:text-slate-300 px-3 cursor-pointer flex items-center justify-between border-slate-200 dark:border-slate-800 dark:bg-slate-900">
+                    <hlm-select-value placeholder="Select role" />
+                </hlm-select-trigger>
+                <hlm-select-content *hlmSelectPortal
+                    class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg rounded-xl">
+                    <hlm-select-group>
+                        <hlm-select-label class="text-xs font-bold text-slate-400 px-3 py-2">Filter by
+                            Role</hlm-select-label>
+                        @for (item of roleItems; track item.value) {
+                        <hlm-select-item [value]="item.value"
+                            class="cursor-pointer px-3 py-2 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm">
+                            {{ item.label }}
+                        </hlm-select-item>
+                        }
+                    </hlm-select-group>
+                </hlm-select-content>
+            </hlm-select>
+
+            <button hlmBtn variant="default" (click)="onSearch()"
+                class="h-10 px-4 bg-sky-500 hover:bg-sky-600 text-white shadow-sm cursor-pointer flex items-center gap-2 font-medium transition-colors rounded-lg">
+                <lucide-icon [img]="SearchIcon" class="size-4"></lucide-icon> Search
+            </button>
+        </div>
+
+        <button hlmBtn variant="default" (click)="onAdd()"
+            class="w-full lg:w-auto h-10 flex items-center gap-2 bg-sky-500 hover:bg-sky-600 text-white rounded-lg shadow-sm cursor-pointer transition-colors">
+            <lucide-icon [img]="PlusIcon" class="size-4"></lucide-icon> Add new user
+        </button>
+    </div>
+
+    <div
+        class="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 flex-1 flex flex-col overflow-hidden transition-colors">
+        <div class="overflow-x-auto flex-1" hlmTableContainer>
+            <table hlmTable class="w-full text-left text-sm whitespace-nowrap">
+                <thead hlmTHead
+                    class="uppercase text-[11px] font-bold tracking-widest text-slate-400 dark:text-slate-500 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50">
+                    <tr hlmTr>
+                        <th hlmTh class="px-6 py-4 font-semibold">ID</th>
+                        <th hlmTh class="px-6 py-4 font-semibold">NAME</th>
+                        <th hlmTh class="px-6 py-4 font-semibold">ROLE</th>
+                        <th hlmTh class="px-6 py-4 font-semibold">EMAIL</th>
+                        <th hlmTh class="px-6 py-4 font-semibold">SPECIALTY</th>
+                        <th hlmTh class="px-6 py-4 font-semibold">STATUS</th>
+                        <th hlmTh class="px-6 py-4 font-semibold text-center">ACTIONS</th>
+                    </tr>
+                </thead>
+                <tbody hlmTBody class="divide-y divide-slate-100 dark:divide-slate-800/50">
+                    @if (isLoading) {
+                    @for (skeleton of [1, 2, 3, 4, 5]; track $index) {
+                    <tr hlmTr>
+                        <td hlmTd class="px-6 py-4"><hlm-skeleton class="h-4 w-12 dark:bg-slate-800" /></td>
+                        <td hlmTd class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <hlm-skeleton class="size-8 rounded-full dark:bg-slate-800" />
+                                <hlm-skeleton class="h-4 w-32 dark:bg-slate-800" />
+                            </div>
+                        </td>
+                        <td hlmTd class="px-6 py-4"><hlm-skeleton class="h-6 w-20 rounded-full dark:bg-slate-800" />
+                        </td>
+                        <td hlmTd class="px-6 py-4"><hlm-skeleton class="h-4 w-40 dark:bg-slate-800" /></td>
+                        <td hlmTd class="px-6 py-4"><hlm-skeleton class="h-4 w-24 dark:bg-slate-800" /></td>
+                        <td hlmTd class="px-6 py-4">
+                            <div class="flex items-center gap-2">
+                                <hlm-skeleton class="size-2 rounded-full dark:bg-slate-800" />
+                                <hlm-skeleton class="h-4 w-12 dark:bg-slate-800" />
+                            </div>
+                        </td>
+                        <td hlmTd class="px-6 py-4">
+                            <div class="flex items-center justify-center gap-2.5">
+                                <hlm-skeleton class="size-5 rounded dark:bg-slate-800" />
+                                <hlm-skeleton class="size-5 rounded dark:bg-slate-800" />
+                                <hlm-skeleton class="size-5 rounded dark:bg-slate-800" />
+                                <hlm-skeleton class="size-5 rounded dark:bg-slate-800" />
+                            </div>
+                        </td>
+                    </tr>
+                    }
+                    } @else {
+                    @if (users.length === 0) {
+                    <tr hlmTr>
+                        <td hlmTd colspan="7" class="px-6 py-12 text-center text-slate-500 dark:text-slate-400">
+                            No users found. Try adjusting your search or filters.
+                        </td>
+                    </tr>
+                    }
+
+                    @for (user of users; track user.id) {
+                    <tr hlmTr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors">
+                        <td hlmTd class="px-6 py-4 text-slate-400 dark:text-slate-500 font-medium font-mono text-xs">
+                            U-{{ (user.id < 10 ? '0' : '' ) + user.id }}</td>
+                        <td hlmTd class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <div class="flex items-center justify-center size-8 rounded-full font-bold text-[11px] tracking-wider"
+                                    [ngClass]="getRoleBadgeClasses(user.role)">
+                                    {{ getInitials(user.firstName, user.lastName) }}
+                                </div>
+                                <span class="font-semibold text-slate-700 dark:text-slate-200">{{ user.firstName }} {{
+                                    user.lastName
+                                    }}</span>
+                            </div>
+                        </td>
+                        <td hlmTd class="px-6 py-4">
+                            <span
+                                class="px-3 py-1 rounded-full text-[11px] font-bold tracking-wide border border-transparent dark:border-white/5"
+                                [ngClass]="getRoleBadgeClasses(user.role)">
+                                {{ formatRoleName(user.role) }}
+                            </span>
+                        </td>
+                        <td hlmTd class="px-6 py-4 text-slate-500 dark:text-slate-400">{{ user.email }}</td>
+                        <td hlmTd class="px-6 py-4 text-slate-500 dark:text-slate-400">{{ user.specialty || '—' }}</td>
+                        <td hlmTd class="px-6 py-4">
+                            <div class="flex items-center gap-2">
+                                <div class="size-2 rounded-full"
+                                    [ngClass]="user.status === 'ACTIVE' ? 'bg-emerald-500' : 'bg-orange-400'"></div>
+                                <span class="font-medium text-xs"
+                                    [ngClass]="user.status === 'ACTIVE' ? 'text-emerald-700 dark:text-emerald-400' : 'text-orange-600 dark:text-orange-400'">
+                                    {{ user.status === 'ACTIVE' ? 'Active' : 'Inactive' }}
+                                </span>
+                            </div>
+                        </td>
+                        <td hlmTd class="px-6 py-4">
+                            <div class="flex items-center justify-center gap-2.5 text-slate-400 dark:text-slate-500">
+                                <button (click)="view.emit(user)"
+                                    class="hover:text-slate-700 dark:hover:text-slate-300 transition-colors p-1 cursor-pointer"
+                                    title="View"><lucide-icon [img]="EyeIcon" class="size-4"></lucide-icon></button>
+                                <button (click)="edit.emit(user)"
+                                    class="hover:text-sky-500 transition-colors p-1 cursor-pointer"
+                                    title="Edit"><lucide-icon [img]="EditIcon" class="size-4"></lucide-icon></button>
+                                <button (click)="resetPassword.emit(user)"
+                                    class="hover:text-orange-500 transition-colors p-1 cursor-pointer"
+                                    title="Reset Password"><lucide-icon [img]="KeyIcon"
+                                        class="size-4"></lucide-icon></button>
+
+                                <hlm-alert-dialog>
+                                    <button hlmAlertDialogTrigger
+                                        class="hover:text-red-500 transition-colors p-1 cursor-pointer" title="Delete">
+                                        <lucide-icon [img]="TrashIcon" class="size-4"></lucide-icon>
+                                    </button>
+
+                                    <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx"
+                                        class="sm:max-w-106.25 dark:bg-slate-900 dark:border-slate-800">
+                                        <hlm-alert-dialog-header>
+                                            <h2 hlmAlertDialogTitle class="dark:text-white">Delete User Account ?</h2>
+                                            <p hlmAlertDialogDescription class="dark:text-slate-400">
+                                                Are you sure you want to delete <span
+                                                    class="font-bold text-slate-800 dark:text-white">{{ user.firstName
+                                                    }} {{
+                                                    user.lastName }}</span> ?
+                                                This action cannot be undone.
+                                            </p>
+                                        </hlm-alert-dialog-header>
+                                        <hlm-alert-dialog-footer>
+                                            <button hlmBtn variant="outline" hlmAlertDialogCancel
+                                                class="cursor-pointer dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 dark:hover:bg-slate-700">Cancel</button>
+                                            <button hlmBtn variant="destructive" hlmAlertDialogAction
+                                                (click)="delete.emit(user)" class="cursor-pointer">Yes, Delete</button>
+                                        </hlm-alert-dialog-footer>
+                                    </hlm-alert-dialog-content>
+                                </hlm-alert-dialog>
+                            </div>
+                        </td>
+                    </tr>
+                    }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div
+            class="border-t border-slate-200 dark:border-slate-800 px-6 py-3 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 bg-slate-50/50 dark:bg-slate-800/50">
+            <div class="flex items-center gap-3">
+                <span>Rows per page:</span>
+                <select hlmInput [(ngModel)]="pageSize" (ngModelChange)="pageSizeChange.emit($event); onSearch()"
+                    [disabled]="isLoading"
+                    class="h-8 py-0 px-2 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs w-20 cursor-pointer rounded-md shadow-sm disabled:opacity-50">
+                    <option [value]="5">5</option>
+                    <option [value]="10">10</option>
+                    <option [value]="20">20</option>
+                </select>
+            </div>
+            <div class="font-medium">
+                Showing {{ totalElements === 0 ? 0 : currentPage * pageSize + 1 }} to {{ (currentPage + 1) * pageSize >
+                totalElements ? totalElements : (currentPage + 1) * pageSize }} of {{ totalElements }} results
+            </div>
+            <div class="flex items-center gap-1.5">
+                <button hlmBtn variant="outline" size="sm" (click)="onPageChange(currentPage - 1)"
+                    [disabled]="currentPage === 0 || isLoading"
+                    class="h-8 px-2 text-slate-500 dark:text-slate-400 dark:bg-slate-800 dark:border-slate-700 dark:hover:bg-slate-700 disabled:opacity-50 cursor-pointer">
+                    <lucide-icon [img]="PrevIcon" class="size-4"></lucide-icon>
+                </button>
+                <button hlmBtn variant="outline" size="sm" (click)="onPageChange(currentPage + 1)"
+                    [disabled]="currentPage >= totalPages - 1 || totalPages === 0 || isLoading"
+                    class="h-8 px-2 text-slate-500 dark:text-slate-400 dark:bg-slate-800 dark:border-slate-700 dark:hover:bg-slate-700 disabled:opacity-50 cursor-pointer">
+                    <lucide-icon [img]="NextIcon" class="size-4"></lucide-icon>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
