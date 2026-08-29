@@ -1,15 +1,14 @@
 name: Auto PR to Main
 
 on:
-  workflow_dispatch: # Hada hwa s-ser! Kay-3tik bouton f GitHub bash t-lanciha b yddk mli t-sali test
-
+  workflow_dispatch:
 jobs:
   create-pr:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: staging # Khassna n-jebdo staging bash n-creeyiw PR menha
+          ref: staging
 
       - name: Create Pull Request
         run: |
