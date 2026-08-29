@@ -1,0 +1,9 @@
+<div class="bg-white p-8 rounded-xl shadow-sm border border-slate-200 text-center mt-10">
+    <h1 class="text-3xl font-bold text-slate-800 mb-2">Welcome to HMC Portal 🚀</h1>
+    <p class="text-slate-500 mb-6">Hello, <span class="font-semibold text-primary">{{ authService.getCurrentUser()?.name
+            }}</span>! You are logged in successfully.</p>
+
+    <div class="inline-block bg-sky-50 text-sky-700 px-4 py-2 rounded-lg font-mono text-sm font-semibold">
+        Role: {{ authService.getCurrentUser()?.role }}
+    </div>
+</div>

@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Router } from '@angular/router';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment.development';
 
@@ -8,6 +9,7 @@ import { environment } from '../../../environments/environment.development';
 })
 export class AuthService {
   private http = inject(HttpClient);
+  private router = inject(Router);
   private apiUrl = `${environment.apiUrl}/auth`;
 
   login(credentials: any): Observable<any> {
@@ -37,6 +39,13 @@ export class AuthService {
       return localStorage.getItem('jwt_token');
     }
     return null;
+  }
+
+  logout() {
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('jwt_token');
+    }
+    this.router.navigate(['/login']);
   }
 
   getCurrentUser(): any {

@@ -10,12 +10,21 @@
   --color-hmc-primary-hover: #0284c7;
   --color-hmc-primary-accent: #0084ff;
   --color-hmc-background: #f8fafc;
-  --color-hmc-sidebar: #0f172a;
+  --color-hmc-sidebar: #0b1524;
   --color-hmc-critical: #ef4444;
   --color-hmc-urgent: #f59e0b;
   --color-hmc-standard: #10b981;
   --color-hmc-text-main: #1e293b;
   --color-hmc-text-muted: #64748b;
+
+  --color-sidebar-background: var(--color-hmc-sidebar);
+  --color-sidebar-foreground: #f8fafc;
+  --color-sidebar-primary: var(--color-hmc-primary);
+  --color-sidebar-primary-foreground: #ffffff;
+  --color-sidebar-accent: #1e293b;
+  --color-sidebar-accent-foreground: #f8fafc;
+  --color-sidebar-border: #1e293b;
+  --color-sidebar-ring: var(--color-hmc-primary);
 }
 
 @layer base {
@@ -23,9 +32,17 @@
     color-scheme: light;
     --radius: 0.625rem;
 
-    /* K-n-3iyto l-alwan lli sayebna l-foq */
     --background: var(--color-hmc-background);
     --foreground: var(--color-hmc-text-main);
+
+    --sidebar-background: var(--color-hmc-sidebar);
+    --sidebar-foreground: #f8fafc;
+    --sidebar-primary: var(--color-hmc-primary);
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #1e293b;
+    --sidebar-accent-foreground: #f8fafc;
+    --sidebar-border: #1e293b;
+    --sidebar-ring: var(--color-hmc-primary);
 
     --primary: var(--color-hmc-primary);
     --primary-foreground: #ffffff;
