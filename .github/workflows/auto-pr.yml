@@ -1,18 +1,20 @@
 name: Auto PR to Main
 
 on:
-  push:
-    branches: [staging]
+  workflow_dispatch: # Hada hwa s-ser! Kay-3tik bouton f GitHub bash t-lanciha b yddk mli t-sali test
 
 jobs:
   create-pr:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: staging # Khassna n-jebdo staging bash n-creeyiw PR menha
+
       - name: Create Pull Request
         run: |
           gh pr create --base main --head staging \
-          --title "?? Release Frontend: Update Main from Staging" \
-          --body "Auto-generated PR for frontend." || echo "PR exists"
+          --title "Release Frontend: Update Main from Staging" \
+          --body "Auto-generated PR for frontend after successful manual testing." || echo "PR exists"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
