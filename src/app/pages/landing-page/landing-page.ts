@@ -1,12 +1,21 @@
-import { Component } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { Router, RouterModule } from '@angular/router';
+import { ActivityIcon, LucideAngularModule, ShieldCheckIcon, SparklesIcon } from 'lucide-angular';
+import { ThemeService } from '../../core/services/theme/theme.service';
 
 @Component({
   selector: 'app-root',
   standalone: true,
+  imports: [RouterModule, LucideAngularModule],
   templateUrl: './landing-page.html',
 })
 export class LandingPageComponent {
+  public themeService = inject(ThemeService);
+
+  readonly sparkles = SparklesIcon;
+  readonly shieldCheck = ShieldCheckIcon;
+  readonly activity = ActivityIcon;
+
   constructor(private router: Router) {}
 
   goToLogin(): void {
