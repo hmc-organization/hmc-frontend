@@ -5,6 +5,12 @@ import { roleGuard } from './core/guards/role-guard';
 
 export const routes: Routes = [
   {
+    path: '',
+    canActivate: [guestGuard],
+    loadComponent: () =>
+      import('./pages/landing-page/landing-page').then((m) => m.LandingPageComponent),
+  },
+  {
     path: 'login',
     canActivate: [guestGuard],
     loadComponent: () => import('./pages/auth/login/login.component').then((m) => m.LoginComponent),
