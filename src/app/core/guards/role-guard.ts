@@ -12,7 +12,7 @@ export const roleGuard: CanActivateFn = (route, state) => {
 
   if (!user || !expectedRoles.includes(user.role)) {
     toast.error("Access Denied: You don't have permission to view this page.");
-    router.navigate(['/']);
+    router.navigate(['/overview']);
     return false;
   }
   return true;

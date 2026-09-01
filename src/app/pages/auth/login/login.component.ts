@@ -70,7 +70,7 @@ export class LoginComponent {
           toast.success(response.message);
           this.authService.saveToken(response.data.token);
 
-          this.router.navigate(['/']);
+          this.router.navigate(['/overview']);
         },
         error: (err) => {
           this.isLoading.set(false);
