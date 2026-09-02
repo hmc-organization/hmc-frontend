@@ -2,13 +2,14 @@ name: CI/CD Staging Frontend
 
 on:
   push:
-    branches: [staging]
+    branches: [staging, feature/trivy-security]
 
 jobs:
   build-and-push-staging:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -22,13 +23,34 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GH_PAT }}
 
+      # 1. Build de l'image Angular localement (SANS le pusher)
+      - name: Build Staging Image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          load: true # Rend l'image disponible localement dans le runner pour Trivy
+          tags: ghcr.io/hmc-organization/hmc-frontend:staging
+
+      # 2. Scan de sécurité Trivy de l'image Nginx/Angular
+      - name: Run Trivy vulnerability scanner
+        uses: aquasec/trivy-action@master
+        with:
+          image-ref: 'ghcr.io/hmc-organization/hmc-frontend:staging'
+          format: 'table'
+          exit-code: '0'
+          ignore-unfixed: true
+          vuln-type: 'os,library'
+          severity: 'CRITICAL,HIGH'
+
+      # 3. Push de l'image scannée vers GHCR
       - name: Push Staging Image
         uses: docker/build-push-action@v5
         with:
           context: .
           push: true
-          tags: ghcr.io/${{ github.repository_owner }}/hmc-frontend:staging
+          tags: ghcr.io/hmc-organization/hmc-frontend:staging
 
+      # 4. Notification Slack
       - name: Slack Notification
         uses: 8398a7/action-slack@v3
         with:
