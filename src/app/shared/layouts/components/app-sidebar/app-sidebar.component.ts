@@ -13,6 +13,7 @@ import {
   Cpu,
   ShieldCheck,
   Building,
+  Building2,
   Stethoscope,
   ClipboardList,
   LayoutDashboard,
@@ -89,56 +90,56 @@ export class AppSidebarComponent {
     switch (role) {
       case 'IT_DEV':
         return [
-          { title: 'System Monitoring', url: '/it-admin/system-monitoring', icon: Gauge },
-          { title: 'Security Logs', url: '/it-admin/security-logs', icon: ShieldCheck },
-          { title: 'AI Module Settings', url: '/it-admin/ai-settings', icon: Cpu },
+          { title: 'System Monitoring', url: '/system-monitoring', icon: Gauge },
+          { title: 'Security Logs', url: '/security-logs', icon: ShieldCheck },
+          { title: 'AI Module Settings', url: '/ai-settings', icon: Cpu },
         ];
+
       case 'IT_MANAGER':
         return [
           { title: 'System Overview', url: '/overview', icon: LayoutDashboard },
-          { title: 'User Management', url: '/it-admin/user-management', icon: Users },
-          { title: 'Security Logs', url: '/it-admin/security-logs', icon: ShieldCheck },
-          { title: 'AI Module Settings', url: '/it-admin/ai-settings', icon: Cpu },
+          { title: 'User Management', url: '/users', icon: Users },
+          { title: 'Departments', url: '/departments', icon: Building2 },
+          { title: 'Security Logs', url: '/security-logs', icon: ShieldCheck },
+          { title: 'AI Module Settings', url: '/ai-settings', icon: Cpu },
         ];
+
       case 'DIRECTOR':
         return [
           { title: 'Overview', url: '/overview', icon: LayoutDashboard },
-          { title: 'Statistics', url: '/director/statistics', icon: Activity },
-          { title: 'Payments', url: '/director/payments', icon: CreditCard },
-          { title: 'Staff Management', url: '/director/staff', icon: Users },
-          { title: 'Rooms & Departments', url: '/director/rooms', icon: Building },
+          { title: 'Departments', url: '/departments', icon: Building2 },
+          { title: 'Staff Management', url: '/staff', icon: Users },
+          { title: 'Statistics', url: '/statistics', icon: Activity },
+          { title: 'Payments', url: '/billing', icon: CreditCard },
         ];
+
       case 'DOCTOR':
         return [
-          { title: 'My Agenda', url: '/clinical/agenda', icon: CalendarDays },
-          { title: 'My Patients', url: '/clinical/patients', icon: Users },
-          { title: 'Medical Records', url: '/clinical/records', icon: Folder },
-          { title: 'AI Triage Queue', url: '/clinical/triage-queue', icon: Activity, badge: '4' },
-          { title: 'Prescriptions', url: '/clinical/prescriptions', icon: Pill },
-          { title: 'My Workload', url: '/clinical/workload', icon: Timer },
+          { title: 'My Agenda', url: '/appointments', icon: CalendarDays },
+          { title: 'My Patients', url: '/patients', icon: Users },
+          { title: 'Medical Records', url: '/records', icon: Folder },
+          { title: 'AI Triage Queue', url: '/triage-queue', icon: Activity, badge: '4' },
+          { title: 'Prescriptions', url: '/prescriptions', icon: Pill },
+          { title: 'My Workload', url: '/workload', icon: Timer },
         ];
+
       case 'RECEPTIONIST':
         return [
-          { title: 'Appointments', url: '/front-desk/appointments', icon: CalendarClock },
-          { title: 'Patient Directory', url: '/front-desk/patients', icon: Users },
-          {
-            title: 'Live Triage Queue',
-            url: '/front-desk/triage-queue',
-            icon: Activity,
-            badge: '4',
-          },
-          { title: 'Walk-in Registration', url: '/front-desk/registration', icon: UserPlus },
-          { title: 'Billing', url: '/front-desk/billing', icon: CreditCard },
-          { title: 'Notifications', url: '/front-desk/notifications', icon: Bell, badge: '2' },
+          { title: 'Appointments', url: '/appointments', icon: CalendarClock },
+          { title: 'Patient Directory', url: '/patients', icon: Users },
+          { title: 'Live Triage Queue', url: '/triage-queue', icon: Activity, badge: '4' },
+          { title: 'Billing', url: '/billing', icon: CreditCard },
+          { title: 'Notifications', url: '/notifications', icon: Bell, badge: '2' },
         ];
+
       case 'PATIENT':
       default:
         return [
-          { title: 'My Appointments', url: '/patient-portal/appointments', icon: Calendar },
-          { title: 'Medical Records', url: '/patient-portal/records', icon: Folder },
-          { title: 'Prescriptions', url: '/patient-portal/prescriptions', icon: Pill },
-          { title: 'Payments', url: '/patient-portal/payments', icon: CreditCard },
-          { title: 'Notifications', url: '/patient-portal/notifications', icon: Bell, badge: '2' },
+          { title: 'My Appointments', url: '/appointments', icon: Calendar },
+          { title: 'Medical Records', url: '/records', icon: Folder },
+          { title: 'Prescriptions', url: '/prescriptions', icon: Pill },
+          { title: 'Payments', url: '/billing', icon: CreditCard },
+          { title: 'Notifications', url: '/notifications', icon: Bell, badge: '2' },
         ];
     }
   });
