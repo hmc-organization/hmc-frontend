@@ -1,0 +1,207 @@
+<div class="h-full flex flex-col">
+  <div class="flex flex-col sm:flex-row items-center justify-between gap-4 mb-6 w-full">
+    <div class="relative w-full sm:w-96 flex items-center">
+      <lucide-icon
+        [img]="SearchIcon"
+        class="absolute left-3 size-4 text-muted-foreground pointer-events-none z-10"
+      ></lucide-icon>
+      <input
+        hlmInput
+        type="text"
+        placeholder="Search departments..."
+        [(ngModel)]="searchQuery"
+        (ngModelChange)="searchQueryChange.emit($event)"
+        (keyup.enter)="onSearch()"
+        class="w-full pl-10 pr-4 h-10 bg-card text-foreground shadow-sm border-border rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-hmc-primary/20 focus-visible:border-hmc-primary transition-all"
+      />
+    </div>
+
+    <button
+      hlmBtn
+      variant="default"
+      (click)="onAdd()"
+      class="w-full sm:w-auto h-10 px-5 flex items-center gap-2 bg-hmc-primary hover:bg-hmc-primary-hover text-white rounded-lg shadow-sm cursor-pointer transition-colors font-medium"
+    >
+      <lucide-icon [img]="PlusIcon" class="size-4"></lucide-icon> Add Department
+    </button>
+  </div>
+
+  <div
+    class="bg-card rounded-xl shadow-sm border border-border flex-1 flex flex-col overflow-hidden transition-colors"
+  >
+    <div class="overflow-x-auto flex-1" hlmTableContainer>
+      <table hlmTable class="w-full text-left text-sm whitespace-nowrap">
+        <thead
+          hlmTHead
+          class="uppercase text-[11px] font-bold tracking-widest text-muted-foreground border-b border-border bg-muted/40"
+        >
+          <tr hlmTr>
+            <th hlmTh class="px-6 py-4 font-semibold">ID</th>
+            <th hlmTh class="px-6 py-4 font-semibold">DEPARTMENT NAME</th>
+            <th hlmTh class="px-6 py-4 font-semibold">DESCRIPTION</th>
+            <th hlmTh class="px-6 py-4 font-semibold">STATUS</th>
+            <th hlmTh class="px-6 py-4 font-semibold text-center">ACTIONS</th>
+          </tr>
+        </thead>
+        <tbody hlmTBody class="divide-y divide-border/60">
+          @if (isLoading) {
+            @for (skeleton of [1, 2, 3, 4, 5]; track $index) {
+              <tr hlmTr>
+                <td hlmTd class="px-6 py-4"><hlm-skeleton class="h-4 w-12" /></td>
+                <td hlmTd class="px-6 py-4"><hlm-skeleton class="h-4 w-32" /></td>
+                <td hlmTd class="px-6 py-4"><hlm-skeleton class="h-4 w-64" /></td>
+                <td hlmTd class="px-6 py-4"><hlm-skeleton class="h-4 w-16" /></td>
+                <td hlmTd class="px-6 py-4">
+                  <div class="flex items-center justify-center gap-2.5">
+                    <hlm-skeleton class="size-6 rounded" />
+                    <hlm-skeleton class="size-6 rounded" />
+                  </div>
+                </td>
+              </tr>
+            }
+          } @else {
+            @if (departments.length === 0) {
+              <tr hlmTr>
+                <td hlmTd colspan="5" class="px-6 py-12 text-center text-muted-foreground">
+                  No departments found. Try adjusting your search query.
+                </td>
+              </tr>
+            }
+
+            @for (dept of departments; track dept.id) {
+              <tr hlmTr class="hover:bg-muted/50 transition-colors">
+                <td hlmTd class="px-6 py-4 text-muted-foreground font-mono text-xs font-semibold">
+                  DPT-{{ (dept.id < 10 ? '0' : '') + dept.id }}
+                </td>
+                <td hlmTd class="px-6 py-4 font-semibold text-foreground">
+                  {{ dept.name }}
+                </td>
+                <td hlmTd class="px-6 py-4 text-muted-foreground max-w-md truncate">
+                  {{ dept.description }}
+                </td>
+                <td hlmTd class="px-6 py-4">
+                  <div class="flex items-center gap-2">
+                    <span
+                      class="size-2 rounded-full"
+                      [ngClass]="dept.active ? 'bg-hmc-standard' : 'bg-hmc-urgent'"
+                    ></span>
+                    <span
+                      class="font-medium text-xs"
+                      [ngClass]="dept.active ? 'text-hmc-standard' : 'text-hmc-urgent'"
+                    >
+                      {{ dept.active ? 'Active' : 'Inactive' }}
+                    </span>
+                  </div>
+                </td>
+                <td hlmTd class="px-6 py-4">
+                  <div class="flex items-center justify-center gap-2.5 text-muted-foreground">
+                    <button
+                      (click)="edit.emit(dept)"
+                      class="hover:text-hmc-primary transition-colors p-1 cursor-pointer"
+                      title="Edit"
+                    >
+                      <lucide-icon [img]="EditIcon" class="size-4"></lucide-icon>
+                    </button>
+
+                    <hlm-alert-dialog>
+                      <button
+                        hlmAlertDialogTrigger
+                        class="hover:text-hmc-critical transition-colors p-1 cursor-pointer"
+                        title="Delete"
+                      >
+                        <lucide-icon [img]="TrashIcon" class="size-4"></lucide-icon>
+                      </button>
+
+                      <hlm-alert-dialog-content
+                        *hlmAlertDialogPortal="let ctx"
+                        class="sm:max-w-md bg-card border-border"
+                      >
+                        <hlm-alert-dialog-header>
+                          <h2 hlmAlertDialogTitle class="text-foreground">Delete Department ?</h2>
+                          <p hlmAlertDialogDescription class="text-muted-foreground">
+                            Are you sure you want to delete
+                            <span class="font-bold text-foreground">{{ dept.name }}</span> ? This
+                            action will impact assigned doctors and services.
+                          </p>
+                        </hlm-alert-dialog-header>
+                        <hlm-alert-dialog-footer class="mt-4">
+                          <button
+                            hlmBtn
+                            variant="outline"
+                            hlmAlertDialogCancel
+                            class="cursor-pointer border-border text-foreground hover:bg-muted"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            hlmBtn
+                            variant="destructive"
+                            hlmAlertDialogAction
+                            (click)="delete.emit(dept)"
+                            class="cursor-pointer bg-hmc-critical text-white"
+                          >
+                            Yes, Delete
+                          </button>
+                        </hlm-alert-dialog-footer>
+                      </hlm-alert-dialog-content>
+                    </hlm-alert-dialog>
+                  </div>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div
+      class="border-t border-border px-6 py-3 flex items-center justify-between text-xs text-muted-foreground bg-muted/20"
+    >
+      <div class="flex items-center gap-3">
+        <span>Rows per page:</span>
+        <select
+          hlmInput
+          [(ngModel)]="pageSize"
+          (ngModelChange)="pageSizeChange.emit($event); onSearch()"
+          [disabled]="isLoading"
+          class="h-8 py-0 px-2 bg-card border-border text-foreground text-xs w-20 cursor-pointer rounded-md shadow-sm"
+        >
+          <option [value]="5">5</option>
+          <option [value]="10">10</option>
+          <option [value]="20">20</option>
+        </select>
+      </div>
+      <div class="font-medium">
+        Showing {{ totalElements === 0 ? 0 : currentPage * pageSize + 1 }} to
+        {{
+          (currentPage + 1) * pageSize > totalElements
+            ? totalElements
+            : (currentPage + 1) * pageSize
+        }}
+        of {{ totalElements }} results
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button
+          hlmBtn
+          variant="outline"
+          size="sm"
+          (click)="onPageChange(currentPage - 1)"
+          [disabled]="currentPage === 0 || isLoading"
+          class="h-8 px-2 border-border text-foreground hover:bg-muted disabled:opacity-50 cursor-pointer"
+        >
+          <lucide-icon [img]="PrevIcon" class="size-4"></lucide-icon>
+        </button>
+        <button
+          hlmBtn
+          variant="outline"
+          size="sm"
+          (click)="onPageChange(currentPage + 1)"
+          [disabled]="currentPage >= totalPages - 1 || totalPages === 0 || isLoading"
+          class="h-8 px-2 border-border text-foreground hover:bg-muted disabled:opacity-50 cursor-pointer"
+        >
+          <lucide-icon [img]="NextIcon" class="size-4"></lucide-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

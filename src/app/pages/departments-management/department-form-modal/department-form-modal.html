@@ -1,0 +1,102 @@
+@if (isOpen) {
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 transition-all"
+    (click)="onClose()"
+  >
+    <div
+      class="bg-white dark:bg-card rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden border border-border animate-in fade-in zoom-in-95 duration-200"
+      (click)="$event.stopPropagation()"
+    >
+      <!-- Header -->
+      <div class="px-6 py-5 border-b border-border flex justify-between items-start">
+        <div>
+          <h2 class="text-lg font-bold text-foreground">
+            {{ mode === 'create' ? 'Add Department' : 'Edit Department' }}
+          </h2>
+          <p class="text-sm text-muted-foreground mt-0.5">
+            Configure department details and visibility.
+          </p>
+        </div>
+        <button
+          type="button"
+          (click)="onClose()"
+          class="text-slate-400 hover:text-foreground rounded-full p-1.5 hover:bg-muted transition-colors cursor-pointer"
+        >
+          <lucide-icon [img]="CloseIcon" class="size-5"></lucide-icon>
+        </button>
+      </div>
+
+      <!-- Form Body -->
+      <form [formGroup]="deptForm" (ngSubmit)="onSave()" class="p-6 space-y-5">
+        <div>
+          <label class="block text-[13px] font-semibold text-foreground mb-1.5"
+            >Department Name</label
+          >
+          <input
+            hlmInput
+            type="text"
+            formControlName="name"
+            placeholder="e.g. Oncology"
+            class="w-full h-10 border-border bg-background text-foreground focus-visible:ring-hmc-primary"
+          />
+          @if (deptForm.get('name')?.touched && deptForm.get('name')?.invalid) {
+            <span class="text-xs text-hmc-critical mt-1 block">Department name is required.</span>
+          }
+        </div>
+
+        <div>
+          <label class="block text-[13px] font-semibold text-foreground mb-1.5">Description</label>
+          <textarea
+            formControlName="description"
+            rows="3"
+            placeholder="Brief description of the service..."
+            class="w-full p-3 text-sm rounded-md border border-border bg-background text-foreground shadow-sm outline-none focus:ring-2 focus:ring-hmc-primary/20 focus:border-hmc-primary resize-none transition-all"
+          ></textarea>
+          @if (deptForm.get('description')?.touched && deptForm.get('description')?.invalid) {
+            <span class="text-xs text-hmc-critical mt-1 block">Description is required.</span>
+          }
+        </div>
+
+        <!-- Active Status Toggle Box -->
+        <div
+          class="flex items-center justify-between p-4 rounded-xl border border-border bg-muted/30"
+        >
+          <div>
+            <span class="block text-sm font-semibold text-foreground">Active Status</span>
+            <span class="block text-xs text-muted-foreground mt-0.5"
+              >Department is visible in booking forms</span
+            >
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" formControlName="active" class="sr-only peer" />
+            <div
+              class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-hmc-primary"
+            ></div>
+          </label>
+        </div>
+
+        <!-- Footer Actions -->
+        <div class="pt-4 flex justify-end gap-3 border-t border-border mt-6">
+          <button
+            type="button"
+            hlmBtn
+            variant="outline"
+            (click)="onClose()"
+            class="border-border text-foreground hover:bg-muted cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            hlmBtn
+            variant="default"
+            [disabled]="deptForm.invalid"
+            class="bg-hmc-primary hover:bg-hmc-primary-hover text-white shadow-sm cursor-pointer disabled:opacity-50"
+          >
+            Save Department
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
