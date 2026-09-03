@@ -72,9 +72,7 @@ export const routes: Routes = [
         canActivate: [roleGuard],
         data: { roles: ['IT_MANAGER', 'DIRECTOR'] },
         loadComponent: () =>
-          import('./pages/departments-management/departments-management').then(
-            (m) => m.DepartmentsComponent,
-          ),
+          import('./pages/departments/departments').then((m) => m.DepartmentsComponent),
       },
 
       {
