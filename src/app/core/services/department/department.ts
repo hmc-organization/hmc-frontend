@@ -25,6 +25,10 @@ export class DepartmentService {
     return this.http.get<{ data: DepartmentPageResponse }>(this.apiUrl, { params });
   }
 
+  getAvailableDepartments(): Observable<{ data: DepartmentPageResponse }> {
+    return this.getDepartments(0, 100, '');
+  }
+
   createDepartment(data: Partial<DepartmentDTO>): Observable<any> {
     return this.http.post(this.apiUrl, data);
   }

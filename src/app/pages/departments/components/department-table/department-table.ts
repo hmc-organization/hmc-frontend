@@ -15,6 +15,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
+import { HlmTooltipImports } from '../../../../shared/components/tooltip/src';
 import { DepartmentDTO } from '../../../../core/services/department/department.dto';
 
 @Component({
@@ -27,6 +28,7 @@ import { DepartmentDTO } from '../../../../core/services/department/department.d
     HlmSkeletonImports,
     HlmTableImports,
     HlmAlertDialogImports,
+    ...HlmTooltipImports,
     ...HlmInputImports,
     ...HlmButtonImports,
   ],
@@ -56,6 +58,8 @@ export class DepartmentTableComponent {
   TrashIcon = Trash2;
   PrevIcon = ChevronLeft;
   NextIcon = ChevronRight;
+  inactiveDepartmentMessage =
+    '⚠️ This department is currently inactive. Assign doctors to make it active.';
 
   onSearch() {
     this.search.emit();
