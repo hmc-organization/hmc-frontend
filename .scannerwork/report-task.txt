@@ -1,0 +1,6 @@
+projectKey=hmc-frontend
+serverUrl=http://localhost:9000
+serverVersion=26.9.0.129388
+dashboardUrl=http://localhost:9000/dashboard?id=hmc-frontend
+ceTaskId=6145145e-c132-47f7-a592-bda25f6b4d41
+ceTaskUrl=http://localhost:9000/api/ce/task?id=6145145e-c132-47f7-a592-bda25f6b4d41
