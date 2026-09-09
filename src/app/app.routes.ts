@@ -6,6 +6,7 @@ import { roleGuard } from './core/guards/role-guard';
 export const routes: Routes = [
   {
     path: '',
+    pathMatch: 'full',
     canActivate: [guestGuard],
     loadComponent: () =>
       import('./pages/landing-page/landing-page').then((m) => m.LandingPageComponent),
@@ -37,7 +38,13 @@ export const routes: Routes = [
         (m) => m.ResetPasswordComponent,
       ),
   },
-
+  {
+    path: 'complete-profile',
+    loadComponent: () =>
+      import('./pages/auth/complete-profile/complete-profile').then(
+        (c) => c.CompleteProfileComponent,
+      ),
+  },
   {
     path: '',
     canActivate: [authGuard],
@@ -56,7 +63,6 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
       },
-
       {
         path: 'users',
         canActivate: [roleGuard],
@@ -66,7 +72,6 @@ export const routes: Routes = [
             (m) => m.UserManagementComponent,
           ),
       },
-
       {
         path: 'departments',
         canActivate: [roleGuard],
@@ -74,7 +79,6 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/departments/departments').then((m) => m.DepartmentsComponent),
       },
-
       {
         path: 'system-monitoring',
         canActivate: [roleGuard],
@@ -82,7 +86,6 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
       },
-
       {
         path: 'triage-queue',
         canActivate: [roleGuard],
@@ -90,7 +93,6 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
       },
-
       {
         path: 'prescriptions',
         canActivate: [roleGuard],
@@ -98,7 +100,6 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
       },
-
       {
         path: 'appointments',
         canActivate: [roleGuard],
@@ -106,7 +107,6 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
       },
-
       {
         path: 'billing',
         canActivate: [roleGuard],
@@ -114,7 +114,6 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
       },
-
       {
         path: 'records',
         canActivate: [roleGuard],
@@ -124,7 +123,6 @@ export const routes: Routes = [
       },
     ],
   },
-
   {
     path: '**',
     redirectTo: 'login',
