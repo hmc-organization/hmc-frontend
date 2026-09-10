@@ -7,6 +7,8 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { ThemeService } from '../../../core/services/theme/theme.service';
+import { AuthService } from '../../../core/services/auth/auth';
+import { toast } from '@spartan-ng/brain/sonner';
 
 @Component({
   selector: 'app-forgot-password',
@@ -24,6 +26,7 @@ import { ThemeService } from '../../../core/services/theme/theme.service';
 })
 export class ForgotPasswordComponent {
   private fb = inject(FormBuilder);
+  private authService = inject(AuthService);
   public themeService = inject(ThemeService);
 
   isLoading = signal(false);
@@ -43,10 +46,22 @@ export class ForgotPasswordComponent {
   onSubmit() {
     if (this.forgotForm.valid) {
       this.isLoading.set(true);
-      setTimeout(() => {
-        this.isLoading.set(false);
-        this.isSubmitted = true;
-      }, 1500);
+      const emailVal = this.forgotForm.get('email')?.value;
+
+      this.authService.forgotPassword(emailVal).subscribe({
+        next: (res: any) => {
+          this.isLoading.set(false);
+          this.isSubmitted = true;
+          toast.success(res.message || 'Reset link sent successfully!');
+        },
+        error: (err) => {
+          this.isLoading.set(false);
+          const errorMsg = err.error?.message || 'Email not found in our database!';
+          toast.error(errorMsg);
+        },
+      });
+    } else {
+      this.forgotForm.markAllAsTouched();
     }
   }
 }
