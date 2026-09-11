@@ -96,20 +96,13 @@
             <div>
                 <label
                     class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Specialty</label>
-                <hlm-select formControlName="departmentId" class="w-full">
-                    <hlm-select-trigger
-                        class="w-full h-10 border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white disabled:opacity-50 focus-visible:ring-sky-500">
-                        <hlm-select-value placeholder="Select speciality" />
-                    </hlm-select-trigger>
-                    <hlm-select-content *hlmSelectPortal>
-                        <hlm-select-group>
-                            @for (department of departments; track department.id) {
-                            <hlm-select-item [value]="department.name">{{ department.name }}</hlm-select-item>
-                            }
-                        </hlm-select-group>
-                    </hlm-select-content>
-                </hlm-select>
-                @if (userForm.get('specialty')?.touched && userForm.get('specialty')?.invalid) {
+                <select hlmInput formControlName="departmentId"
+                    class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-sky-500">
+                    @for (department of departments; track department.id) {
+                    <option [value]="department.name">{{ department.name }}</option>
+                    }
+                </select>
+                @if (userForm.get('departmentId')?.touched && userForm.get('departmentId')?.invalid) {
                 <span class="text-xs text-red-500 mt-1 block">Specialty is required.</span>
                 }
             </div>
@@ -118,7 +111,6 @@
                     type</label>
                 <select hlmInput formControlName="grade"
                     class="w-full h-10 border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white cursor-pointer disabled:opacity-50 focus-visible:ring-sky-500">
-                    <option value="">{{ isLoadingDoctorTypes ? 'Loading doctor types...' : 'Select doctor type' }}</option>
                     @for (doctorType of doctorTypes; track doctorType.id) {
                     <option [value]="doctorType.name">{{ doctorType.name }}</option>
                     }
@@ -150,7 +142,6 @@
                             class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Gender</label>
                         <select hlmInput formControlName="gender"
                             class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white cursor-pointer disabled:opacity-50">
-                            <option value="">Select Gender</option>
                             <option value="MALE">Male</option>
                             <option value="FEMALE">Female</option>
                         </select>
@@ -162,8 +153,7 @@
                             class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white disabled:opacity-50">
                     </div>
                     <div>
-                        <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Address
-                            (Optional)</label>
+                        <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Address</label>
                         <input hlmInput type="text" formControlName="address" placeholder="Tangier, Morocco"
                             class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white disabled:opacity-50">
                     </div>
