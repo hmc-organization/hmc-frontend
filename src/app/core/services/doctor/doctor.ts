@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { map, Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment.development';
 import { DoctorTypeDTO } from './doctor.dto';
 
@@ -9,10 +9,43 @@ import { DoctorTypeDTO } from './doctor.dto';
 })
 export class DoctorService {
   private http = inject(HttpClient);
-  private apiUrl = `${environment.apiUrl}/doctor-types`;
+  private apiUrl = `${environment.apiUrl}/departments`;
 
-  getDoctorTypes(departmentId: number): Observable<{ data: DoctorTypeDTO[] }> {
-    const params = new HttpParams().set('departmentId', departmentId.toString());
-    return this.http.get<{ data: DoctorTypeDTO[] }>(this.apiUrl, { params });
+  getDoctorTypes(departmentName: string): Observable<{ data: DoctorTypeDTO[] }> {
+    const encodedDepartmentName = encodeURIComponent(departmentName);
+    return this.http
+      .get<{ data: unknown }>(`${this.apiUrl}/${encodedDepartmentName}/available-grades`)
+      .pipe(
+        map((response: { data: unknown }) => ({
+          data: this.normalizeDoctorTypes(response.data),
+        })),
+      );
+  }
+
+  private normalizeDoctorTypes(data: unknown): DoctorTypeDTO[] {
+    const values = Array.isArray(data)
+      ? data
+      : data && typeof data === 'object' && 'grades' in data && Array.isArray(data.grades)
+        ? data.grades
+        : [];
+
+    return values
+      .map((value, index) => {
+        if (typeof value === 'string') {
+          return { id: index, name: value };
+        }
+
+        if (value && typeof value === 'object') {
+          const item = value as { id?: number; name?: string; grade?: string };
+          const name = item.name ?? item.grade;
+
+          if (name) {
+            return { id: item.id ?? index, name };
+          }
+        }
+
+        return null;
+      })
+      .filter((value): value is DoctorTypeDTO => value !== null);
   }
 }

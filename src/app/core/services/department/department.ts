@@ -15,6 +15,7 @@ export class DepartmentService {
     page: number = 0,
     size: number = 5,
     search: string = '',
+    status?: string,
   ): Observable<{ data: DepartmentPageResponse }> {
     let params = new HttpParams().set('page', page.toString()).set('size', size.toString());
 
@@ -22,11 +23,20 @@ export class DepartmentService {
       params = params.set('search', search.trim());
     }
 
+    if (status?.trim()) {
+      params = params.set('status', status.trim());
+    }
+
     return this.http.get<{ data: DepartmentPageResponse }>(this.apiUrl, { params });
   }
 
-  getAvailableDepartments(): Observable<{ data: DepartmentPageResponse }> {
-    return this.getDepartments(0, 100, '');
+  getAvailableDepartments(status: string = 'INACTIVE'): Observable<{ data: DepartmentPageResponse }> {
+    const params = new HttpParams()
+      .set('status', status)
+      .set('page', '0')
+      .set('size', '10');
+
+    return this.http.get<{ data: DepartmentPageResponse }>(this.apiUrl, { params });
   }
 
   createDepartment(data: Partial<DepartmentDTO>): Observable<any> {

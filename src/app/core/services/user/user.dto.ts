@@ -7,6 +7,8 @@ export interface UserDTO {
   role: string;
   status: string;
   specialty: string;
+  departmentId?: number;
+  grade?: string;
   doctorType?: string;
   lastAccess: string;
 

@@ -9,6 +9,7 @@ import {
   Trash2,
   ChevronLeft,
   ChevronRight,
+  CircleAlert,
 } from 'lucide-angular';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -58,6 +59,7 @@ export class DepartmentTableComponent {
   TrashIcon = Trash2;
   PrevIcon = ChevronLeft;
   NextIcon = ChevronRight;
+  AlertIcon = CircleAlert;
   inactiveDepartmentMessage =
     '⚠️ This department is currently inactive. Assign doctors to make it active.';
 
