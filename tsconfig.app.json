@@ -1,14 +1,22 @@
+// {
+//   "extends": "./tsconfig.json",
+//   "compilerOptions": {
+//     "types": []
+//   },
+//   "include": ["src/**/*.ts", "libs/ui/**/src/**/*.ts", "src/app/shared/components/**/src/**/*.ts"],
+//   "exclude": ["src/**/*.spec.ts"]
+// }
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "types": []
+    "types": ["jasmine", "node"],
+    "skipLibCheck": true
   },
   "include": [
     "src/**/*.ts",
+    "src/**/*.spec.ts",
     "libs/ui/**/src/**/*.ts",
     "src/app/shared/components/**/src/**/*.ts"
   ],
-  "exclude": [
-    "src/**/*.spec.ts"
-  ]
+  "exclude": []
 }
