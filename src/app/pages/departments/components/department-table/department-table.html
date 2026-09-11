@@ -54,16 +54,20 @@
                     }
 
                     @for (dept of departments; track dept.id) {
-                    <tr hlmTr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors">
-                        <td hlmTd class="px-6 py-4 text-slate-400 dark:text-slate-500 font-medium font-mono text-xs">
+                    <tr hlmTr [ngClass]="dept.status === 'INACTIVE' ? 'bg-red-50 dark:bg-red-950/20' : ''">
+                        <td hlmTd [ngClass]="dept.status === 'INACTIVE' ? 'bg-red-50 dark:bg-red-950/20' : ''"
+                            class="px-6 py-4 text-slate-400 dark:text-slate-500 font-medium font-mono text-xs">
                             DPT-{{ (dept.id < 10 ? '0' : '' ) + dept.id }} </td>
-                        <td hlmTd class="px-6 py-4 font-semibold text-slate-700 dark:text-slate-200">
+                        <td hlmTd [ngClass]="dept.status === 'INACTIVE' ? 'bg-red-50 dark:bg-red-950/20' : ''"
+                            class="px-6 py-4 font-semibold text-slate-700 dark:text-slate-200">
                             {{ dept.name }}
                         </td>
-                        <td hlmTd class="px-6 py-4 text-slate-500 dark:text-slate-400 max-w-md truncate">
+                        <td hlmTd [ngClass]="dept.status === 'INACTIVE' ? 'bg-red-50 dark:bg-red-950/20' : ''"
+                            class="px-6 py-4 text-slate-500 dark:text-slate-400 max-w-md truncate">
                             {{ dept.description }}
                         </td>
-                        <td hlmTd class="px-6 py-4">
+                        <td hlmTd [ngClass]="dept.status === 'INACTIVE' ? 'bg-red-50 dark:bg-red-950/20' : ''"
+                            class="px-6 py-4">
                             <div class="flex items-center gap-2">
                                 <div class="size-2 rounded-full"
                                     [ngClass]="dept.status === 'ACTIVE' ? 'bg-emerald-500' : 'bg-orange-400'"></div>
@@ -71,9 +75,15 @@
                                     [ngClass]="dept.status === 'ACTIVE' ? 'text-emerald-700 dark:text-emerald-400' : 'text-orange-600 dark:text-orange-400'">
                                     {{ dept.status === 'ACTIVE' ? 'Active' : 'Inactive' }}
                                 </span>
+                                @if (dept.status === 'INACTIVE') {
+                                <lucide-icon [img]="AlertIcon" [hlmTooltip]="inactiveDepartmentMessage"
+                                    position="top"
+                                    class="size-4 text-orange-400 hover:text-orange-600 dark:hover:text-orange-300 transition-colors cursor-help"></lucide-icon>
+                                }
                             </div>
                         </td>
-                        <td hlmTd class="px-6 py-4">
+                        <td hlmTd [ngClass]="dept.status === 'INACTIVE' ? 'bg-red-50 dark:bg-red-950/20' : ''"
+                            class="px-6 py-4">
                             <div class="flex items-center justify-center gap-2.5 text-slate-400 dark:text-slate-500">
                                 <button (click)="edit.emit(dept)"
                                     class="hover:text-sky-500 transition-colors p-1 cursor-pointer" title="Edit">
