@@ -54,7 +54,6 @@ export class DepartmentFormModalComponent implements OnInit, OnChanges {
     this.deptForm = this.fb.group({
       name: [this.departmentData?.name || '', [Validators.required, Validators.minLength(2)]],
       description: [this.departmentData?.description || '', [Validators.required]],
-      active: [this.departmentData ? this.departmentData.status === 'ACTIVE' : true],
     });
   }
 
@@ -65,7 +64,6 @@ export class DepartmentFormModalComponent implements OnInit, OnChanges {
       const payload: Partial<DepartmentDTO> = {
         name: formValue.name,
         description: formValue.description,
-        status: formValue.active ? 'ACTIVE' : 'INACTIVE',
       };
 
       this.submitForm.emit(payload);
