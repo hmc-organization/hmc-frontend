@@ -61,6 +61,7 @@ export class UserFormModalComponent implements OnInit, OnChanges {
   doctorTypes: DoctorTypeDTO[] = [];
   isLoadingDepartments = false;
   isLoadingDoctorTypes = false;
+  private isInitializing = false;
 
   ngOnInit() {
     this.initForm();
@@ -76,6 +77,7 @@ export class UserFormModalComponent implements OnInit, OnChanges {
   }
 
   initForm() {
+    this.isInitializing = true;
     if (this.mode === 'reset-password') {
       this.userForm = this.fb.group(
         {
@@ -88,7 +90,6 @@ export class UserFormModalComponent implements OnInit, OnChanges {
       const isRoleDisabled = this.mode === 'edit' || this.mode === 'show';
 
       this.userForm = this.fb.group({
-        // Core User Fields
         firstName: [this.userData?.firstName || '', [Validators.required, Validators.minLength(2)]],
         lastName: [this.userData?.lastName || '', [Validators.required, Validators.minLength(2)]],
         email: [this.userData?.email || '', [Validators.required, Validators.email]],
@@ -105,32 +106,41 @@ export class UserFormModalComponent implements OnInit, OnChanges {
           this.mode === 'create' ? [Validators.required, Validators.minLength(6)] : [],
         ],
 
-        // Doctor Specific Fields
         specialty: [this.userData?.specialty || ''],
         departmentId: [{ value: '', disabled: true }, Validators.required],
-        grade: [this.userData?.grade || ''],
+        grade: [{ value: this.userData?.grade || '', disabled: true }, Validators.required],
         licenseNumber: [this.userData?.licenseNumber || ''],
 
-        // Patient Specific Fields
         cin: [this.userData?.cin || ''],
         dateOfBirth: [this.userData?.dateOfBirth || ''],
         gender: [this.userData?.gender || 'MALE'],
         address: [this.userData?.address || ''],
       });
 
-      // Listen to Role changes to apply dynamic validation
       this.userForm.get('role')?.valueChanges.subscribe((role: string) => {
+        if (this.isInitializing) return;
         this.updateDynamicValidators(role);
         this.handleRoleChange(role);
       });
 
-      this.userForm.get('departmentId')?.valueChanges.subscribe((departmentId: string | number | null) => {
-        const department = this.departments.find((item) => item.name === String(departmentId));
-        this.userForm.get('specialty')?.setValue(department?.name || '', { emitEvent: false });
-        this.loadDoctorTypes(department?.name ?? null);
-      });
+      this.userForm
+        .get('departmentId')
+        ?.valueChanges.subscribe((departmentId: string | number | null) => {
+          if (this.isInitializing) return;
+          const department = this.departments.find(
+            (item) =>
+              item.name === String(departmentId) || item.id.toString() === String(departmentId),
+          );
+          this.userForm.get('specialty')?.setValue(department?.name || '', { emitEvent: false });
 
-      // Initialize validators based on current role
+          // When department changes in edit mode, enable grade selection for available grades
+          const doctorTypeCtrl = this.userForm.get('grade');
+          if (this.mode !== 'show') {
+            doctorTypeCtrl?.enable({ emitEvent: false });
+          }
+          this.loadDoctorTypes(department?.name ?? null);
+        });
+
       const currentRole = this.userForm.get('role')?.value;
       this.updateDynamicValidators(currentRole);
       this.handleRoleChange(currentRole);
@@ -139,6 +149,7 @@ export class UserFormModalComponent implements OnInit, OnChanges {
     if (this.mode === 'show') {
       this.userForm.disable();
     }
+    this.isInitializing = false;
   }
 
   updateDynamicValidators(role: string) {
@@ -150,13 +161,13 @@ export class UserFormModalComponent implements OnInit, OnChanges {
     const doctorTypeCtrl = this.userForm.get('grade');
     const addressCtrl = this.userForm.get('address');
 
-    // Reset all dynamic validators first
-    [specialtyCtrl, licenseCtrl, doctorTypeCtrl, cinCtrl, dobCtrl, genderCtrl, addressCtrl].forEach((ctrl) => {
-      ctrl?.clearValidators();
-      ctrl?.updateValueAndValidity();
-    });
+    [specialtyCtrl, licenseCtrl, doctorTypeCtrl, cinCtrl, dobCtrl, genderCtrl, addressCtrl].forEach(
+      (ctrl) => {
+        ctrl?.clearValidators();
+        ctrl?.updateValueAndValidity();
+      },
+    );
 
-    // Apply specific validators
     if (role === 'DOCTOR') {
       specialtyCtrl?.setValidators([Validators.required]);
       doctorTypeCtrl?.setValidators([Validators.required]);
@@ -168,49 +179,53 @@ export class UserFormModalComponent implements OnInit, OnChanges {
       addressCtrl?.setValidators([Validators.required]);
     }
 
-    // Refresh UI validation states
-    [specialtyCtrl, licenseCtrl, doctorTypeCtrl, cinCtrl, dobCtrl, genderCtrl, addressCtrl].forEach((ctrl) => {
-      ctrl?.updateValueAndValidity();
-    });
+    [specialtyCtrl, licenseCtrl, doctorTypeCtrl, cinCtrl, dobCtrl, genderCtrl, addressCtrl].forEach(
+      (ctrl) => {
+        ctrl?.updateValueAndValidity();
+      },
+    );
   }
 
   handleRoleChange(role: string) {
     const departmentCtrl = this.userForm.get('departmentId');
     const doctorTypeCtrl = this.userForm.get('grade');
     const existingDepartmentId = this.userData?.departmentId;
-    const userRecord = this.userData as (UserDTO & { speciality?: string }) | null;
-    const existingSpecialty = this.userData?.specialty || userRecord?.speciality;
+    const userRecord = this.userData as
+      (UserDTO & { specialty?: string; speciality?: string; grade?: string }) | null;
+    const existingSpecialty = userRecord?.specialty || userRecord?.speciality;
 
     this.doctorTypes = [];
     this.departments = [];
-    departmentCtrl?.reset();
-    doctorTypeCtrl?.reset();
-    departmentCtrl?.disable();
-    doctorTypeCtrl?.disable();
 
     if (role !== 'DOCTOR') {
+      departmentCtrl?.reset();
+      doctorTypeCtrl?.reset();
+      departmentCtrl?.disable();
+      doctorTypeCtrl?.disable();
       return;
     }
 
     this.isLoadingDepartments = true;
-    this.departmentService.getAvailableDepartments('INACTIVE').subscribe({
-      next: (response: { data: { items: DepartmentDTO[] } }) => {
-        this.departments = response.data.items.filter(
-          (department: DepartmentDTO) => department.status?.trim().toUpperCase() === 'INACTIVE',
-        );
+    this.departmentService.getDepartments(0, 100, '', '').subscribe({
+      next: (response: any) => {
+        const items = response.data?.items || response.data || [];
+        this.departments = items;
+
         if (
           existingSpecialty &&
           !this.departments.some(
-            (department) => department.name.trim().toLowerCase() === existingSpecialty.trim().toLowerCase(),
+            (department) =>
+              department.name.trim().toLowerCase() === existingSpecialty.trim().toLowerCase(),
           )
         ) {
           this.departments.unshift({
             id: existingDepartmentId ?? -1,
             name: existingSpecialty,
             description: '',
-            status: 'INACTIVE',
+            status: 'ACTIVE',
           });
         }
+
         if (this.departments.length > 0) {
           const selectedDepartment = this.departments.find(
             (department) =>
@@ -221,10 +236,15 @@ export class UserFormModalComponent implements OnInit, OnChanges {
 
           departmentCtrl?.setValue(departmentName, { emitEvent: false });
           this.userForm.get('specialty')?.setValue(departmentName, { emitEvent: false });
-          this.loadDoctorTypes(departmentName);
+
           if (this.mode !== 'show') {
-            departmentCtrl?.enable();
+            departmentCtrl?.enable({ emitEvent: false });
+            // In edit mode, grade remains disabled until department is explicitly changed by user
+            if (this.mode === 'edit') {
+              doctorTypeCtrl?.disable({ emitEvent: false });
+            }
           }
+          this.loadDoctorTypes(departmentName);
         }
         this.isLoadingDepartments = false;
       },
@@ -237,36 +257,51 @@ export class UserFormModalComponent implements OnInit, OnChanges {
 
   loadDoctorTypes(departmentName: string | null) {
     const doctorTypeCtrl = this.userForm.get('grade');
-    const existingDoctorType = this.userData?.grade || this.userData?.doctorType;
+    const userRecord = this.userData as (UserDTO & { grade?: string; doctorType?: string }) | null;
+    const existingDoctorType = userRecord?.grade || userRecord?.doctorType;
 
     this.doctorTypes = [];
-    doctorTypeCtrl?.setValue('', { emitEvent: false });
-    doctorTypeCtrl?.disable();
-
     if (!departmentName) {
+      doctorTypeCtrl?.setValue('', { emitEvent: false });
+      doctorTypeCtrl?.disable();
       return;
     }
 
     this.isLoadingDoctorTypes = true;
     this.doctorService.getDoctorTypes(departmentName).subscribe({
       next: (response: { data: DoctorTypeDTO[] }) => {
-        this.doctorTypes = response.data;
+        let fetchedTypes = response.data || [];
+
+        // Ensure the doctor's current grade is present in the list if editing the same department
         if (
           existingDoctorType &&
-          !this.doctorTypes.some(
-            (doctorType) => doctorType.name.trim().toLowerCase() === existingDoctorType.trim().toLowerCase(),
+          !fetchedTypes.some(
+            (dt) => dt.name.trim().toLowerCase() === existingDoctorType.trim().toLowerCase(),
           )
         ) {
-          this.doctorTypes.unshift({ id: -1, name: existingDoctorType });
+          fetchedTypes.unshift({ id: -1, name: existingDoctorType });
         }
+
+        this.doctorTypes = fetchedTypes;
         this.isLoadingDoctorTypes = false;
+
         if (this.doctorTypes.length > 0) {
-          const selectedDoctorType = this.doctorTypes.find(
-            (doctorType) => doctorType.name.trim().toLowerCase() === existingDoctorType?.trim().toLowerCase(),
+          const matchedType = this.doctorTypes.find(
+            (dt) => dt.name.trim().toLowerCase() === existingDoctorType?.trim().toLowerCase(),
           );
-          doctorTypeCtrl?.setValue(selectedDoctorType?.name || this.doctorTypes[0].name, { emitEvent: false });
-          if (this.mode !== 'show') {
-            doctorTypeCtrl?.enable({ emitEvent: false });
+
+          const valueToSet = matchedType ? matchedType.name : this.doctorTypes[0].name;
+          doctorTypeCtrl?.setValue(valueToSet, { emitEvent: false });
+
+          if (this.mode === 'show') {
+            doctorTypeCtrl?.disable({ emitEvent: false });
+          } else if (this.mode === 'edit') {
+            // Keep disabled initially, enable only if user changes department
+            if (!this.userForm.get('departmentId')?.dirty) {
+              doctorTypeCtrl?.disable({ emitEvent: false });
+            } else {
+              doctorTypeCtrl?.enable({ emitEvent: false });
+            }
           }
         }
       },
@@ -330,7 +365,6 @@ export class UserFormModalComponent implements OnInit, OnChanges {
     }
 
     if (this.userForm.valid) {
-      // Clean payload before sending: Remove fields that don't belong to the selected role
       const payload = { ...this.userForm.getRawValue() };
       const selectedRole = payload.role;
 
