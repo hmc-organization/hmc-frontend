@@ -9,13 +9,20 @@ export const routes: Routes = [
   // ==========================================
   {
     path: '',
+    pathMatch: 'full',
     canActivate: [guestGuard],
     loadComponent: () =>
       import('./pages/landing-page/landing-page').then(
         (m) => m.LandingPageComponent,
       ),
   },
-
+  {
+    path: 'complete-profile',
+    loadComponent: () =>
+      import('./pages/auth/complete-profile/complete-profile').then(
+        (c) => c.CompleteProfileComponent,
+      ),
+  },
   {
     path: 'login',
     canActivate: [guestGuard],
@@ -106,7 +113,6 @@ export const routes: Routes = [
             './pages/it-admin/user-management/user-management'
           ).then((m) => m.UserManagementComponent),
       },
-
       {
         path: 'departments',
         canActivate: [roleGuard],
@@ -118,7 +124,6 @@ export const routes: Routes = [
             (m) => m.DepartmentsComponent,
           ),
       },
-
       {
         path: 'system-monitoring',
         canActivate: [roleGuard],
@@ -208,7 +213,6 @@ export const routes: Routes = [
             (m) => m.OverviewComponent,
           ),
       },
-
       {
         path: 'triage-queue',
         canActivate: [roleGuard],
@@ -220,7 +224,6 @@ export const routes: Routes = [
             (m) => m.OverviewComponent,
           ),
       },
-
       {
         path: 'prescriptions',
         canActivate: [roleGuard],
@@ -228,11 +231,22 @@ export const routes: Routes = [
           roles: ['DOCTOR', 'PATIENT'],
         },
         loadComponent: () =>
-          import('./pages/dashboard/overview/overview.component').then(
-            (m) => m.OverviewComponent,
-          ),
+          import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
       },
-
+      {
+        path: 'appointments',
+        canActivate: [roleGuard],
+        data: { roles: ['DOCTOR', 'RECEPTIONIST', 'PATIENT'] },
+        loadComponent: () =>
+          import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
+      },
+      {
+        path: 'billing',
+        canActivate: [roleGuard],
+        data: { roles: ['DIRECTOR', 'RECEPTIONIST', 'PATIENT'] },
+        loadComponent: () =>
+          import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
+      },
       {
         path: 'records',
         canActivate: [roleGuard],

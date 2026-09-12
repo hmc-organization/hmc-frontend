@@ -62,10 +62,19 @@ export class AuthService {
         name: `${decodedToken.firstName || ''} ${decodedToken.lastName || ''}`.trim() || 'HMC User',
         email: decodedToken.email || decodedToken.sub,
         role: decodedToken.role || 'RESPONSABLE_IT',
+        requiresPasswordSetup: decodedToken.requires_password_setup || false,
       };
     } catch (error) {
       console.error('Error decoding token', error);
       return null;
     }
+  }
+
+  googleLogin(idToken: string): Observable<any> {
+    return this.http.post(`${this.apiUrl}/google`, { idToken });
+  }
+
+  completeProfile(data: any): Observable<any> {
+    return this.http.post(`${this.apiUrl}/complete-profile`, data);
   }
 }
