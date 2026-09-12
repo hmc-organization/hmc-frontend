@@ -1,11 +1,5 @@
 import { FormsModule } from '@angular/forms';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  inject,
-  signal,
-  OnInit
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, OnInit } from '@angular/core';
 
 import {
   LucideAngularModule,
@@ -19,7 +13,15 @@ import {
   Phone,
   Save,
   Shield,
+  Upload,
+  MapPin,
+  Stethoscope,
+  Briefcase,
 } from 'lucide-angular';
+
+import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { toast } from '@spartan-ng/brain/sonner';
 
 import { HeaderService } from '../../core/services/header/header';
 import { AuthService } from '../../core/services/auth/auth';
@@ -27,26 +29,14 @@ import { AuthService } from '../../core/services/auth/auth';
 @Component({
   selector: 'app-settings',
   standalone: true,
-  imports: [
-    LucideAngularModule,
-    FormsModule
-  ],
+  imports: [LucideAngularModule, FormsModule, HlmAlertDialogImports, HlmButtonImports],
   templateUrl: './settings.component.html',
   styleUrl: './settings.component.css',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SettingsComponent implements OnInit {
-
-  // ==============================
-  // Services
-  // ==============================
-
   private headerService = inject(HeaderService);
   public authService = inject(AuthService);
-
-  // ==============================
-  // Icons
-  // ==============================
 
   readonly userIcon = UserRound;
   readonly securityIcon = LockKeyhole;
@@ -57,175 +47,141 @@ export class SettingsComponent implements OnInit {
   readonly mailIcon = Mail;
   readonly phoneIcon = Phone;
   readonly saveIcon = Save;
-  readonly shieldIcon = Shield;   // ✅ Shield au lieu de ShieldCheck
+  readonly shieldIcon = Shield;
+  readonly uploadIcon = Upload;
+  readonly mapPinIcon = MapPin;
+  readonly roleIcon = Briefcase;
+  readonly gradeIcon = Stethoscope;
 
-  // ==============================
-  // Active Section
-  // ==============================
+  readonly activeSection = signal<'profile' | 'security'>('profile');
 
-  readonly activeSection = signal<'profile' | 'security'>('security'); // ✅ 'security' par défaut
+  firstName = '';
+  lastName = '';
+  nationalId = '';
+  email = '';
+  phone = '';
+  address = '';
 
-  // ==============================
-  // User Data
-  // ==============================
+  userRole = '';
+  patientGender = '';
+  patientDob = '';
+  doctorSpecialty = '';
+  doctorGrade = '';
+  doctorLicense = '';
 
-  fullName = 'John Doe';
-  email = 'john@example.com';
-  phone = '+212 6 12 34 56 78';
-  nationalId = 'XY90210';
-  notifications = signal(true);
-
-  // ==============================
-  // Password Fields
-  // ==============================
+  profileImageUrl: string | null = null;
 
   currentPassword = '';
   newPassword = '';
   confirmPassword = '';
 
-  // ==============================
-  // 2FA State
-  // ==============================
-
   is2FAEnabled = signal(false);
 
-  // ==============================
-  // Lifecycle Hooks
-  // ==============================
-
   ngOnInit(): void {
-    this.headerService.setHeader(
-      'Settings',
-      'Manage your profile, security & preferences'
-    );
-
+    this.headerService.setHeader('Settings', 'Manage your profile, security & preferences');
     this.loadUserData();
   }
 
-  // ==============================
-  // Load User Data
-  // ==============================
-
   private loadUserData(): void {
     const user = this.authService.getCurrentUser();
-
     if (user) {
-      this.fullName = user.name || 'John Doe';
+      this.firstName = user.firstName || user.name?.split(' ')[0] || 'John';
+      this.lastName = user.lastName || user.name?.split(' ').slice(1).join(' ') || 'Doe';
       this.email = user.email || 'john@example.com';
-      this.phone = user.phone || '+212 6 12 34 56 78';
-      this.nationalId = user.nationalId || 'XY90210';
+      this.phone = user.phone || '+212 6 00 00 00 00';
+      this.nationalId = user.cin || user.nationalId || 'AB123456';
+      this.address = user.address || 'Tangier, Morocco';
+      this.userRole = user.role || 'PATIENT';
+      this.profileImageUrl = user.profileImageUrl || user.profile_image_url || null;
+
+      this.patientGender = 'MALE';
+      this.patientDob = '1995-05-05';
+      this.doctorSpecialty = 'Cardiology';
+      this.doctorGrade = 'CHEF_DE_SERVICE';
+      this.doctorLicense = 'DOC-CHE-01';
     }
   }
-
-  // ==============================
-  // Get User Initials
-  // ==============================
 
   getInitials(): string {
-    if (!this.fullName) return 'JD';
-    const parts = this.fullName.trim().split(/\s+/);
-    if (parts.length >= 2) {
-      return (parts[0][0] + parts[1][0]).toUpperCase();
-    }
-    return parts[0].substring(0, 2).toUpperCase();
+    const fullName = `${this.firstName} ${this.lastName}`;
+    return this.authService.getInitials(fullName);
   }
-
-  // ==============================
-  // Change Section
-  // ==============================
 
   setSection(section: 'profile' | 'security'): void {
     this.activeSection.set(section);
   }
 
-  // ==============================
-  // Save Profile Changes
-  // ==============================
+  onFileSelected(event: any): void {
+    const file = event.target.files[0];
+    if (file) {
+      if (!file.type.startsWith('image/')) {
+        toast.error('Please select a valid image file (PNG, JPG, JPEG, etc.).');
+        event.target.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e: any) => {
+        this.profileImageUrl = e.target.result;
+        toast.success('Profile photo updated locally. Click Save changes to apply.');
+      };
+      reader.readAsDataURL(file);
+    }
+  }
 
   saveChanges(): void {
-    // Validation
-    if (!this.fullName.trim()) {
-      alert('Please enter your full name');
-      return;
-    }
-    if (!this.email.trim()) {
-      alert('Please enter your email');
-      return;
-    }
-    if (!this.phone.trim()) {
-      alert('Please enter your phone number');
+    if (!this.email.trim() || !this.phone.trim()) {
+      toast.warning('Please fill in all required editable fields.');
       return;
     }
 
     const currentUser = this.authService.getCurrentUser();
-
     if (!currentUser) {
-      alert('User not found. Please log in again.');
+      toast.error('User not found. Please log in again.');
       return;
     }
 
     const updatedUser = {
       ...currentUser,
-      name: this.fullName,
+      firstName: this.firstName,
+      lastName: this.lastName,
+      name: `${this.firstName} ${this.lastName}`,
       email: this.email,
       phone: this.phone,
-      nationalId: this.nationalId,
+      address: this.address,
+      profileImageUrl: this.profileImageUrl,
     };
 
-    console.log('✅ Profile saved:', updatedUser);
-    // this.authService.updateCurrentUser(updatedUser);
-    alert('✅ Changes saved successfully!');
+    console.log('✅ Profile saved to backend simulation:', updatedUser);
+    toast.success('Changes saved successfully!');
   }
-
-  // ==============================
-  // Change Photo
-  // ==============================
-
-  changePhoto(): void {
-    console.log('Change photo clicked');
-    // TODO: Implémenter l'upload de photo
-  }
-
-  // ==============================
-  // Update Password
-  // ==============================
 
   updatePassword(): void {
-    // Validation
     if (!this.currentPassword) {
-      alert('Please enter your current password');
+      toast.warning('Please enter your current password.');
       return;
     }
     if (this.newPassword.length < 6) {
-      alert('New password must be at least 6 characters');
+      toast.warning('New password must be at least 6 characters.');
       return;
     }
     if (this.newPassword !== this.confirmPassword) {
-      alert('Passwords do not match');
+      toast.error('New passwords do not match.');
       return;
     }
 
-    console.log('✅ Password updated');
-    alert('✅ Password updated successfully!');
-
-    // Reset fields
+    toast.success('Password updated successfully!');
     this.currentPassword = '';
     this.newPassword = '';
     this.confirmPassword = '';
   }
 
-  // ==============================
-  // Toggle 2FA
-  // ==============================
-
   toggle2FA(): void {
-    this.is2FAEnabled.update(value => !value);
-    console.log('2FA:', this.is2FAEnabled() ? 'Enabled' : 'Disabled');
-
+    this.is2FAEnabled.update((value) => !value);
     if (this.is2FAEnabled()) {
-      alert('✅ Two-Factor Authentication enabled!');
+      toast.success('Two-Factor Authentication enabled!');
     } else {
-      alert('⚠️ Two-Factor Authentication disabled');
+      toast.info('Two-Factor Authentication disabled.');
     }
   }
 }
