@@ -1,28 +1,152 @@
-@if(label) {
+@if (label) {
 <div
-    class="px-5 py-3 text-[11px] font-bold text-slate-500 dark:text-slate-400 tracking-widest uppercase group-data-[collapsible=icon]:hidden font-sans">
-    {{ label }}
+  class="px-5 py-3 text-[11px] font-bold text-slate-500 dark:text-slate-400 tracking-widest uppercase group-data-[collapsible=icon]:hidden font-sans"
+>
+  {{ label }}
 </div>
 }
+
 <ul hlmSidebarMenu class="gap-1.5 px-2">
-    @for (item of items; track item.title) {
-    <li hlmSidebarMenuItem>
-        <a hlmSidebarMenuButton [routerLink]="item.url" routerLinkActive="active" class="relative flex items-center w-full text-slate-400 hover:bg-sidebar-accent/40 dark:hover:bg-slate-800/50 hover:text-slate-200
-            transition-all rounded-[10px] h-9 px-3 font-sans group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:justify-center
-            [&.active]:bg-sidebar-accent dark:[&.active]:bg-slate-800 [&.active]:text-white [&.active]:font-medium
-            [&.active_lucide-icon]:text-sky-500
-            [&.active]:before:absolute [&.active]:before:left-0 [&.active]:before:top-1/2
-            [&.active]:before:-translate-y-1/2 [&.active]:before:h-[55%] [&.active]:before:w-1
-            [&.active]:before:bg-sky-500 [&.active]:before:rounded-r-md">
-            <lucide-icon [img]="item.icon" hlmSidebarMenuIcon class="size-4 transition-colors"></lucide-icon>
-            <span class="text-[.80rem] ml-1 group-data-[collapsible=icon]:hidden">{{ item.title }}</span>
-            @if(item.badge) {
-            <span
-                class="ml-auto bg-red-500 text-white text-[10px] font-bold h-5 w-5 rounded-full flex items-center justify-center group-data-[collapsible=icon]:hidden shadow-sm">
-                {{ item.badge }}
-            </span>
+  @for (item of items; track item.title) {
+
+    @if (item.items) {
+
+      <!-- ========================= -->
+      <!-- COLLAPSIBLE MENU ITEM -->
+      <!-- ========================= -->
+
+      <hlm-collapsible
+        [expanded]="true"
+        class="group/collapsible"
+      >
+        <li hlmSidebarMenuItem>
+
+          <button
+            type="button"
+            hlmCollapsibleTrigger
+            hlmSidebarMenuButton
+            class="relative flex items-center w-full text-slate-400 hover:bg-sidebar-accent/40 dark:hover:bg-slate-800/50 hover:text-slate-200
+              transition-all rounded-[10px] h-9 px-3 font-sans
+              group-data-[collapsible=icon]:px-0
+              group-data-[collapsible=icon]:justify-center"
+          >
+
+            @if (item.icon) {
+              <lucide-icon
+                [img]="item.icon"
+                hlmSidebarMenuIcon
+                class="size-4 transition-colors"
+              ></lucide-icon>
             }
+
+            <span
+              class="text-[.80rem] ml-1 group-data-[collapsible=icon]:hidden"
+            >
+              {{ item.title }}
+            </span>
+
+            <lucide-icon
+              [img]="chevronRightIcon"
+              class="ml-auto size-4 transition-transform
+                group-data-[state=open]/collapsible:rotate-90
+                group-data-[collapsible=icon]:hidden"
+            ></lucide-icon>
+
+          </button>
+
+          <!-- ========================= -->
+          <!-- SUB MENU -->
+          <!-- ========================= -->
+
+          <hlm-collapsible-content>
+            <ul hlmSidebarMenuSub>
+
+              @for (subItem of item.items; track subItem.title) {
+
+                <li hlmSidebarMenuSubItem>
+
+                  <a
+                    hlmSidebarMenuSubButton
+                    [routerLink]="subItem.url"
+                    routerLinkActive="bg-sidebar-accent text-white font-medium"
+                    [routerLinkActiveOptions]="{ exact: true }"
+                    class="w-full cursor-pointer"
+                  >
+                    <span>
+                      {{ subItem.title }}
+                    </span>
+                  </a>
+
+                </li>
+
+              }
+
+            </ul>
+          </hlm-collapsible-content>
+
+        </li>
+      </hlm-collapsible>
+
+    } @else {
+
+      <!-- ========================= -->
+      <!-- NORMAL MENU ITEM -->
+      <!-- ========================= -->
+
+      <li hlmSidebarMenuItem>
+
+        <a
+          hlmSidebarMenuButton
+          [routerLink]="item.url"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="relative flex items-center w-full text-slate-400 hover:bg-sidebar-accent/40 dark:hover:bg-slate-800/50 hover:text-slate-200
+            transition-all rounded-[10px] h-9 px-3 font-sans
+            group-data-[collapsible=icon]:px-0
+            group-data-[collapsible=icon]:justify-center
+
+            [&.active]:bg-sidebar-accent
+            dark:[&.active]:bg-slate-800
+            [&.active]:text-white
+            [&.active]:font-medium
+
+            [&.active]:before:absolute
+            [&.active]:before:left-0
+            [&.active]:before:top-1/2
+            [&.active]:before:-translate-y-1/2
+            [&.active]:before:h-[55%]
+            [&.active]:before:w-1
+            [&.active]:before:bg-sky-500
+            [&.active]:before:rounded-r-md"
+        >
+
+          <lucide-icon
+            [img]="item.icon"
+            hlmSidebarMenuIcon
+            class="size-4 transition-colors"
+          ></lucide-icon>
+
+          <span
+            class="text-[.80rem] ml-1 group-data-[collapsible=icon]:hidden"
+          >
+            {{ item.title }}
+          </span>
+
+          @if (item.badge) {
+            <span
+              class="ml-auto bg-red-500 text-white text-[10px] font-bold
+                h-5 w-5 rounded-full flex items-center justify-center
+                group-data-[collapsible=icon]:hidden shadow-sm"
+            >
+              {{ item.badge }}
+            </span>
+          }
+
         </a>
-    </li>
+
+      </li>
+
     }
+
+  }
 </ul>
