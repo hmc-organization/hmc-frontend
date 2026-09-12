@@ -124,7 +124,7 @@
                     Number</label>
                 <input hlmInput type="text" formControlName="licenseNumber" placeholder="DOC-123456"
                     class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus-visible:ring-sky-500 disabled:opacity-50">
-                </div>
+            </div>
             }
 
             @if (userForm.get('role')?.value === 'PATIENT') {
@@ -153,7 +153,8 @@
                             class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white disabled:opacity-50">
                     </div>
                     <div>
-                        <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Address</label>
+                        <label
+                            class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Address</label>
                         <input hlmInput type="text" formControlName="address" placeholder="Tangier, Morocco"
                             class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white disabled:opacity-50">
                     </div>
