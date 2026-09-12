@@ -12,7 +12,7 @@ import { HlmCollapsibleImports } from '@spartan-ng/helm/collapsible';
     RouterLinkActive,
     LucideAngularModule,
     HlmSidebarImports,
-    HlmCollapsibleImports,
+    ...HlmCollapsibleImports,
   ],
   templateUrl: './nav-main.component.html',
 })
@@ -21,5 +21,4 @@ export class NavMainComponent {
   @Input() label?: string;
 
   readonly chevronRightIcon = ChevronRight;
-
 }

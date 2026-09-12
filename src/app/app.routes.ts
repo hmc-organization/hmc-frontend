@@ -2,19 +2,15 @@ import { Routes } from '@angular/router';
 import { guestGuard } from './core/guards/guest-guard';
 import { authGuard } from './core/guards/auth-guard';
 import { roleGuard } from './core/guards/role-guard';
+import { roleMatchGuard } from './core/guards/role-match-guard';
 
 export const routes: Routes = [
-  // ==========================================
-  // ROUTES PUBLIQUES
-  // ==========================================
   {
     path: '',
     pathMatch: 'full',
     canActivate: [guestGuard],
     loadComponent: () =>
-      import('./pages/landing-page/landing-page').then(
-        (m) => m.LandingPageComponent,
-      ),
+      import('./pages/landing-page/landing-page').then((m) => m.LandingPageComponent),
   },
   {
     path: 'complete-profile',
@@ -26,37 +22,32 @@ export const routes: Routes = [
   {
     path: 'login',
     canActivate: [guestGuard],
-    loadComponent: () =>
-      import('./pages/auth/login/login.component').then(
-        (m) => m.LoginComponent,
-      ),
+    loadComponent: () => import('./pages/auth/login/login.component').then((m) => m.LoginComponent),
   },
 
   {
     path: 'register',
     canActivate: [guestGuard],
     loadComponent: () =>
-      import('./pages/auth/register/register.component').then(
-        (m) => m.RegisterComponent,
-      ),
+      import('./pages/auth/register/register.component').then((m) => m.RegisterComponent),
   },
 
   {
     path: 'forgot-password',
     canActivate: [guestGuard],
     loadComponent: () =>
-      import(
-        './pages/auth/forgot-password/forgot-password.component'
-      ).then((m) => m.ForgotPasswordComponent),
+      import('./pages/auth/forgot-password/forgot-password.component').then(
+        (m) => m.ForgotPasswordComponent,
+      ),
   },
 
   {
     path: 'reset-password',
     canActivate: [guestGuard],
     loadComponent: () =>
-      import(
-        './pages/auth/reset-password/reset-password.component'
-      ).then((m) => m.ResetPasswordComponent),
+      import('./pages/auth/reset-password/reset-password.component').then(
+        (m) => m.ResetPasswordComponent,
+      ),
   },
 
   // ==========================================
@@ -66,13 +57,13 @@ export const routes: Routes = [
     path: '',
     canActivate: [authGuard],
     loadComponent: () =>
-      import(
-        './shared/layouts/dashboard-layout/dashboard-layout.component'
-      ).then((m) => m.DashboardLayoutComponent),
+      import('./shared/layouts/dashboard-layout/dashboard-layout.component').then(
+        (m) => m.DashboardLayoutComponent,
+      ),
 
     children: [
       // ==========================================
-      // OVERVIEW
+      // OVERVIEW (Dynamic by Role via canMatch)
       // ==========================================
       {
         path: '',
@@ -80,12 +71,19 @@ export const routes: Routes = [
         pathMatch: 'full',
       },
 
+      // Patient Overview (Loads when role is PATIENT)
+      {
+        path: 'overview',
+        canMatch: [roleMatchGuard('PATIENT')],
+        loadComponent: () =>
+          import('./pages/patient-portal/overview/overview').then((m) => m.OverviewComponent),
+      },
+
+      // General Overview (Loads for all other roles)
       {
         path: 'overview',
         loadComponent: () =>
-          import('./pages/dashboard/overview/overview.component').then(
-            (m) => m.OverviewComponent,
-          ),
+          import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
       },
 
       // ==========================================
@@ -94,9 +92,7 @@ export const routes: Routes = [
       {
         path: 'settings',
         loadComponent: () =>
-          import('./pages/settings/settings.component').then(
-            (m) => m.SettingsComponent,
-          ),
+          import('./pages/settings/settings.component').then((m) => m.SettingsComponent),
       },
 
       // ==========================================
@@ -109,9 +105,9 @@ export const routes: Routes = [
           roles: ['IT_MANAGER'],
         },
         loadComponent: () =>
-          import(
-            './pages/it-admin/user-management/user-management'
-          ).then((m) => m.UserManagementComponent),
+          import('./pages/it-admin/user-management/user-management').then(
+            (m) => m.UserManagementComponent,
+          ),
       },
       {
         path: 'departments',
@@ -120,9 +116,7 @@ export const routes: Routes = [
           roles: ['IT_MANAGER', 'DIRECTOR'],
         },
         loadComponent: () =>
-          import('./pages/departments/departments').then(
-            (m) => m.DepartmentsComponent,
-          ),
+          import('./pages/departments/departments').then((m) => m.DepartmentsComponent),
       },
       {
         path: 'system-monitoring',
@@ -131,9 +125,7 @@ export const routes: Routes = [
           roles: ['IT_MANAGER', 'IT_DEV'],
         },
         loadComponent: () =>
-          import('./pages/dashboard/overview/overview.component').then(
-            (m) => m.OverviewComponent,
-          ),
+          import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
       },
 
       {
@@ -143,9 +135,7 @@ export const routes: Routes = [
           roles: ['IT_MANAGER', 'IT_DEV'],
         },
         loadComponent: () =>
-          import('./pages/dashboard/overview/overview.component').then(
-            (m) => m.OverviewComponent,
-          ),
+          import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
       },
 
       {
@@ -155,9 +145,7 @@ export const routes: Routes = [
           roles: ['IT_MANAGER', 'IT_DEV'],
         },
         loadComponent: () =>
-          import('./pages/dashboard/overview/overview.component').then(
-            (m) => m.OverviewComponent,
-          ),
+          import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
       },
 
       // ==========================================
@@ -170,9 +158,7 @@ export const routes: Routes = [
           roles: ['DIRECTOR'],
         },
         loadComponent: () =>
-          import('./pages/dashboard/overview/overview.component').then(
-            (m) => m.OverviewComponent,
-          ),
+          import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
       },
 
       {
@@ -182,9 +168,7 @@ export const routes: Routes = [
           roles: ['DIRECTOR'],
         },
         loadComponent: () =>
-          import('./pages/dashboard/overview/overview.component').then(
-            (m) => m.OverviewComponent,
-          ),
+          import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
       },
 
       // ==========================================
@@ -197,9 +181,7 @@ export const routes: Routes = [
           roles: ['DOCTOR', 'RECEPTIONIST', 'PATIENT'],
         },
         loadComponent: () =>
-          import('./pages/dashboard/overview/overview.component').then(
-            (m) => m.OverviewComponent,
-          ),
+          import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
       },
 
       {
@@ -209,9 +191,7 @@ export const routes: Routes = [
           roles: ['DOCTOR', 'RECEPTIONIST'],
         },
         loadComponent: () =>
-          import('./pages/dashboard/overview/overview.component').then(
-            (m) => m.OverviewComponent,
-          ),
+          import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
       },
       {
         path: 'triage-queue',
@@ -220,9 +200,7 @@ export const routes: Routes = [
           roles: ['DOCTOR', 'RECEPTIONIST'],
         },
         loadComponent: () =>
-          import('./pages/dashboard/overview/overview.component').then(
-            (m) => m.OverviewComponent,
-          ),
+          import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
       },
       {
         path: 'prescriptions',
@@ -230,13 +208,6 @@ export const routes: Routes = [
         data: {
           roles: ['DOCTOR', 'PATIENT'],
         },
-        loadComponent: () =>
-          import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
-      },
-      {
-        path: 'appointments',
-        canActivate: [roleGuard],
-        data: { roles: ['DOCTOR', 'RECEPTIONIST', 'PATIENT'] },
         loadComponent: () =>
           import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
       },
@@ -254,9 +225,7 @@ export const routes: Routes = [
           roles: ['DOCTOR', 'PATIENT'],
         },
         loadComponent: () =>
-          import('./pages/dashboard/overview/overview.component').then(
-            (m) => m.OverviewComponent,
-          ),
+          import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
       },
 
       {
@@ -266,24 +235,7 @@ export const routes: Routes = [
           roles: ['DOCTOR'],
         },
         loadComponent: () =>
-          import('./pages/dashboard/overview/overview.component').then(
-            (m) => m.OverviewComponent,
-          ),
-      },
-
-      // ==========================================
-      // BILLING
-      // ==========================================
-      {
-        path: 'billing',
-        canActivate: [roleGuard],
-        data: {
-          roles: ['DIRECTOR', 'RECEPTIONIST', 'PATIENT'],
-        },
-        loadComponent: () =>
-          import('./pages/dashboard/overview/overview.component').then(
-            (m) => m.OverviewComponent,
-          ),
+          import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
       },
 
       // ==========================================
@@ -296,9 +248,7 @@ export const routes: Routes = [
           roles: ['RECEPTIONIST', 'PATIENT'],
         },
         loadComponent: () =>
-          import('./pages/dashboard/overview/overview.component').then(
-            (m) => m.OverviewComponent,
-          ),
+          import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
       },
 
       // ==========================================
@@ -312,15 +262,6 @@ export const routes: Routes = [
         },
 
         children: [
-          // Patient Overview
-          {
-            path: 'overview',
-            loadComponent: () =>
-              import('./pages/dashboard/overview/overview.component').then(
-                (m) => m.OverviewComponent,
-              ),
-          },
-
           // ==========================================
           // PATIENT APPOINTMENTS
           // ==========================================
@@ -330,17 +271,17 @@ export const routes: Routes = [
               {
                 path: '',
                 loadComponent: () =>
-                  import(
-                    './pages/patient-portal/appointments/my-appointments/my-appointments.component'
-                  ).then((m) => m.MyAppointmentsComponent),
+                  import('./pages/patient-portal/appointments/my-appointments/my-appointments.component').then(
+                    (m) => m.MyAppointmentsComponent,
+                  ),
               },
 
               {
                 path: 'book',
                 loadComponent: () =>
-                  import(
-                    './pages/patient-portal/appointments/book-appointment/book-appointment.component'
-                  ).then((m) => m.BookAppointmentComponent),
+                  import('./pages/patient-portal/appointments/book-appointment/book-appointment.component').then(
+                    (m) => m.BookAppointmentComponent,
+                  ),
               },
             ],
           },
@@ -397,9 +338,7 @@ export const routes: Routes = [
       {
         path: 'support',
         loadComponent: () =>
-          import('./pages/dashboard/overview/overview.component').then(
-            (m) => m.OverviewComponent,
-          ),
+          import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
       },
 
       // ==========================================
@@ -408,9 +347,7 @@ export const routes: Routes = [
       {
         path: 'feedback',
         loadComponent: () =>
-          import('./pages/dashboard/overview/overview.component').then(
-            (m) => m.OverviewComponent,
-          ),
+          import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
       },
     ],
   },

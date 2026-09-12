@@ -33,12 +33,7 @@ import { AuthService } from '../../../../core/services/auth/auth';
 @Component({
   selector: 'spartan-app-sidebar-inset',
   standalone: true,
-  imports: [
-    HlmSidebarImports,
-    LucideAngularModule,
-    NavMainComponent,
-    NavUserComponent,
-  ],
+  imports: [HlmSidebarImports, LucideAngularModule, NavMainComponent, NavUserComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './app-sidebar.component.html',
 })
@@ -294,7 +289,7 @@ export class AppSidebarComponent {
         return [
           {
             title: 'Overview',
-            url: '/patient/overview',
+            url: '/overview',
             icon: LayoutDashboard,
           },
           {
