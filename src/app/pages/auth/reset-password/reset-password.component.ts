@@ -6,7 +6,9 @@ import { LucideAngularModule, Eye, EyeOff, LoaderCircle } from 'lucide-angular';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
+import { AuthService } from '../../../core/services/auth/auth';
 import { ThemeService } from '../../../core/services/theme/theme.service';
+import { toast } from '@spartan-ng/brain/sonner';
 
 @Component({
   selector: 'app-reset-password',
@@ -26,6 +28,7 @@ export class ResetPasswordComponent {
   private fb = inject(FormBuilder);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private authService = inject(AuthService);
   public themeService = inject(ThemeService);
 
   showPassword = false;
@@ -59,11 +62,28 @@ export class ResetPasswordComponent {
   onSubmit() {
     if (this.resetForm.valid && this.token) {
       this.isLoading.set(true);
-      setTimeout(() => {
-        this.isLoading.set(false);
-        this.isSuccess = true;
-        setTimeout(() => this.router.navigate(['/login']), 2000);
-      }, 1500);
+      const newPassword = this.resetForm.get('newPassword')?.value;
+
+      this.authService.resetPassword(this.token, newPassword).subscribe({
+        next: (res: any) => {
+          this.isLoading.set(false);
+          this.isSuccess = true;
+          toast.success(res.message || 'Password reset successfully!');
+          setTimeout(() => this.router.navigate(['/login']), 2000);
+        },
+        error: (err) => {
+          this.isLoading.set(false);
+          const errorMsg =
+            err.error?.message || 'Password reset failed. Token may be invalid or expired.';
+          toast.error(errorMsg);
+          setTimeout(() => this.router.navigate(['/forgot-password']), 2000);
+        },
+      });
+    } else {
+      this.resetForm.markAllAsTouched();
+      if (!this.token) {
+        toast.error('Invalid or missing reset token.');
+      }
     }
   }
 }
