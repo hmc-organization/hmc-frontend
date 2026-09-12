@@ -77,4 +77,13 @@ export class AuthService {
   completeProfile(data: any): Observable<any> {
     return this.http.post(`${this.apiUrl}/complete-profile`, data);
   }
+
+  getInitials(name?: string): string {
+    if (!name) return 'HM';
+    const nameParts = name.trim().split(/\s+/);
+    if (nameParts.length >= 2) {
+      return (nameParts[0][0] + nameParts[1][0]).toUpperCase();
+    }
+    return nameParts[0].substring(0, 2).toUpperCase();
+  }
 }
