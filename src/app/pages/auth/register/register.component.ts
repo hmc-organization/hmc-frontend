@@ -90,11 +90,19 @@ export class RegisterComponent {
   onSubmit() {
     if (this.registerForm.valid) {
       this.isLoading.set(true);
-      setTimeout(() => {
-        this.isLoading.set(false);
-        toast.success('Account created successfully. Please login.');
-        this.router.navigate(['/login']);
-      }, 1000);
+
+      this.authService.register(this.registerForm.value).subscribe({
+        next: (response: any) => {
+          this.isLoading.set(false);
+          toast.success(response.message || 'Account created successfully. Please login.');
+          this.router.navigate(['/login']);
+        },
+        error: (err) => {
+          this.isLoading.set(false);
+          const errorMsg = err.error?.message || 'Registration failed.';
+          toast.error(errorMsg);
+        },
+      });
     } else {
       this.registerForm.markAllAsTouched();
       toast.warning('Please fill in all required fields correctly.');
