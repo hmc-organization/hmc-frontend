@@ -1,0 +1,60 @@
+<section
+    class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm min-h-93.75 p-6">
+    <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-2">
+            <lucide-icon [img]="userIcon" class="w-4.75 h-4.75 text-sky-500"></lucide-icon>
+            <h2 class="text-[16px] font-semibold text-slate-900 dark:text-white">Update profile</h2>
+        </div>
+        <span
+            class="px-2.5 py-1 rounded-md text-xs font-semibold bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-100 dark:border-sky-500/20">
+            Role: {{ profileData.role }}
+        </span>
+    </div>
+
+    <!-- Tswira -->
+    <div class="flex items-center gap-4 mb-6">
+        <div
+            class="w-16 h-16 rounded-full bg-sky-500 text-white overflow-hidden flex items-center justify-center text-[18px] font-bold shadow-sm shrink-0">
+            @if (profileData.profileImageUrl) {
+            <img [src]="profileData.profileImageUrl" alt="Profile photo" class="w-full h-full object-cover" />
+            } @else {
+            <span>{{ getInitials() }}</span>
+            }
+        </div>
+        <input type="file" #fileInput class="hidden" accept="image/png, image/jpeg, image/webp"
+            (change)="onFileSelected($event)" />
+        <button type="button" (click)="fileInput.click()"
+            class="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[12px] font-medium hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer transition">
+            Change photo
+        </button>
+    </div>
+
+    <!-- COMPONENT 1: General (K-y-ban dima) -->
+    <app-profile-general [data]="profileData"></app-profile-general>
+
+    <!-- COMPONENT 2: Patient (Fih Address w CIN...) -->
+    @if (profileData.role === 'PATIENT') {
+    <app-profile-patient [data]="profileData"></app-profile-patient>
+    }
+
+    <!-- COMPONENT 3: Doctor (Fih Specialty...) -->
+    @if (profileData.role === 'DOCTOR') {
+    <app-profile-doctor [data]="profileData"></app-profile-doctor>
+    }
+
+    <!-- Bouton d Save -->
+    <div class="flex justify-end mt-5">
+        <button type="button" (click)="saveChanges()" [disabled]="isSaving"
+            class="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-sm font-semibold shadow-sm cursor-pointer transition disabled:opacity-70 disabled:cursor-not-allowed">
+
+            @if (isSaving) {
+            <lucide-icon [img]="loaderIcon" class="w-4 h-4 animate-spin"></lucide-icon>
+            Saving...
+            } @else {
+            <lucide-icon [img]="saveIcon" class="w-4 h-4"></lucide-icon>
+            Save changes
+            }
+
+        </button>
+    </div>
+</section>
