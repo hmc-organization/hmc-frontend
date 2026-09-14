@@ -52,7 +52,8 @@
       "@spartan-ng/helm/tooltip": ["./src/app/shared/components/tooltip/src/index.ts"],
       "@spartan-ng/helm/utils": ["./src/app/shared/components/utils/src/index.ts"],
       "@spartan-ng/helm/input-group": ["./src/app/shared/components/input-group/src/index.ts"],
-      "@spartan-ng/helm/collapsible": ["./src/app/shared/components/collapsible/src/index.ts"]
+      "@spartan-ng/helm/collapsible": ["./src/app/shared/components/collapsible/src/index.ts"],
+      "@spartan-ng/helm/input-otp": ["./src/app/shared/components/input-otp/src/index.ts"]
     }
   },
   "angularCompilerOptions": {

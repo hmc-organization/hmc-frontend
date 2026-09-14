@@ -1,4 +1,4 @@
-import { Component, inject, signal, AfterViewInit, NgZone } from '@angular/core'; // ⚡ ZIDNA NgZone
+import { Component, inject, signal, AfterViewInit, NgZone } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import {
   FormBuilder,
@@ -12,6 +12,8 @@ import { EyeIcon, EyeOffIcon, LoaderCircleIcon, LucideAngularModule } from 'luci
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
+import { BrnInputOtpImports } from '@spartan-ng/brain/input-otp';
+import { HlmInputOtpImports } from '@spartan-ng/helm/input-otp';
 import { AuthService } from '../../../core/services/auth/auth';
 import { ThemeService } from '../../../core/services/theme/theme.service';
 import { toast } from '@spartan-ng/brain/sonner';
@@ -31,6 +33,8 @@ declare var google: any;
     HlmButtonImports,
     HlmInputImports,
     HlmLabelImports,
+    BrnInputOtpImports,
+    HlmInputOtpImports,
   ],
   templateUrl: './login.component.html',
 })
@@ -116,7 +120,7 @@ export class LoginComponent implements AfterViewInit {
           }
         });
       },
-      error: (err) => {
+      error: () => {
         this.isLoading.set(false);
         toast.error('Google authentication failed on server.');
       },
@@ -150,6 +154,16 @@ export class LoginComponent implements AfterViewInit {
     }
   }
 
+  onOtpChange(value: string) {
+    this.twoFaCode = value;
+    if (this.twoFaCode && this.twoFaCode.length === 6 && !this.isLoading()) {
+      this.isLoading.set(true);
+      setTimeout(() => {
+        this.verify2FaCode();
+      }, 300);
+    }
+  }
+
   verify2FaCode() {
     if (!this.twoFaCode || this.twoFaCode.length < 6) return;
     this.isLoading.set(true);
@@ -166,6 +180,7 @@ export class LoginComponent implements AfterViewInit {
       error: (err) => {
         this.isLoading.set(false);
         toast.error(err.error?.message || 'Invalid 2FA Code.');
+        this.twoFaCode = '';
       },
     });
   }
