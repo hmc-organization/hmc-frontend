@@ -1,12 +1,14 @@
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { LucideAngularModule, UserRound, MapPin, Mail, Phone, Save, Loader2 } from 'lucide-angular';
+import { LucideAngularModule, UserRound, Save, Loader } from 'lucide-angular';
 import { AuthService } from '../../../../core/services/auth/auth';
 import { toast } from '@spartan-ng/brain/sonner';
 import { UserService } from '../../../../core/services/user/user';
 import { ProfileGeneralComponent } from './components/profile-general/profile-general';
 import { ProfilePatientComponent } from './components/profile-patient/profile-patient';
 import { ProfileDoctorComponent } from './components/profile-doctor/profile-doctor';
+import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
 
 @Component({
   selector: 'app-profile-settings',
@@ -17,6 +19,8 @@ import { ProfileDoctorComponent } from './components/profile-doctor/profile-doct
     ProfileGeneralComponent,
     ProfilePatientComponent,
     ProfileDoctorComponent,
+    HlmAlertDialogImports,
+    HlmButtonImports,
   ],
   templateUrl: './profile-settings.html',
 })
@@ -27,13 +31,13 @@ export class ProfileSettingsComponent implements OnInit {
 
   readonly userIcon = UserRound;
   readonly saveIcon = Save;
-  readonly loaderIcon = Loader2;
+  readonly loaderIcon = Loader;
 
   userId: number | null = null;
   selectedFile: File | null = null;
   isSaving = false;
+  isRemovingPhoto = false;
 
-  // OBJET WAHED JAM3 GA3 L-MA3LOUMAT BASH NSIFTOHA L LES CHILDS
   profileData: any = {
     firstName: '',
     lastName: '',
@@ -48,7 +52,10 @@ export class ProfileSettingsComponent implements OnInit {
     specialty: '',
     grade: '',
     licenseNumber: '',
+    is2FaEnabled: false,
   };
+
+  originalProfileData: any = {};
 
   ngOnInit() {
     const currentUserInfo = this.authService.getCurrentUser();
@@ -57,8 +64,8 @@ export class ProfileSettingsComponent implements OnInit {
 
       this.userService.getUserById(this.userId!).subscribe({
         next: (response) => {
-          // Kan3emro l-objet kaml
           this.profileData = { ...this.profileData, ...response.data };
+          this.originalProfileData = JSON.parse(JSON.stringify(this.profileData));
           this.cdr.detectChanges();
         },
         error: (err) => {
@@ -67,6 +74,13 @@ export class ProfileSettingsComponent implements OnInit {
         },
       });
     }
+  }
+
+  get hasChanges(): boolean {
+    return (
+      this.selectedFile !== null ||
+      JSON.stringify(this.profileData) !== JSON.stringify(this.originalProfileData)
+    );
   }
 
   getInitials(): string {
@@ -95,13 +109,33 @@ export class ProfileSettingsComponent implements OnInit {
     }
   }
 
+  removePhoto(): void {
+    if (!this.userId) return;
+
+    this.isRemovingPhoto = true;
+    this.cdr.detectChanges();
+
+    this.userService.removeProfileImage(this.userId!).subscribe({
+      next: () => {
+        this.profileData.profileImageUrl = null;
+        this.selectedFile = null;
+        this.originalProfileData.profileImageUrl = null;
+        this.authService.saveToken(this.authService.getToken()!);
+        toast.success('Profile photo removed successfully!');
+        this.isRemovingPhoto = false;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        toast.error(err.error?.message || 'Failed to remove photo.');
+        this.isRemovingPhoto = false;
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
   saveChanges(): void {
-    if (
-      !this.profileData.email?.trim() ||
-      !this.profileData.firstName?.trim() ||
-      !this.profileData.lastName?.trim()
-    ) {
-      toast.warning('First name, last name, and email are required.');
+    if (!this.profileData.firstName?.trim() || !this.profileData.lastName?.trim()) {
+      toast.warning('First name and last name are required.');
       return;
     }
 
@@ -110,26 +144,30 @@ export class ProfileSettingsComponent implements OnInit {
     this.isSaving = true;
     this.cdr.detectChanges();
 
-    // Payload fih ghir l-ma3loumat l-asasiya (Backend ghadi yi-ignorer address l IT_MANAGER auto)
     const updateData = {
       firstName: this.profileData.firstName,
       lastName: this.profileData.lastName,
-      email: this.profileData.email,
       phone: this.profileData.phone,
       address: this.profileData.address,
     };
 
-    this.userService.updateUser(this.userId, updateData).subscribe({
-      next: () => {
+    this.userService.updateProfile(this.userId!, updateData).subscribe({
+      next: (response) => {
+        if (response.data.token) {
+          this.authService.saveToken(response.data.token);
+        }
+
         if (this.selectedFile) {
           const formData = new FormData();
           formData.append('file', this.selectedFile);
 
           this.userService.uploadProfileImage(this.userId!, formData).subscribe({
-            next: () => {
+            next: (imgResponse) => {
+              this.profileData.profileImageUrl = imgResponse.data;
               toast.success('Profile and photo updated successfully!');
               this.selectedFile = null;
               this.isSaving = false;
+              this.originalProfileData = JSON.parse(JSON.stringify(this.profileData));
               this.cdr.detectChanges();
             },
             error: (err) => {
@@ -137,12 +175,14 @@ export class ProfileSettingsComponent implements OnInit {
                 `Profile saved, but photo error: ${err.error?.message || 'Upload failed.'}`,
               );
               this.isSaving = false;
+              this.originalProfileData = JSON.parse(JSON.stringify(this.profileData));
               this.cdr.detectChanges();
             },
           });
         } else {
           toast.success('Profile updated successfully!');
           this.isSaving = false;
+          this.originalProfileData = JSON.parse(JSON.stringify(this.profileData));
           this.cdr.detectChanges();
         }
       },

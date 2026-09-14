@@ -1,82 +1,197 @@
 <div class="space-y-6">
-    <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm p-6">
-        <div class="flex items-center gap-2 mb-6">
-            <lucide-icon [img]="securityIcon" class="w-5 h-5 text-sky-500"></lucide-icon>
-            <h2 class="text-[16px] font-semibold text-slate-900 dark:text-white">Change password</h2>
+  <section
+    class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm p-6"
+  >
+    <div class="flex items-center gap-2 mb-6">
+      <lucide-icon [img]="securityIcon" class="w-5 h-5 text-sky-500"></lucide-icon>
+      <h2 class="text-[16px] font-semibold text-slate-900 dark:text-white">Change password</h2>
+    </div>
+
+    <form [formGroup]="passwordForm" (ngSubmit)="updatePassword()">
+      <div class="mb-4">
+        <label class="block text-sm font-medium text-slate-800 dark:text-slate-300 mb-2"
+          >Current password</label
+        >
+        <div class="relative">
+          <input
+            [type]="showCurrentPassword ? 'text' : 'password'"
+            formControlName="currentPassword"
+            placeholder="••••••••"
+            class="w-full h-10 pl-3 pr-10 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-300 outline-none focus:border-sky-400"
+          />
+          <button
+            type="button"
+            (click)="toggleVisibility('current')"
+            class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600"
+          >
+            <lucide-icon
+              [img]="showCurrentPassword ? eyeOffIcon : eyeIcon"
+              class="w-4 h-4"
+            ></lucide-icon>
+          </button>
         </div>
-        <div class="mb-4">
-            <label class="block text-sm font-medium text-slate-800 dark:text-slate-300 mb-2">Current password</label>
-            <input type="password" [(ngModel)]="currentPassword" placeholder="••••••••"
-                class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-300 outline-none focus:border-sky-400">
-        </div>
-        <div class="grid grid-cols-2 gap-4 mb-6">
-            <div>
-                <label class="block text-sm font-medium text-slate-800 dark:text-slate-300 mb-2">New password</label>
-                <input type="password" [(ngModel)]="newPassword" placeholder="••••••••"
-                    class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-300 outline-none focus:border-sky-400">
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-slate-800 dark:text-slate-300 mb-2">Confirm new
-                    password</label>
-                <input type="password" [(ngModel)]="confirmPassword" placeholder="••••••••"
-                    class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-300 outline-none focus:border-sky-400">
-            </div>
-        </div>
-        <div class="flex justify-end">
-            <button type="button" (click)="updatePassword()"
-                class="px-5 py-2.5 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-sm font-semibold shadow-sm cursor-pointer transition">
-                Update password
+        @if (currentPassword?.invalid && currentPassword?.touched) {
+          <div class="text-red-500 text-xs mt-1">Current password is required.</div>
+        }
+      </div>
+
+      <div class="grid grid-cols-2 gap-4 mb-6">
+        <div>
+          <label class="block text-sm font-medium text-slate-800 dark:text-slate-300 mb-2"
+            >New password</label
+          >
+          <div class="relative">
+            <input
+              [type]="showNewPassword ? 'text' : 'password'"
+              formControlName="newPassword"
+              placeholder="••••••••"
+              class="w-full h-10 pl-3 pr-10 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-300 outline-none focus:border-sky-400"
+            />
+            <button
+              type="button"
+              (click)="toggleVisibility('new')"
+              class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600"
+            >
+              <lucide-icon
+                [img]="showNewPassword ? eyeOffIcon : eyeIcon"
+                class="w-4 h-4"
+              ></lucide-icon>
             </button>
-        </div>
-    </section>
-
-    <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm p-6">
-        <div class="flex items-center justify-between gap-6">
-            <div class="flex items-center gap-4">
-                <div>
-                    <div class="flex items-center gap-2 mb-1">
-                        <h3 class="text-[15px] font-semibold text-slate-900 dark:text-white">Two-Factor Authentication
-                            (2FA)</h3>
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide"
-                            [class.bg-slate-200]="!is2FAEnabled()" [class.text-slate-600]="!is2FAEnabled()"
-                            [class.bg-emerald-100]="is2FAEnabled()" [class.text-emerald-700]="is2FAEnabled()">
-                            STATUS: {{ is2FAEnabled() ? 'ENABLED' : 'DISABLED' }}
-                        </span>
-                    </div>
-                    <p class="text-[13px] text-slate-500 dark:text-slate-400 max-w-md">Add an extra layer of security to
-                        your account.</p>
-                </div>
+          </div>
+          @if (newPassword?.invalid && newPassword?.touched) {
+            <div class="text-red-500 text-xs mt-1 flex flex-col gap-0.5">
+              @if (newPassword?.errors?.['required']) {
+                <span>New password is required.</span>
+              }
+              @if (newPassword?.errors?.['minlength']) {
+                <span>Must be at least 8 characters long.</span>
+              }
+              @if (newPassword?.errors?.['pattern']) {
+                <span>Cannot contain '&lt;' or '&gt;'.</span>
+              }
             </div>
-
-            <hlm-alert-dialog>
-                <button hlmAlertDialogTrigger type="button"
-                    class="px-5 py-2.5 rounded-lg text-white text-sm font-semibold shadow-sm cursor-pointer transition shrink-0"
-                    [class.bg-sky-500]="!is2FAEnabled()" [class.hover:bg-sky-600]="!is2FAEnabled()"
-                    [class.bg-red-500]="is2FAEnabled()" [class.hover:bg-red-600]="is2FAEnabled()">
-                    {{ is2FAEnabled() ? 'Disable 2FA' : 'Enable 2FA' }}
-                </button>
-
-                <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx"
-                    class="dark:bg-slate-900 dark:border-slate-800">
-                    <hlm-alert-dialog-header>
-                        <h2 hlmAlertDialogTitle class="dark:text-white">{{ is2FAEnabled() ? 'Disable' : 'Enable' }}
-                            Two-Factor Authentication?</h2>
-                        <p hlmAlertDialogDescription class="dark:text-slate-400">
-                            Are you sure you want to {{ is2FAEnabled() ? 'disable' : 'enable' }} 2FA?
-                            {{ is2FAEnabled() ? 'This will reduce the security of your account.' : 'You will be required
-                            to use an authenticator app to log in.' }}
-                        </p>
-                    </hlm-alert-dialog-header>
-                    <hlm-alert-dialog-footer>
-                        <button hlmBtn variant="outline" hlmAlertDialogCancel class="cursor-pointer">Cancel</button>
-                        <button hlmBtn [variant]="is2FAEnabled() ? 'destructive' : 'default'" hlmAlertDialogAction
-                            (click)="confirmToggle2FA()" class="cursor-pointer">
-                            Yes, {{ is2FAEnabled() ? 'Disable' : 'Enable' }}
-                        </button>
-                    </hlm-alert-dialog-footer>
-                </hlm-alert-dialog-content>
-            </hlm-alert-dialog>
-
+          }
         </div>
-    </section>
+
+        <div>
+          <label class="block text-sm font-medium text-slate-800 dark:text-slate-300 mb-2"
+            >Confirm new password</label
+          >
+          <div class="relative">
+            <input
+              [type]="showConfirmPassword ? 'text' : 'password'"
+              formControlName="confirmPassword"
+              placeholder="••••••••"
+              class="w-full h-10 pl-3 pr-10 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-300 outline-none focus:border-sky-400"
+            />
+            <button
+              type="button"
+              (click)="toggleVisibility('confirm')"
+              class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600"
+            >
+              <lucide-icon
+                [img]="showConfirmPassword ? eyeOffIcon : eyeIcon"
+                class="w-4 h-4"
+              ></lucide-icon>
+            </button>
+          </div>
+          @if (passwordForm.errors?.['passwordMismatch'] && confirmPassword?.touched) {
+            <div class="text-red-500 text-xs mt-1">Passwords do not match.</div>
+          }
+        </div>
+      </div>
+
+      <div class="flex justify-end mt-2">
+        <button
+          type="submit"
+          [disabled]="isSaving() || passwordForm.invalid"
+          class="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-sm font-semibold shadow-sm cursor-pointer transition disabled:opacity-70 disabled:cursor-not-allowed"
+        >
+          @if (isSaving()) {
+            <lucide-icon [img]="loaderIcon" class="w-4 h-4 animate-spin"></lucide-icon>
+            Saving...
+          } @else {
+            Update password
+          }
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <section
+    class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm p-6"
+  >
+    <div class="flex items-center justify-between gap-6">
+      <div class="flex items-center gap-4">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <h3 class="text-[15px] font-semibold text-slate-900 dark:text-white">
+              Two-Factor Authentication (2FA)
+            </h3>
+            <span
+              class="px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide"
+              [class.bg-slate-200]="!is2FAEnabled()"
+              [class.text-slate-600]="!is2FAEnabled()"
+              [class.bg-emerald-100]="is2FAEnabled()"
+              [class.text-emerald-700]="is2FAEnabled()"
+            >
+              STATUS: {{ is2FAEnabled() ? 'ENABLED' : 'DISABLED' }}
+            </span>
+          </div>
+          <p class="text-[13px] text-slate-500 dark:text-slate-400 max-w-md">
+            Add an extra layer of security to your account.
+          </p>
+        </div>
+      </div>
+
+      <hlm-alert-dialog>
+        <button
+          hlmAlertDialogTrigger
+          type="button"
+          class="px-5 py-2.5 rounded-lg text-white text-sm font-semibold shadow-sm cursor-pointer transition shrink-0"
+          [class.bg-sky-500]="!is2FAEnabled()"
+          [class.hover:bg-sky-600]="!is2FAEnabled()"
+          [class.bg-red-500]="is2FAEnabled()"
+          [class.hover:bg-red-600]="is2FAEnabled()"
+        >
+          {{ is2FAEnabled() ? 'Disable 2FA' : 'Enable 2FA' }}
+        </button>
+
+        <hlm-alert-dialog-content
+          *hlmAlertDialogPortal="let ctx"
+          class="dark:bg-slate-900 dark:border-slate-800"
+        >
+          <hlm-alert-dialog-header>
+            <h2 hlmAlertDialogTitle class="dark:text-white">
+              {{ is2FAEnabled() ? 'Disable' : 'Enable' }} Two-Factor Authentication?
+            </h2>
+            <p hlmAlertDialogDescription class="dark:text-slate-400">
+              Are you sure you want to {{ is2FAEnabled() ? 'disable' : 'enable' }} 2FA?
+            </p>
+          </hlm-alert-dialog-header>
+          <hlm-alert-dialog-footer>
+            <button
+              hlmBtn
+              type="button"
+              variant="outline"
+              hlmAlertDialogCancel
+              class="cursor-pointer dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 dark:hover:bg-slate-700"
+            >
+              Cancel
+            </button>
+            <button
+              hlmBtn
+              type="button"
+              [variant]="is2FAEnabled() ? 'destructive' : 'default'"
+              hlmAlertDialogAction
+              (click)="confirmToggle2FA()"
+              class="cursor-pointer"
+            >
+              Yes, {{ is2FAEnabled() ? 'Disable' : 'Enable' }}
+            </button>
+          </hlm-alert-dialog-footer>
+        </hlm-alert-dialog-content>
+      </hlm-alert-dialog>
+    </div>
+  </section>
 </div>

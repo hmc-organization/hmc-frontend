@@ -61,4 +61,22 @@ export class UserService {
       headers: this.getHeaders(),
     });
   }
+
+  updateProfile(id: number, userData: any): Observable<any> {
+    return this.http.put<any>(`${this.apiUrl}/${id}/profile`, userData, {
+      headers: this.getHeaders(),
+    });
+  }
+
+  removeProfileImage(id: number): Observable<any> {
+    return this.http.delete<any>(`${this.apiUrl}/${id}/remove-image`, {
+      headers: this.getHeaders(),
+    });
+  }
+
+  changePassword(id: number, data: any): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/${id}/change-password`, data, {
+      headers: this.getHeaders(),
+    });
+  }
 }

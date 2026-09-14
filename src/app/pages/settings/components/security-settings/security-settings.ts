@@ -1,38 +1,130 @@
-import { Component, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { LucideAngularModule, LockKeyhole } from 'lucide-angular';
+import { Component, inject, signal, OnInit } from '@angular/core';
+import {
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+  AbstractControl,
+  ValidationErrors,
+} from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import { LucideAngularModule, LockKeyhole, Eye, EyeOff, Loader } from 'lucide-angular';
 import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { toast } from '@spartan-ng/brain/sonner';
+import { UserService } from '../../../../core/services/user/user';
+import { AuthService } from '../../../../core/services/auth/auth';
 
 @Component({
   selector: 'app-security-settings',
   standalone: true,
-  imports: [FormsModule, LucideAngularModule, HlmAlertDialogImports, HlmButtonImports],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    LucideAngularModule,
+    HlmAlertDialogImports,
+    HlmButtonImports,
+  ],
   templateUrl: './security-settings.html',
 })
-export class SecuritySettingsComponent {
-  readonly securityIcon = LockKeyhole;
+export class SecuritySettingsComponent implements OnInit {
+  private fb = inject(FormBuilder);
+  private userService = inject(UserService);
+  private authService = inject(AuthService);
 
-  currentPassword = '';
-  newPassword = '';
-  confirmPassword = '';
+  readonly securityIcon = LockKeyhole;
+  readonly eyeIcon = Eye;
+  readonly eyeOffIcon = EyeOff;
+  readonly loaderIcon = Loader;
+
+  userId: number | null = null;
   is2FAEnabled = signal(false);
+  isSaving = signal(false);
+
+  showCurrentPassword = false;
+  showNewPassword = false;
+  showConfirmPassword = false;
+
+  passwordForm: FormGroup = this.fb.group(
+    {
+      currentPassword: ['', Validators.required],
+      newPassword: [
+        '',
+        [Validators.required, Validators.minLength(8), Validators.pattern(/^[^<>]*$/)],
+      ],
+      confirmPassword: ['', Validators.required],
+    },
+    { validators: this.passwordMatchValidator },
+  );
+
+  ngOnInit() {
+    const user = this.authService.getCurrentUser();
+    if (user && user.id) {
+      this.userId = user.id;
+    }
+  }
+
+  passwordMatchValidator(control: AbstractControl): ValidationErrors | null {
+    const newPassword = control.get('newPassword')?.value;
+    const confirmPassword = control.get('confirmPassword')?.value;
+    if (newPassword && confirmPassword && newPassword !== confirmPassword) {
+      return { passwordMismatch: true };
+    }
+    return null;
+  }
+
+  get currentPassword() {
+    return this.passwordForm.get('currentPassword');
+  }
+  get newPassword() {
+    return this.passwordForm.get('newPassword');
+  }
+  get confirmPassword() {
+    return this.passwordForm.get('confirmPassword');
+  }
+
+  toggleVisibility(field: 'current' | 'new' | 'confirm') {
+    if (field === 'current') this.showCurrentPassword = !this.showCurrentPassword;
+    if (field === 'new') this.showNewPassword = !this.showNewPassword;
+    if (field === 'confirm') this.showConfirmPassword = !this.showConfirmPassword;
+  }
 
   updatePassword() {
-    if (!this.currentPassword || !this.newPassword || !this.confirmPassword) {
-      toast.warning('Please fill in all password fields.');
+    if (this.passwordForm.invalid) {
+      this.passwordForm.markAllAsTouched();
+      toast.warning('Please check the password fields for errors.');
       return;
     }
-    // Hna ghadi dir l-appel l backend: userService.changePassword(...)
-    toast.success('Password updated successfully!');
-    this.currentPassword = '';
-    this.newPassword = '';
-    this.confirmPassword = '';
+
+    if (!this.userId) return;
+
+    this.isSaving.set(true);
+
+    const payload = {
+      currentPassword: this.passwordForm.value.currentPassword,
+      newPassword: this.passwordForm.value.newPassword,
+      confirmPassword: this.passwordForm.value.confirmPassword,
+    };
+
+    this.userService.changePassword(this.userId!, payload).subscribe({
+      next: () => {
+        toast.success('Password updated successfully!');
+        this.passwordForm.reset();
+        this.showCurrentPassword = false;
+        this.showNewPassword = false;
+        this.showConfirmPassword = false;
+        this.isSaving.set(false);
+      },
+      error: (err: any) => {
+        const errorMsg = err.error?.message || 'Failed to update password.';
+        toast.error(errorMsg);
+        this.isSaving.set(false);
+      },
+    });
   }
 
   confirmToggle2FA() {
-    // Hna ghadi dir l-appel l backend: userService.toggle2FA(...)
+    if (!this.userId) return;
     this.is2FAEnabled.update((v) => !v);
     toast.success(`2FA has been ${this.is2FAEnabled() ? 'enabled' : 'disabled'}.`);
   }

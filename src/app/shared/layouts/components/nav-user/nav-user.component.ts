@@ -36,27 +36,25 @@ export class NavUserComponent {
   public authService = inject(AuthService);
 
   readonly chevronsIcon = ChevronsUpDown;
-
   readonly badgeCheckIcon = BadgeCheck;
-
   readonly settingsIcon = Settings;
-
   readonly creditCardIcon = CreditCard;
-
   readonly bellIcon = Bell;
-
   readonly logOutIcon = LogOut;
 
   protected readonly _menuSide = computed(() =>
     this._sidebarService.isMobile() ? 'bottom' : 'right',
   );
 
+  // K-n-khaliw l-input kima kan bash ma-y-3tish error f l-parent
   public readonly user = input.required<{
     name: string;
     email: string;
   }>();
 
+  // ⚡ HNA L-PRO FIX: Rddina 'initials' k-t-t7seb b l-Signal j-jdid mashi b l-input l-qdim
   protected readonly initials = computed(() => {
-    return this.authService.getInitials(this.user().name);
+    const liveUser = this.authService.currentUserSignal();
+    return this.authService.getInitials(liveUser?.name || this.user().name);
   });
 }

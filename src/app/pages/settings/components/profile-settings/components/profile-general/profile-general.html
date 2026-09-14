@@ -1,22 +1,45 @@
 <div class="grid grid-cols-2 gap-x-4 gap-y-4">
-    <div>
-        <label class="block text-[13px] font-medium text-slate-800 dark:text-slate-300 mb-1">First Name</label>
-        <input type="text" [(ngModel)]="data.firstName"
-            class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[13px] text-slate-800 dark:text-slate-300 outline-none focus:border-sky-400">
-    </div>
-    <div>
-        <label class="block text-[13px] font-medium text-slate-800 dark:text-slate-300 mb-1">Last Name</label>
-        <input type="text" [(ngModel)]="data.lastName"
-            class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[13px] text-slate-800 dark:text-slate-300 outline-none focus:border-sky-400">
-    </div>
-    <div>
-        <label class="block text-[13px] font-medium text-slate-800 dark:text-slate-300 mb-1">Email</label>
-        <input type="email" [(ngModel)]="data.email"
-            class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[13px] text-slate-800 dark:text-slate-300 outline-none focus:border-sky-400">
-    </div>
-    <div>
-        <label class="block text-[13px] font-medium text-slate-800 dark:text-slate-300 mb-1">Phone</label>
-        <input type="tel" [(ngModel)]="data.phone"
-            class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[13px] text-slate-800 dark:text-slate-300 outline-none focus:border-sky-400">
-    </div>
+  <div>
+    <label class="block text-[13px] font-medium text-slate-800 dark:text-slate-300 mb-1"
+      >First Name</label
+    >
+    <input
+      type="text"
+      [(ngModel)]="data.firstName"
+      class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[13px] text-slate-800 dark:text-slate-300 outline-none focus:border-sky-400"
+    />
+  </div>
+  <div>
+    <label class="block text-[13px] font-medium text-slate-800 dark:text-slate-300 mb-1"
+      >Last Name</label
+    >
+    <input
+      type="text"
+      [(ngModel)]="data.lastName"
+      class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[13px] text-slate-800 dark:text-slate-300 outline-none focus:border-sky-400"
+    />
+  </div>
+
+  <div>
+    <label class="block text-[13px] font-medium text-slate-800 dark:text-slate-300 mb-1"
+      >Email (Locked)</label
+    >
+    <input
+      type="email"
+      [value]="data.email"
+      disabled
+      class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950/60 text-[13px] text-slate-400 dark:text-slate-500 cursor-not-allowed select-none outline-none"
+    />
+  </div>
+
+  <div>
+    <label class="block text-[13px] font-medium text-slate-800 dark:text-slate-300 mb-1"
+      >Phone</label
+    >
+    <input
+      type="tel"
+      [(ngModel)]="data.phone"
+      class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[13px] text-slate-800 dark:text-slate-300 outline-none focus:border-sky-400"
+    />
+  </div>
 </div>

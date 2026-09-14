@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable } from 'rxjs';
@@ -11,6 +11,12 @@ export class AuthService {
   private http = inject(HttpClient);
   private router = inject(Router);
   private apiUrl = `${environment.apiUrl}/auth`;
+
+  currentUserSignal = signal<any>(null);
+
+  constructor() {
+    this.currentUserSignal.set(this.getCurrentUser());
+  }
 
   login(credentials: any): Observable<any> {
     return this.http.post(`${this.apiUrl}/login`, credentials);
@@ -31,6 +37,7 @@ export class AuthService {
   saveToken(token: string) {
     if (typeof window !== 'undefined') {
       localStorage.setItem('jwt_token', token);
+      this.currentUserSignal.set(this.getCurrentUser());
     }
   }
 
@@ -44,6 +51,7 @@ export class AuthService {
   logout() {
     if (typeof window !== 'undefined') {
       localStorage.removeItem('jwt_token');
+      this.currentUserSignal.set(null);
     }
     this.router.navigate(['/login']);
   }
