@@ -45,6 +45,9 @@ export class SecuritySettingsComponent implements OnInit {
   showNewPassword = false;
   showConfirmPassword = false;
 
+  qrCodeUrl: string | null = null;
+  manualSecret: string | null = null;
+
   passwordForm: FormGroup = this.fb.group(
     {
       currentPassword: ['', Validators.required],
@@ -61,15 +64,17 @@ export class SecuritySettingsComponent implements OnInit {
     const user = this.authService.getCurrentUser();
     if (user && user.id) {
       this.userId = user.id;
+      this.userService.getUserById(this.userId!).subscribe({
+        next: (res) => this.is2FAEnabled.set(res.data.is2FaEnabled),
+      });
     }
   }
 
   passwordMatchValidator(control: AbstractControl): ValidationErrors | null {
     const newPassword = control.get('newPassword')?.value;
     const confirmPassword = control.get('confirmPassword')?.value;
-    if (newPassword && confirmPassword && newPassword !== confirmPassword) {
+    if (newPassword && confirmPassword && newPassword !== confirmPassword)
       return { passwordMismatch: true };
-    }
     return null;
   }
 
@@ -95,18 +100,16 @@ export class SecuritySettingsComponent implements OnInit {
       toast.warning('Please check the password fields for errors.');
       return;
     }
-
     if (!this.userId) return;
 
     this.isSaving.set(true);
-
     const payload = {
       currentPassword: this.passwordForm.value.currentPassword,
       newPassword: this.passwordForm.value.newPassword,
       confirmPassword: this.passwordForm.value.confirmPassword,
     };
 
-    this.userService.changePassword(this.userId!, payload).subscribe({
+    this.userService.changePassword(this.userId, payload).subscribe({
       next: () => {
         toast.success('Password updated successfully!');
         this.passwordForm.reset();
@@ -116,16 +119,40 @@ export class SecuritySettingsComponent implements OnInit {
         this.isSaving.set(false);
       },
       error: (err: any) => {
-        const errorMsg = err.error?.message || 'Failed to update password.';
-        toast.error(errorMsg);
+        toast.error(err.error?.message || 'Failed to update password.');
         this.isSaving.set(false);
       },
     });
   }
 
-  confirmToggle2FA() {
+  confirmToggle2FA(dialogRef: any) {
     if (!this.userId) return;
-    this.is2FAEnabled.update((v) => !v);
-    toast.success(`2FA has been ${this.is2FAEnabled() ? 'enabled' : 'disabled'}.`);
+
+    this.userService.toggle2FA(this.userId!).subscribe({
+      next: (res: any) => {
+        const data = res.data;
+        this.is2FAEnabled.set(data.enabled);
+
+        if (data.enabled) {
+          this.qrCodeUrl = data.qrCode;
+          this.manualSecret = data.secret;
+          toast.success('2FA has been enabled. Please scan the QR code!');
+        } else {
+          this.qrCodeUrl = null;
+          this.manualSecret = null;
+          toast.success('2FA has been disabled.');
+        }
+
+        if (dialogRef && typeof dialogRef.close === 'function') {
+          dialogRef.close();
+        }
+      },
+      error: (err: any) => {
+        toast.error('Failed to toggle 2FA');
+        if (dialogRef && typeof dialogRef.close === 'function') {
+          dialogRef.close();
+        }
+      },
+    });
   }
 }

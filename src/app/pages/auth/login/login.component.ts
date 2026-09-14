@@ -1,6 +1,12 @@
-import { Component, inject, signal, AfterViewInit } from '@angular/core';
+import { Component, inject, signal, AfterViewInit, NgZone } from '@angular/core'; // ⚡ ZIDNA NgZone
 import { Router, RouterLink } from '@angular/router';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormBuilder,
+  FormGroup,
+  FormsModule,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { EyeIcon, EyeOffIcon, LoaderCircleIcon, LucideAngularModule } from 'lucide-angular';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -19,6 +25,7 @@ declare var google: any;
   imports: [
     CommonModule,
     RouterLink,
+    FormsModule,
     ReactiveFormsModule,
     LucideAngularModule,
     HlmButtonImports,
@@ -32,9 +39,14 @@ export class LoginComponent implements AfterViewInit {
   private authService = inject(AuthService);
   private router = inject(Router);
   public themeService = inject(ThemeService);
+  private ngZone = inject(NgZone);
 
   showPassword = false;
   isLoading = signal(false);
+
+  is2FaStep = signal(false);
+  userIdFor2Fa: number | null = null;
+  twoFaCode = '';
 
   readonly eyeIcon = EyeIcon;
   readonly eyeOffIcon = EyeOffIcon;
@@ -95,12 +107,14 @@ export class LoginComponent implements AfterViewInit {
         this.authService.saveToken(res.data.token);
 
         const currentUser = this.authService.getCurrentUser();
-        if (currentUser && currentUser.requiresPasswordSetup) {
-          this.router.navigate(['/complete-profile']);
-        } else {
-          toast.success('Welcome back!');
-          this.router.navigate(['/overview']);
-        }
+        this.ngZone.run(() => {
+          if (currentUser && currentUser.requiresPasswordSetup) {
+            this.router.navigate(['/complete-profile']);
+          } else {
+            toast.success('Welcome back!');
+            this.router.navigate(['/overview']);
+          }
+        });
       },
       error: (err) => {
         this.isLoading.set(false);
@@ -113,19 +127,46 @@ export class LoginComponent implements AfterViewInit {
     if (this.loginForm.valid) {
       this.isLoading.set(true);
       this.authService.login(this.loginForm.value).subscribe({
-        next: (response) => {
+        next: (response: any) => {
           this.isLoading.set(false);
-          toast.success(response.message);
-          this.authService.saveToken(response.data.token);
-          this.router.navigate(['/overview']);
+
+          if (response.data.is2FaRequired) {
+            this.is2FaStep.set(true);
+            this.userIdFor2Fa = response.data.userId;
+            toast.info('Please enter your 2FA Authentication code.');
+          } else {
+            this.authService.saveToken(response.data.token);
+            toast.success('Welcome back!');
+            this.ngZone.run(() => {
+              this.router.navigate(['/overview']);
+            });
+          }
         },
         error: (err) => {
           this.isLoading.set(false);
           toast.error(err.error?.message || 'Login failed.');
         },
       });
-    } else {
-      this.loginForm.markAllAsTouched();
     }
+  }
+
+  verify2FaCode() {
+    if (!this.twoFaCode || this.twoFaCode.length < 6) return;
+    this.isLoading.set(true);
+
+    this.authService.verify2FA({ userId: this.userIdFor2Fa!, code: this.twoFaCode }).subscribe({
+      next: (res) => {
+        this.isLoading.set(false);
+        this.authService.saveToken(res.data.token);
+        toast.success('2FA Verified! Welcome back.');
+        this.ngZone.run(() => {
+          this.router.navigate(['/overview']);
+        });
+      },
+      error: (err) => {
+        this.isLoading.set(false);
+        toast.error(err.error?.message || 'Invalid 2FA Code.');
+      },
+    });
   }
 }

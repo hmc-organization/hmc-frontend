@@ -63,7 +63,11 @@ export class AuthService {
 
     try {
       const payload = token.split('.')[1];
-      const decodedToken = JSON.parse(atob(payload));
+      const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+      const pad = base64.length % 4;
+      const paddedBase64 = pad ? base64 + '='.repeat(4 - pad) : base64;
+
+      const decodedToken = JSON.parse(atob(paddedBase64));
 
       return {
         id: decodedToken.id,
@@ -93,5 +97,9 @@ export class AuthService {
       return (nameParts[0][0] + nameParts[1][0]).toUpperCase();
     }
     return nameParts[0].substring(0, 2).toUpperCase();
+  }
+
+  verify2FA(data: { userId: number; code: string }): Observable<any> {
+    return this.http.post(`${this.apiUrl}/verify-2fa`, data);
   }
 }

@@ -9,10 +9,9 @@ import { AuthService } from '../auth/auth';
 })
 export class UserService {
   private http = inject(HttpClient);
-  private authService = inject(AuthService); // Injectina AuthService bash njebdo l-Token
+  private authService = inject(AuthService);
   private apiUrl = `${environment.apiUrl}/users`;
 
-  // Helper bash dima y-zid l-Token f l-Headers
   private getHeaders(): HttpHeaders {
     const token = this.authService.getToken();
     return new HttpHeaders({
@@ -30,7 +29,6 @@ export class UserService {
     return this.http.get<any>(this.apiUrl, { headers: this.getHeaders(), params });
   }
 
-  // --- ZIDNA GET USER BY ID ---
   getUserById(id: number): Observable<any> {
     return this.http.get<any>(`${this.apiUrl}/${id}`, { headers: this.getHeaders() });
   }
@@ -78,5 +76,15 @@ export class UserService {
     return this.http.post<any>(`${this.apiUrl}/${id}/change-password`, data, {
       headers: this.getHeaders(),
     });
+  }
+
+  toggle2FA(id: number): Observable<any> {
+    return this.http.put<any>(
+      `${this.apiUrl}/${id}/toggle-2fa`,
+      {},
+      {
+        headers: this.getHeaders(),
+      },
+    );
   }
 }
