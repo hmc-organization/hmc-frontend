@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable } from 'rxjs';
@@ -11,6 +11,12 @@ export class AuthService {
   private http = inject(HttpClient);
   private router = inject(Router);
   private apiUrl = `${environment.apiUrl}/auth`;
+
+  currentUserSignal = signal<any>(null);
+
+  constructor() {
+    this.currentUserSignal.set(this.getCurrentUser());
+  }
 
   login(credentials: any): Observable<any> {
     return this.http.post(`${this.apiUrl}/login`, credentials);
@@ -31,6 +37,7 @@ export class AuthService {
   saveToken(token: string) {
     if (typeof window !== 'undefined') {
       localStorage.setItem('jwt_token', token);
+      this.currentUserSignal.set(this.getCurrentUser());
     }
   }
 
@@ -44,6 +51,7 @@ export class AuthService {
   logout() {
     if (typeof window !== 'undefined') {
       localStorage.removeItem('jwt_token');
+      this.currentUserSignal.set(null);
     }
     this.router.navigate(['/login']);
   }
@@ -55,7 +63,11 @@ export class AuthService {
 
     try {
       const payload = token.split('.')[1];
-      const decodedToken = JSON.parse(atob(payload));
+      const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+      const pad = base64.length % 4;
+      const paddedBase64 = pad ? base64 + '='.repeat(4 - pad) : base64;
+
+      const decodedToken = JSON.parse(atob(paddedBase64));
 
       return {
         id: decodedToken.id,
@@ -85,5 +97,9 @@ export class AuthService {
       return (nameParts[0][0] + nameParts[1][0]).toUpperCase();
     }
     return nameParts[0].substring(0, 2).toUpperCase();
+  }
+
+  verify2FA(data: { userId: number; code: string }): Observable<any> {
+    return this.http.post(`${this.apiUrl}/verify-2fa`, data);
   }
 }

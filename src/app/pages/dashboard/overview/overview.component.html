@@ -1,11 +1,18 @@
 <div
-  class="bg-white dark:bg-slate-900 p-8 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 text-center mt-10 transition-colors duration-300">
-  <h1 class="text-3xl font-bold text-slate-800 dark:text-slate-100 mb-2">Welcome to HMC Portal 🚀</h1>
-  <p class="text-slate-500 dark:text-slate-400 mb-6">Hello, <span class="font-semibold text-primary">{{
-      authService.getCurrentUser()?.name }}</span>! You are logged in successfully.</p>
+  class="bg-white dark:bg-slate-900 p-8 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 text-center mt-10 transition-colors duration-300"
+>
+  <h1 class="text-3xl font-bold text-slate-800 dark:text-slate-100 mb-2">
+    Welcome to HMC Portal 🚀
+  </h1>
+  <p class="text-slate-500 dark:text-slate-400 mb-6">
+    Hello,
+    <span class="font-semibold text-primary">{{ authService.currentUserSignal()?.name }}</span
+    >! You are logged in successfully.
+  </p>
 
   <div
-    class="inline-block bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-400 px-4 py-2 rounded-lg font-mono text-sm font-semibold border border-sky-100 dark:border-sky-500/20">
-    Role: {{ authService.getCurrentUser()?.role }}
+    class="inline-block bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-400 px-4 py-2 rounded-lg font-mono text-sm font-semibold border border-sky-100 dark:border-sky-500/20"
+  >
+    Role: {{ authService.currentUserSignal()?.role }}
   </div>
 </div>

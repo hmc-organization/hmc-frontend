@@ -1,302 +1,41 @@
 <div
   class="min-h-full bg-slate-50 dark:bg-[#0f172a] text-slate-900 dark:text-slate-200 p-6 md:p-8 transition-colors duration-300">
-
   <main class="max-w-383.75 mx-auto">
-
     <div class="grid grid-cols-[240px_1fr] gap-6">
-
-      <!-- ================================= -->
-      <!-- LEFT SETTINGS MENU -->
-      <!-- ================================= -->
 
       <aside
         class="h-fit bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-2 shadow-sm">
-
-        <!-- Profile -->
         <button type="button" (click)="setSection('profile')"
           class="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-left transition-colors cursor-pointer"
           [class.bg-sky-100]="activeSection() === 'profile'" [class.text-sky-500]="activeSection() === 'profile'"
           [class.text-slate-600]="activeSection() !== 'profile'" [class.dark:bg-sky-950]="activeSection() === 'profile'"
           [class.dark:text-sky-400]="activeSection() === 'profile'"
           [class.dark:text-slate-400]="activeSection() !== 'profile'">
-
           <lucide-icon [img]="userIcon" class="w-4.25 h-4.25"></lucide-icon>
           <span class="text-sm font-medium">Profile</span>
-
         </button>
 
-        <!-- Security -->
         <button type="button" (click)="setSection('security')"
-          class="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-left transition-colors cursor-pointer"
+          class="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-left transition-colors cursor-pointer mt-1"
           [class.bg-sky-100]="activeSection() === 'security'" [class.text-sky-500]="activeSection() === 'security'"
           [class.text-slate-600]="activeSection() !== 'security'"
           [class.dark:bg-sky-950]="activeSection() === 'security'"
           [class.dark:text-sky-400]="activeSection() === 'security'"
           [class.dark:text-slate-400]="activeSection() !== 'security'">
-
           <lucide-icon [img]="securityIcon" class="w-4.25 h-4.25"></lucide-icon>
           <span class="text-sm font-medium">Security</span>
-
         </button>
-
       </aside>
 
-      <!-- ================================= -->
-      <!-- RIGHT CONTENT - PROFILE -->
-      <!-- ================================= -->
-
-      @if (activeSection() === 'profile') {
-
-      <section
-        class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm min-h-93.75 p-6">
-
-        <!-- Section title -->
-        <div class="flex items-center justify-between mb-6">
-          <div class="flex items-center gap-2">
-            <lucide-icon [img]="userIcon" class="w-4.75 h-4.75 text-sky-500"></lucide-icon>
-            <h2 class="text-[16px] font-semibold text-slate-900 dark:text-white">Update profile</h2>
-          </div>
-          <span
-            class="px-2.5 py-1 rounded-md text-xs font-semibold bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-100 dark:border-sky-500/20">
-            Role: {{ userRole }}
-          </span>
-        </div>
-
-        <!-- Profile Photo -->
-        <div class="flex items-center gap-4 mb-6">
-
-          <div
-            class="w-16 h-16 rounded-full bg-sky-500 text-white overflow-hidden flex items-center justify-center text-[18px] font-bold shadow-sm shrink-0">
-            @if (profileImageUrl) {
-            <img [src]="profileImageUrl" alt="Profile photo" class="w-full h-full object-cover" />
-            } @else {
-            <span>{{ getInitials() }}</span>
-            }
-          </div>
-
-          <!-- Hidden file input strict to image formats -->
-          <input type="file" #fileInput class="hidden" accept="image/png, image/jpeg, image/jpg, image/webp"
-            (change)="onFileSelected($event)" />
-
-          <button type="button" (click)="fileInput.click()"
-            class="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[12px] font-medium hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer transition">
-            Change photo
-          </button>
-
-        </div>
-
-        <!-- Form Fields -->
-        <div class="grid grid-cols-2 gap-x-4 gap-y-4">
-
-          <!-- First Name (Disabled) -->
-          <div>
-            <label class="block text-[13px] font-medium text-slate-800 dark:text-slate-300 mb-1">First Name
-              (Locked)</label>
-            <input type="text" [value]="firstName" disabled
-              class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950/60 text-[13px] text-slate-400 dark:text-slate-500 cursor-not-allowed select-none outline-none">
-          </div>
-
-          <!-- Last Name (Disabled) -->
-          <div>
-            <label class="block text-[13px] font-medium text-slate-800 dark:text-slate-300 mb-1">Last Name
-              (Locked)</label>
-            <input type="text" [value]="lastName" disabled
-              class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950/60 text-[13px] text-slate-400 dark:text-slate-500 cursor-not-allowed select-none outline-none">
-          </div>
-
-          <!-- National ID / CIN (Disabled) -->
-          <div>
-            <label class="block text-[13px] font-medium text-slate-800 dark:text-slate-300 mb-1">National ID / CIN
-              (Locked)</label>
-            <input type="text" [value]="nationalId" disabled
-              class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950/60 text-[13px] text-slate-400 dark:text-slate-500 cursor-not-allowed select-none outline-none">
-          </div>
-
-          <!-- Address (Editable) -->
-          <div>
-            <label class="flex items-center gap-1 text-[13px] font-medium text-slate-800 dark:text-slate-300 mb-1">
-              <lucide-icon [img]="mapPinIcon" class="w-3.5 h-3.5"></lucide-icon>
-              Address
-            </label>
-            <input type="text" [(ngModel)]="address" placeholder="Enter your address"
-              class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[13px] text-slate-800 dark:text-slate-300 outline-none cursor-text focus:border-sky-400 focus:ring-2 focus:ring-sky-100 dark:focus:ring-sky-950">
-          </div>
-
-          <!-- Email (Editable) -->
-          <div>
-            <label class="flex items-center gap-1 text-[13px] font-medium text-slate-800 dark:text-slate-300 mb-1">
-              <lucide-icon [img]="mailIcon" class="w-3.5 h-3.5"></lucide-icon>
-              Email
-            </label>
-            <input type="email" [(ngModel)]="email"
-              class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[13px] text-slate-800 dark:text-slate-300 outline-none cursor-text focus:border-sky-400 focus:ring-2 focus:ring-sky-100 dark:focus:ring-sky-950">
-          </div>
-
-          <!-- Phone (Editable) -->
-          <div>
-            <label class="flex items-center gap-1 text-[13px] font-medium text-slate-800 dark:text-slate-300 mb-1">
-              <lucide-icon [img]="phoneIcon" class="w-3.5 h-3.5"></lucide-icon>
-              Phone
-            </label>
-            <input type="tel" [(ngModel)]="phone"
-              class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[13px] text-slate-800 dark:text-slate-300 outline-none cursor-text focus:border-sky-400 focus:ring-2 focus:ring-sky-100 dark:focus:ring-sky-950">
-          </div>
-
-        </div>
-
-        <!-- Separated Role-Specific Fields -->
-        @if (userRole === 'PATIENT') {
-        <div class="mt-5 grid grid-cols-2 gap-4">
-          <div>
-            <label class="block text-[13px] font-medium text-slate-800 dark:text-slate-300 mb-1">Gender (Locked)</label>
-            <input type="text" [value]="patientGender" disabled
-              class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950/60 text-[13px] text-slate-400 dark:text-slate-500 cursor-not-allowed select-none outline-none">
-          </div>
-          <div>
-            <label class="block text-[13px] font-medium text-slate-800 dark:text-slate-300 mb-1">Date of Birth
-              (Locked)</label>
-            <input type="text" [value]="patientDob" disabled
-              class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950/60 text-[13px] text-slate-400 dark:text-slate-500 cursor-not-allowed select-none outline-none">
-          </div>
-        </div>
-        } @else if (userRole === 'DOCTOR') {
-        <div class="mt-5 grid grid-cols-3 gap-4">
-          <div>
-            <label class="block text-[13px] font-medium text-slate-800 dark:text-slate-300 mb-1">Specialty
-              (Locked)</label>
-            <input type="text" [value]="doctorSpecialty" disabled
-              class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950/60 text-[13px] text-slate-400 dark:text-slate-500 cursor-not-allowed select-none outline-none">
-          </div>
-          <div>
-            <label class="block text-[13px] font-medium text-slate-800 dark:text-slate-300 mb-1">Grade (Locked)</label>
-            <input type="text" [value]="doctorGrade" disabled
-              class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950/60 text-[13px] text-slate-400 dark:text-slate-500 cursor-not-allowed select-none outline-none">
-          </div>
-          <div>
-            <label class="block text-[13px] font-medium text-slate-800 dark:text-slate-300 mb-1">License
-              (Locked)</label>
-            <input type="text" [value]="doctorLicense" disabled
-              class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950/60 text-[13px] text-slate-400 dark:text-slate-500 cursor-not-allowed select-none outline-none">
-          </div>
-        </div>
+      <div>
+        @if (activeSection() === 'profile') {
+        <app-profile-settings />
         }
-
-        <!-- Save Button with Spartan Alert Dialog -->
-        <div class="flex justify-end mt-5">
-          <hlm-alert-dialog>
-            <button hlmAlertDialogTrigger hlmBtn type="button"
-              class="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-sm font-semibold shadow-sm cursor-pointer transition">
-              <lucide-icon [img]="saveIcon" class="w-4 h-4"></lucide-icon>
-              Save changes
-            </button>
-            <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
-              <hlm-alert-dialog-header>
-                <h2 hlmAlertDialogTitle>Save Profile Changes?</h2>
-                <p hlmAlertDialogDescription>
-                  This action will update your contact information and profile settings securely.
-                </p>
-              </hlm-alert-dialog-header>
-              <hlm-alert-dialog-footer>
-                <button hlmAlertDialogCancel class="cursor-pointer">Cancel</button>
-                <button hlmAlertDialogAction (click)="saveChanges()"
-                  class="cursor-pointer bg-sky-500 text-white hover:bg-sky-600">Confirm</button>
-              </hlm-alert-dialog-footer>
-            </hlm-alert-dialog-content>
-          </hlm-alert-dialog>
-        </div>
-
-      </section>
-
-      }
-
-      <!-- ================================= -->
-      <!-- RIGHT CONTENT - SECURITY -->
-      <!-- ================================= -->
-
-      @if (activeSection() === 'security') {
-
-      <div class="space-y-6">
-
-        <!-- Change password card -->
-        <section
-          class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm p-6">
-          <div class="flex items-center gap-2 mb-6">
-            <lucide-icon [img]="securityIcon" class="w-5 h-5 text-sky-500"></lucide-icon>
-            <h2 class="text-[16px] font-semibold text-slate-900 dark:text-white">Change password</h2>
-          </div>
-
-          <div class="mb-4">
-            <label class="block text-sm font-medium text-slate-800 dark:text-slate-300 mb-2">Current password</label>
-            <input type="password" [(ngModel)]="currentPassword" placeholder="••••••••"
-              class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-300 outline-none cursor-text focus:border-sky-400 focus:ring-2 focus:ring-sky-100 dark:focus:ring-sky-950">
-          </div>
-
-          <div class="grid grid-cols-2 gap-4 mb-6">
-            <div>
-              <label class="block text-sm font-medium text-slate-800 dark:text-slate-300 mb-2">New password</label>
-              <input type="password" [(ngModel)]="newPassword" placeholder="••••••••"
-                class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-300 outline-none cursor-text focus:border-sky-400 focus:ring-2 focus:ring-sky-100 dark:focus:ring-sky-950">
-            </div>
-
-            <div>
-              <label class="block text-sm font-medium text-slate-800 dark:text-slate-300 mb-2">Confirm new
-                password</label>
-              <input type="password" [(ngModel)]="confirmPassword" placeholder="••••••••"
-                class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-300 outline-none cursor-text focus:border-sky-400 focus:ring-2 focus:ring-sky-100 dark:focus:ring-sky-950">
-            </div>
-          </div>
-
-          <div class="flex justify-end">
-            <button type="button" (click)="updatePassword()"
-              class="px-5 py-2.5 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-sm font-semibold shadow-sm cursor-pointer transition">
-              Update password
-            </button>
-          </div>
-        </section>
-
-        <!-- Two-factor authentication card -->
-        <section
-          class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm p-6">
-          <div class="flex items-center justify-between gap-6">
-            <div class="flex items-center gap-4">
-              <div
-                class="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0">
-                <lucide-icon [img]="shieldIcon" class="w-6 h-6 text-slate-600 dark:text-slate-300"></lucide-icon>
-              </div>
-              <div>
-                <div class="flex items-center gap-2 mb-1">
-                  <h3 class="text-[15px] font-semibold text-slate-900 dark:text-white">
-                    Two-Factor Authentication (2FA)
-                  </h3>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide"
-                    [class.bg-slate-200]="!is2FAEnabled()" [class.text-slate-600]="!is2FAEnabled()"
-                    [class.bg-emerald-100]="is2FAEnabled()" [class.text-emerald-700]="is2FAEnabled()"
-                    [class.dark:bg-slate-700]="!is2FAEnabled()" [class.dark:text-slate-300]="!is2FAEnabled()"
-                    [class.dark:bg-emerald-900]="is2FAEnabled()" [class.dark:text-emerald-300]="is2FAEnabled()">
-                    STATUS: {{ is2FAEnabled() ? 'ENABLED' : 'DISABLED' }}
-                  </span>
-                </div>
-                <p class="text-[13px] text-slate-500 dark:text-slate-400 max-w-md">
-                  Add an extra layer of security to your account using an Authenticator app.
-                </p>
-              </div>
-            </div>
-
-            <button type="button" (click)="toggle2FA()"
-              class="px-5 py-2.5 rounded-lg text-white text-sm font-semibold shadow-sm cursor-pointer transition shrink-0"
-              [class.bg-sky-500]="!is2FAEnabled()" [class.hover:bg-sky-600]="!is2FAEnabled()"
-              [class.bg-red-500]="is2FAEnabled()" [class.hover:bg-red-600]="is2FAEnabled()">
-              {{ is2FAEnabled() ? 'Disable 2FA' : 'Enable 2FA' }}
-            </button>
-          </div>
-        </section>
-
+        @if (activeSection() === 'security') {
+        <app-security-settings />
+        }
       </div>
 
-      }
-
     </div>
-
   </main>
-
 </div>
