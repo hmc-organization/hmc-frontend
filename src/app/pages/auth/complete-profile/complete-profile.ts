@@ -41,7 +41,7 @@ export class CompleteProfileComponent implements OnInit {
   readonly loaderIcon = LoaderCircle;
 
   completeProfileForm: FormGroup = this.fb.group({
-    cin: ['', Validators.required],
+    cin: ['', [Validators.required, Validators.pattern(/^[A-Z0-9]{5,10}$/)]],
     dateOfBirth: ['', Validators.required],
     phone: ['', [Validators.required, Validators.pattern(/^\+?212[0-9]{9}$|^0[67][0-9]{8}$/)]],
     gender: ['', Validators.required],
