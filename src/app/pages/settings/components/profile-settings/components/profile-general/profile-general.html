@@ -6,6 +6,7 @@
     <input
       type="text"
       [(ngModel)]="data.firstName"
+      maxlength="50"
       class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[13px] text-slate-800 dark:text-slate-300 outline-none focus:border-sky-400"
     />
   </div>
@@ -16,6 +17,7 @@
     <input
       type="text"
       [(ngModel)]="data.lastName"
+      maxlength="50"
       class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[13px] text-slate-800 dark:text-slate-300 outline-none focus:border-sky-400"
     />
   </div>
@@ -39,6 +41,8 @@
     <input
       type="tel"
       [(ngModel)]="data.phone"
+      maxlength="15"
+      placeholder="+212600000000"
       class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[13px] text-slate-800 dark:text-slate-300 outline-none focus:border-sky-400"
     />
   </div>

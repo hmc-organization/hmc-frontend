@@ -40,15 +40,28 @@ export class ResetPasswordComponent {
   readonly eyeOffIcon = EyeOff;
   readonly loaderIcon = LoaderCircle;
 
-  resetForm: FormGroup = this.fb.group({
-    newPassword: [
-      '',
-      [Validators.required, Validators.minLength(8), Validators.pattern(/^[^<>]*$/)],
-    ],
-  });
+  resetForm: FormGroup = this.fb.group(
+    {
+      newPassword: [
+        '',
+        [Validators.required, Validators.minLength(8), Validators.pattern(/^[^<>]*$/)],
+      ],
+      confirmPassword: ['', Validators.required],
+    },
+    { validators: this.passwordMatchValidator },
+  );
+
+  passwordMatchValidator(g: FormGroup) {
+    return g.get('newPassword')?.value === g.get('confirmPassword')?.value
+      ? null
+      : { mismatch: true };
+  }
 
   get newPassword() {
     return this.resetForm.get('newPassword');
+  }
+  get confirmPassword() {
+    return this.resetForm.get('confirmPassword');
   }
 
   constructor() {
@@ -63,8 +76,9 @@ export class ResetPasswordComponent {
     if (this.resetForm.valid && this.token) {
       this.isLoading.set(true);
       const newPassword = this.resetForm.get('newPassword')?.value;
+      const confirmPassword = this.resetForm.get('confirmPassword')?.value;
 
-      this.authService.resetPassword(this.token, newPassword).subscribe({
+      this.authService.resetPassword(this.token, newPassword, confirmPassword).subscribe({
         next: (res: any) => {
           this.isLoading.set(false);
           this.isSuccess = true;
@@ -81,6 +95,9 @@ export class ResetPasswordComponent {
       });
     } else {
       this.resetForm.markAllAsTouched();
+      if (this.resetForm.errors?.['mismatch']) {
+        toast.error('Passwords do not match!');
+      }
       if (!this.token) {
         toast.error('Invalid or missing reset token.');
       }

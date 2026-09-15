@@ -148,7 +148,10 @@ export class LoginComponent implements AfterViewInit {
         },
         error: (err) => {
           this.isLoading.set(false);
-          toast.error(err.error?.message || 'Login failed.');
+          if (err.status !== 429) {
+            toast.error(err.error?.message || 'Login failed.');
+          }
+          this.loginForm.get('password')?.reset();
         },
       });
     }
