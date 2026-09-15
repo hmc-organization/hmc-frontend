@@ -81,7 +81,10 @@ export class UserFormModalComponent implements OnInit, OnChanges {
     if (this.mode === 'reset-password') {
       this.userForm = this.fb.group(
         {
-          newPassword: ['', [Validators.required, Validators.minLength(6)]],
+          newPassword: [
+            '',
+            [Validators.required, Validators.minLength(8), Validators.pattern(/^[^<>]*$/)],
+          ],
           confirmPassword: ['', Validators.required],
         },
         { validators: this.passwordMatchValidator },
@@ -90,8 +93,14 @@ export class UserFormModalComponent implements OnInit, OnChanges {
       const isRoleDisabled = this.mode === 'edit' || this.mode === 'show';
 
       this.userForm = this.fb.group({
-        firstName: [this.userData?.firstName || '', [Validators.required, Validators.minLength(2)]],
-        lastName: [this.userData?.lastName || '', [Validators.required, Validators.minLength(2)]],
+        firstName: [
+          this.userData?.firstName || '',
+          [Validators.required, Validators.minLength(2), Validators.pattern(/^[a-zA-ZÀ-ÿ\s'-]+$/)],
+        ],
+        lastName: [
+          this.userData?.lastName || '',
+          [Validators.required, Validators.minLength(2), Validators.pattern(/^[a-zA-ZÀ-ÿ\s'-]+$/)],
+        ],
         email: [this.userData?.email || '', [Validators.required, Validators.email]],
         role: [
           { value: this.userData?.role || 'PATIENT', disabled: isRoleDisabled },
@@ -99,11 +108,13 @@ export class UserFormModalComponent implements OnInit, OnChanges {
         ],
         phone: [
           this.userData?.phone || '',
-          [Validators.required, Validators.pattern(/^\+?[0-9\s-]{10,15}$/)],
+          [Validators.required, Validators.pattern(/^\+?212[0-9]{9}$|^0[67][0-9]{8}$/)],
         ],
         password: [
           '',
-          this.mode === 'create' ? [Validators.required, Validators.minLength(6)] : [],
+          this.mode === 'create'
+            ? [Validators.required, Validators.minLength(8), Validators.pattern(/^[^<>]*$/)]
+            : [],
         ],
 
         specialty: [this.userData?.specialty || ''],
@@ -133,10 +144,8 @@ export class UserFormModalComponent implements OnInit, OnChanges {
           );
           this.userForm.get('specialty')?.setValue(department?.name || '', { emitEvent: false });
 
-          // When department changes in edit mode, enable grade selection for available grades
-          const doctorTypeCtrl = this.userForm.get('grade');
           if (this.mode !== 'show') {
-            doctorTypeCtrl?.enable({ emitEvent: false });
+            this.userForm.get('grade')?.enable({ emitEvent: false });
           }
           this.loadDoctorTypes(department?.name ?? null);
         });
@@ -171,12 +180,12 @@ export class UserFormModalComponent implements OnInit, OnChanges {
     if (role === 'DOCTOR') {
       specialtyCtrl?.setValidators([Validators.required]);
       doctorTypeCtrl?.setValidators([Validators.required]);
-      licenseCtrl?.setValidators([Validators.required]);
+      licenseCtrl?.setValidators([Validators.required, Validators.pattern(/^[A-Z0-9-]*$/)]);
     } else if (role === 'PATIENT') {
-      cinCtrl?.setValidators([Validators.required]);
+      cinCtrl?.setValidators([Validators.required, Validators.pattern(/^[A-Z0-9]{5,10}$/)]);
       dobCtrl?.setValidators([Validators.required]);
       genderCtrl?.setValidators([Validators.required]);
-      addressCtrl?.setValidators([Validators.required]);
+      addressCtrl?.setValidators([Validators.required, Validators.pattern(/^[^<>]*$/)]);
     }
 
     [specialtyCtrl, licenseCtrl, doctorTypeCtrl, cinCtrl, dobCtrl, genderCtrl, addressCtrl].forEach(
@@ -239,7 +248,6 @@ export class UserFormModalComponent implements OnInit, OnChanges {
 
           if (this.mode !== 'show') {
             departmentCtrl?.enable({ emitEvent: false });
-            // In edit mode, grade remains disabled until department is explicitly changed by user
             if (this.mode === 'edit') {
               doctorTypeCtrl?.disable({ emitEvent: false });
             }
@@ -272,7 +280,6 @@ export class UserFormModalComponent implements OnInit, OnChanges {
       next: (response: { data: DoctorTypeDTO[] }) => {
         let fetchedTypes = response.data || [];
 
-        // Ensure the doctor's current grade is present in the list if editing the same department
         if (
           existingDoctorType &&
           !fetchedTypes.some(
@@ -296,7 +303,6 @@ export class UserFormModalComponent implements OnInit, OnChanges {
           if (this.mode === 'show') {
             doctorTypeCtrl?.disable({ emitEvent: false });
           } else if (this.mode === 'edit') {
-            // Keep disabled initially, enable only if user changes department
             if (!this.userForm.get('departmentId')?.dirty) {
               doctorTypeCtrl?.disable({ emitEvent: false });
             } else {
