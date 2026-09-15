@@ -122,21 +122,21 @@
   <section
     class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm p-6"
   >
-    <div class="flex items-center justify-between gap-6">
-      <div class="flex items-center gap-4">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+      <div class="flex items-start sm:items-center gap-4">
         <div>
-          <div class="flex items-center gap-2 mb-1">
+          <div class="flex flex-wrap items-center gap-2 mb-1">
             <h3 class="text-[15px] font-semibold text-slate-900 dark:text-white">
               Two-Factor Authentication (2FA)
             </h3>
             <span
-              class="px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide"
+              class="px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wide shrink-0"
               [class.bg-slate-200]="!is2FAEnabled()"
               [class.text-slate-600]="!is2FAEnabled()"
               [class.bg-emerald-100]="is2FAEnabled()"
               [class.text-emerald-700]="is2FAEnabled()"
             >
-              STATUS: {{ is2FAEnabled() ? 'ENABLED' : 'DISABLED' }}
+              {{ is2FAEnabled() ? 'ENABLED' : 'DISABLED' }}
             </span>
           </div>
           <p class="text-[13px] text-slate-500 dark:text-slate-400 max-w-md">
@@ -149,7 +149,7 @@
         <button
           hlmAlertDialogTrigger
           type="button"
-          class="px-5 py-2.5 rounded-lg text-white text-sm font-semibold shadow-sm cursor-pointer transition shrink-0"
+          class="w-full sm:w-auto px-5 py-2.5 rounded-lg text-white text-sm font-semibold shadow-sm cursor-pointer transition shrink-0"
           [class.bg-sky-500]="!is2FAEnabled()"
           [class.hover:bg-sky-600]="!is2FAEnabled()"
           [class.bg-red-500]="is2FAEnabled()"
@@ -176,7 +176,8 @@
               type="button"
               variant="outline"
               hlmAlertDialogCancel
-              class="cursor-pointer"
+              [disabled]="isToggling2FA()"
+              class="cursor-pointer disabled:opacity-50"
             >
               Cancel
             </button>
@@ -185,10 +186,16 @@
               hlmBtn
               type="button"
               [variant]="is2FAEnabled() ? 'destructive' : 'default'"
+              [disabled]="isToggling2FA()"
               (click)="confirmToggle2FA(alertDlg)"
-              class="cursor-pointer"
+              class="cursor-pointer flex items-center justify-center gap-2 min-w-36 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Yes, {{ is2FAEnabled() ? 'Disable' : 'Enable' }}
+              @if (isToggling2FA()) {
+                <lucide-icon [img]="loaderIcon" class="w-4 h-4 animate-spin"></lucide-icon>
+                Processing...
+              } @else {
+                Yes, {{ is2FAEnabled() ? 'Disable' : 'Enable' }}
+              }
             </button>
           </hlm-alert-dialog-footer>
         </hlm-alert-dialog-content>
