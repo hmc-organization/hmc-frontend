@@ -52,8 +52,19 @@ export class DepartmentFormModalComponent implements OnInit, OnChanges {
 
   initForm() {
     this.deptForm = this.fb.group({
-      name: [this.departmentData?.name || '', [Validators.required, Validators.minLength(2)]],
-      description: [this.departmentData?.description || '', [Validators.required]],
+      name: [
+        this.departmentData?.name || '',
+        [
+          Validators.required,
+          Validators.minLength(2),
+          Validators.maxLength(100),
+          Validators.pattern(/^[a-zA-ZÀ-ÿ0-9\s&'-]+$/),
+        ],
+      ],
+      description: [
+        this.departmentData?.description || '',
+        [Validators.required, Validators.maxLength(500), Validators.pattern(/^[^<>]*$/)],
+      ],
     });
   }
 
