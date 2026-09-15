@@ -3,6 +3,7 @@ export interface DepartmentDTO {
   name: string;
   description: string;
   status: string;
+  gradeCount?: number;
 }
 
 export interface DepartmentPageResponse {

@@ -10,6 +10,8 @@ import {
   ChevronLeft,
   ChevronRight,
   CircleAlert,
+  Building2,
+  DoorClosed,
 } from 'lucide-angular';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -36,6 +38,7 @@ import { DepartmentDTO } from '../../../../core/services/department/department.d
   templateUrl: './department-table.html',
 })
 export class DepartmentTableComponent {
+  // TODO(backend): receive summary card values from the departments summary API.
   @Input() departments: DepartmentDTO[] = [];
   @Input() totalElements = 0;
   @Input() totalPages = 0;
@@ -60,8 +63,26 @@ export class DepartmentTableComponent {
   PrevIcon = ChevronLeft;
   NextIcon = ChevronRight;
   AlertIcon = CircleAlert;
+  BuildingIcon = Building2;
+  ManagedRoomIcon = DoorClosed;
   inactiveDepartmentMessage =
     '⚠️ This department is currently inactive. Assign doctors to make it active.';
+
+  getGradeProgress(department: DepartmentDTO): number {
+    return Math.max(0, Math.min(5, department.gradeCount ?? 0));
+  }
+
+  getGradePillClass(department: DepartmentDTO, segment: number): string {
+    const filled = this.getGradeProgress(department) >= segment;
+
+    if (filled) {
+      return department.gradeCount && department.gradeCount >= 5
+        ? 'bg-emerald-500 border-emerald-500'
+        : 'bg-orange-400 border-orange-400';
+    }
+
+    return 'bg-slate-200 border-slate-200 dark:bg-slate-700 dark:border-slate-700';
+  }
 
   onSearch() {
     this.search.emit();
