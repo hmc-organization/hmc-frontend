@@ -40,6 +40,7 @@ export class SecuritySettingsComponent implements OnInit {
   userId: number | null = null;
   is2FAEnabled = signal(false);
   isSaving = signal(false);
+  isToggling2FA = signal(false);
 
   showCurrentPassword = false;
   showNewPassword = false;
@@ -126,7 +127,9 @@ export class SecuritySettingsComponent implements OnInit {
   }
 
   confirmToggle2FA(dialogRef: any) {
-    if (!this.userId) return;
+    if (!this.userId || this.isToggling2FA()) return;
+
+    this.isToggling2FA.set(true);
 
     this.userService.toggle2FA(this.userId!).subscribe({
       next: (res: any) => {
@@ -143,12 +146,14 @@ export class SecuritySettingsComponent implements OnInit {
           toast.success('2FA has been disabled.');
         }
 
+        this.isToggling2FA.set(false);
         if (dialogRef && typeof dialogRef.close === 'function') {
           dialogRef.close();
         }
       },
       error: (err: any) => {
         toast.error('Failed to toggle 2FA');
+        this.isToggling2FA.set(false);
         if (dialogRef && typeof dialogRef.close === 'function') {
           dialogRef.close();
         }
