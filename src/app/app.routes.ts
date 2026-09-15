@@ -3,6 +3,7 @@ import { guestGuard } from './core/guards/guest-guard';
 import { authGuard } from './core/guards/auth-guard';
 import { roleGuard } from './core/guards/role-guard';
 import { roleMatchGuard } from './core/guards/role-match-guard';
+import { completeProfileGuard } from './core/guards/complete-profile-guard';
 
 export const routes: Routes = [
   {
@@ -14,6 +15,7 @@ export const routes: Routes = [
   },
   {
     path: 'complete-profile',
+    canActivate: [completeProfileGuard],
     loadComponent: () =>
       import('./pages/auth/complete-profile/complete-profile').then(
         (c) => c.CompleteProfileComponent,

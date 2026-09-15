@@ -7,8 +7,15 @@ export const guestGuard: CanActivateFn = (route, state) => {
   const router = inject(Router);
 
   if (authService.getToken()) {
-    router.navigate(['/overview']);
+    const user = authService.getCurrentUser();
+
+    if (user && user.requiresPasswordSetup) {
+      router.navigate(['/complete-profile']);
+    } else {
+      router.navigate(['/overview']);
+    }
     return false;
   }
+
   return true;
 };
