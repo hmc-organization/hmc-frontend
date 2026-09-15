@@ -134,12 +134,10 @@ export class ProfileSettingsComponent implements OnInit {
   }
 
   saveChanges(): void {
-    // ⚡ 1. Input Sanitization (Regex Validation to match Backend)
     const nameRegex = /^[a-zA-ZÀ-ÿ\s'-]+$/;
     const phoneRegex = /^\+?212[0-9]{9}$|^0[67][0-9]{8}$/;
     const addressRegex = /^[^<>]*$/;
 
-    // First & Last Name validation
     if (!this.profileData.firstName?.trim() || !this.profileData.lastName?.trim()) {
       toast.warning('First name and last name are required.');
       return;
@@ -153,13 +151,11 @@ export class ProfileSettingsComponent implements OnInit {
       return;
     }
 
-    // Phone validation
     if (this.profileData.phone && !phoneRegex.test(this.profileData.phone)) {
       toast.warning('Invalid Moroccan phone format.');
       return;
     }
 
-    // Address validation (XSS Protection)
     if (this.profileData.role === 'PATIENT' && this.profileData.address) {
       if (!addressRegex.test(this.profileData.address)) {
         toast.warning('Address contains unauthorized characters (< or >).');
@@ -167,7 +163,6 @@ export class ProfileSettingsComponent implements OnInit {
       }
     }
 
-    // ⚡ 2. Save Logic
     if (!this.userId) return;
     this.isSaving = true;
     this.cdr.detectChanges();
