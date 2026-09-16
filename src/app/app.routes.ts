@@ -4,6 +4,7 @@ import { authGuard } from './core/guards/auth-guard';
 import { roleGuard } from './core/guards/role-guard';
 import { roleMatchGuard } from './core/guards/role-match-guard';
 import { completeProfileGuard } from './core/guards/complete-profile-guard';
+import { NotFoundComponent } from './pages/not-found/not-found';
 
 export const routes: Routes = [
   {
@@ -359,6 +360,6 @@ export const routes: Routes = [
   // ==========================================
   {
     path: '**',
-    redirectTo: 'login',
+    component: NotFoundComponent,
   },
 ];
