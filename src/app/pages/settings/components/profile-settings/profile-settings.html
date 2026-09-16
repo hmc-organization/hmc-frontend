@@ -105,15 +105,12 @@
     }
   </div>
 
-  <!-- ⚡ Kol component k-y-controli rasso dakhlo (General dima kayban) -->
   <app-profile-general [data]="profileData" [isLoading]="isLoading()" />
 
-  <!-- Patient Component (Kayban ghir ila kan isLoading wla role patient) -->
   @if (profileData.role === 'PATIENT') {
     <app-profile-patient [data]="profileData" [isLoading]="isLoading()" />
   }
 
-  <!-- Doctor Component (Kayban ghir ila kan isLoading wla role doctor) -->
   @if (profileData.role === 'DOCTOR') {
     <app-profile-doctor [data]="profileData" [isLoading]="isLoading()" />
   }
