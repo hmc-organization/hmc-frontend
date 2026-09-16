@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectorRef, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule, UserRound, Save, Loader } from 'lucide-angular';
 import { AuthService } from '../../../../core/services/auth/auth';
@@ -9,6 +9,7 @@ import { ProfilePatientComponent } from './components/profile-patient/profile-pa
 import { ProfileDoctorComponent } from './components/profile-doctor/profile-doctor';
 import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 
 @Component({
   selector: 'app-profile-settings',
@@ -21,6 +22,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
     ProfileDoctorComponent,
     HlmAlertDialogImports,
     HlmButtonImports,
+    HlmSkeletonImports,
   ],
   templateUrl: './profile-settings.html',
 })
@@ -37,6 +39,7 @@ export class ProfileSettingsComponent implements OnInit {
   selectedFile: File | null = null;
   isSaving = false;
   isRemovingPhoto = false;
+  isLoading = signal(true);
 
   profileData: any = {
     firstName: '',
@@ -62,17 +65,29 @@ export class ProfileSettingsComponent implements OnInit {
     if (currentUserInfo && currentUserInfo.id) {
       this.userId = currentUserInfo.id;
 
-      this.userService.getUserById(this.userId!).subscribe({
-        next: (response) => {
-          this.profileData = { ...this.profileData, ...response.data };
-          this.originalProfileData = JSON.parse(JSON.stringify(this.profileData));
-          this.cdr.detectChanges();
-        },
-        error: (err) => {
-          console.error('Error fetching user data', err);
-          toast.error(err.error?.message || 'Failed to load profile data.');
-        },
-      });
+      console.log('Current User Info:', currentUserInfo);
+      if (currentUserInfo.role) {
+        this.profileData.role = currentUserInfo.role;
+      }
+
+      this.isLoading.set(true);
+
+      setTimeout(() => {
+        this.userService.getUserById(this.userId!).subscribe({
+          next: (response) => {
+            this.profileData = { ...this.profileData, ...response.data };
+            this.originalProfileData = JSON.parse(JSON.stringify(this.profileData));
+            this.isLoading.set(false);
+            this.cdr.detectChanges();
+          },
+          error: (err) => {
+            console.error('Error fetching user data', err);
+            this.isLoading.set(false);
+            toast.error(err.error?.message || 'Failed to load profile data.');
+            this.cdr.detectChanges();
+          },
+        });
+      }, 1500);
     }
   }
 
@@ -134,42 +149,23 @@ export class ProfileSettingsComponent implements OnInit {
   }
 
   saveChanges(): void {
-    const nameRegex = /^[a-zA-ZÀ-ÿ\s'-]+$/;
-    const phoneRegex = /^\+?212[0-9]{9}$|^0[67][0-9]{8}$/;
-    const addressRegex = /^[^<>]*$/;
-
-    if (!this.profileData.firstName?.trim() || !this.profileData.lastName?.trim()) {
-      toast.warning('First name and last name are required.');
-      return;
-    }
-    if (!nameRegex.test(this.profileData.firstName)) {
-      toast.warning('First name contains invalid characters. (No numbers or symbols allowed)');
-      return;
-    }
-    if (!nameRegex.test(this.profileData.lastName)) {
-      toast.warning('Last name contains invalid characters. (No numbers or symbols allowed)');
-      return;
-    }
-
-    if (this.profileData.phone && !phoneRegex.test(this.profileData.phone)) {
-      toast.warning('Invalid Moroccan phone format.');
-      return;
-    }
-
-    if (this.profileData.role === 'PATIENT' && this.profileData.address) {
-      if (!addressRegex.test(this.profileData.address)) {
-        toast.warning('Address contains unauthorized characters (< or >).');
-        return;
-      }
-    }
-
     if (!this.userId) return;
+
+    if (
+      this.profileData.role !== 'PATIENT' &&
+      (!this.profileData.email || this.profileData.email.trim() === '')
+    ) {
+      toast.error('Email is required for staff members.');
+      return;
+    }
+
     this.isSaving = true;
     this.cdr.detectChanges();
 
     const updateData = {
       firstName: this.profileData.firstName,
       lastName: this.profileData.lastName,
+      email: this.profileData.email,
       phone: this.profileData.phone,
       address: this.profileData.address,
     };

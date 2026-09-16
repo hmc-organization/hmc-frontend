@@ -57,12 +57,12 @@ export class LoginComponent implements AfterViewInit {
   readonly loaderIcon = LoaderCircleIcon;
 
   loginForm: FormGroup = this.fb.group({
-    email: ['', [Validators.required, Validators.email]],
+    identifier: ['', [Validators.required]],
     password: ['', [Validators.required, Validators.minLength(8)]],
   });
 
-  get email() {
-    return this.loginForm.get('email');
+  get identifier() {
+    return this.loginForm.get('identifier');
   }
   get password() {
     return this.loginForm.get('password');
