@@ -72,7 +72,8 @@ export class AuthService {
       return {
         id: decodedToken.id,
         name: `${decodedToken.firstName || ''} ${decodedToken.lastName || ''}`.trim() || 'HMC User',
-        email: decodedToken.email || decodedToken.sub,
+        email: decodedToken.email || null,
+        cin: decodedToken.cin || null,
         role: decodedToken.role || 'RESPONSABLE_IT',
         requiresPasswordSetup: decodedToken.requires_password_setup || false,
       };
