@@ -150,12 +150,22 @@ export class ProfileSettingsComponent implements OnInit {
 
   saveChanges(): void {
     if (!this.userId) return;
+
+    if (
+      this.profileData.role !== 'PATIENT' &&
+      (!this.profileData.email || this.profileData.email.trim() === '')
+    ) {
+      toast.error('Email is required for staff members.');
+      return;
+    }
+
     this.isSaving = true;
     this.cdr.detectChanges();
 
     const updateData = {
       firstName: this.profileData.firstName,
       lastName: this.profileData.lastName,
+      email: this.profileData.email,
       phone: this.profileData.phone,
       address: this.profileData.address,
     };

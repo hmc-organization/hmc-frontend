@@ -26,14 +26,21 @@
     </div>
 
     <div>
-      <label class="block text-[13px] font-medium text-slate-800 dark:text-slate-300 mb-1"
-        >Email (Locked)</label
-      >
+      <label class="block text-[13px] font-medium text-slate-800 dark:text-slate-300 mb-1">
+        Email {{ data.email ? '(Locked)' : '(Optional - Enter yours)' }}
+      </label>
       <input
         type="email"
-        [value]="data.email"
-        disabled
-        class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950/60 text-[13px] text-slate-400 dark:text-slate-500 cursor-not-allowed select-none outline-none"
+        [(ngModel)]="data.email"
+        [disabled]="data.email !== null && data.email !== '' && data.email !== undefined"
+        placeholder="john@example.com"
+        class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-700 text-[13px] outline-none"
+        [ngClass]="{
+          'bg-slate-100 dark:bg-slate-950/60 text-slate-400 dark:text-slate-500 cursor-not-allowed select-none':
+            data.email,
+          'bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-300 focus:border-sky-400':
+            !data.email,
+        }"
       />
     </div>
 
