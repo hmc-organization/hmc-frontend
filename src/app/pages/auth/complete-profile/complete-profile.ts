@@ -100,4 +100,7 @@ export class CompleteProfileComponent implements OnInit {
       toast.warning('Please fill in all required fields correctly.');
     }
   }
+  cancelSetup() {
+    this.authService.logout();
+  }
 }
