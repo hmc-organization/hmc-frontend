@@ -56,26 +56,31 @@
           class="space-y-5 animate-in fade-in zoom-in-95 duration-300"
         >
           <div class="space-y-2">
-            <label hlmLabel for="identifier" class="text-foreground font-semibold"
-              >Email or National ID (CIN)</label
-            >
+            <label hlmLabel for="identifier" class="text-foreground font-semibold">
+              Identifier
+            </label>
+
             <input
               hlmInput
               id="identifier"
               type="text"
               formControlName="identifier"
-              placeholder="john@example.com or AB123456"
+              placeholder="name@hmc.ma or AB123456"
               class="w-full h-11"
               [ngClass]="{
-                'border-red-500 focus-visible:ring-red-500':
-                  identifier?.invalid && (identifier?.dirty || identifier?.touched),
+                'border-red-500': identifier?.invalid && (identifier?.dirty || identifier?.touched),
               }"
             />
+
+            <p class="text-xs text-muted-foreground flex items-center gap-1 mt-1">
+              <lucide-icon name="info" class="w-3 h-3"></lucide-icon>
+              Patients can also log in using their National ID (CIN).
+            </p>
 
             @if (identifier?.invalid && (identifier?.dirty || identifier?.touched)) {
               <div class="text-red-500 text-xs mt-1">
                 @if (identifier?.errors?.['required']) {
-                  <span>Email or CIN is required.</span>
+                  <span>Identifier is required.</span>
                 }
               </div>
             }
