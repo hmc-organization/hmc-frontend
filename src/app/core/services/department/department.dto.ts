@@ -3,7 +3,7 @@ export interface DepartmentDTO {
   name: string;
   description: string;
   status: string;
-  gradeCount?: number;
+  grades?: string[];
 }
 
 export interface DepartmentPageResponse {
@@ -11,4 +11,11 @@ export interface DepartmentPageResponse {
   totalElements: number;
   totalPages: number;
   currentPage: number;
+}
+
+export interface DepartmentStatsDTO {
+  totalDepartments: number;
+  fullyActive: number;
+  incompleteOrLocked: number;
+  managedRooms: number;
 }

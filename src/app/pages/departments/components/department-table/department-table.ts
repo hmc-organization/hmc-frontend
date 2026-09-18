@@ -19,7 +19,15 @@ import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmTooltipImports } from '../../../../shared/components/tooltip/src';
-import { DepartmentDTO } from '../../../../core/services/department/department.dto';
+import { DepartmentDTO, DepartmentStatsDTO } from '../../../../core/services/department/department.dto';
+
+const GRADE_ORDER = [
+  'INTERNE',
+  'RESIDENT',
+  'PROF ASSISTANT',
+  'PROF AGREGE',
+  'CHEF DE SERVICE',
+] as const;
 
 @Component({
   selector: 'app-department-table',
@@ -38,7 +46,6 @@ import { DepartmentDTO } from '../../../../core/services/department/department.d
   templateUrl: './department-table.html',
 })
 export class DepartmentTableComponent {
-  // TODO(backend): receive summary card values from the departments summary API.
   @Input() departments: DepartmentDTO[] = [];
   @Input() totalElements = 0;
   @Input() totalPages = 0;
@@ -46,6 +53,7 @@ export class DepartmentTableComponent {
   @Input() pageSize = 5;
   @Input() searchQuery = '';
   @Input() isLoading = true;
+  @Input() stats: DepartmentStatsDTO | null = null;
 
   @Output() search = new EventEmitter<void>();
   @Output() pageChange = new EventEmitter<number>();
@@ -69,19 +77,38 @@ export class DepartmentTableComponent {
     '⚠️ This department is currently inactive. Assign doctors to make it active.';
 
   getGradeProgress(department: DepartmentDTO): number {
-    return Math.max(0, Math.min(5, department.gradeCount ?? 0));
+    return department.grades?.length ?? 0;
+  }
+
+  gradeAtSegment(segment: number): string {
+    return GRADE_ORDER[segment - 1];
+  }
+
+  isGradeFilled(department: DepartmentDTO, segment: number): boolean {
+    return (department.grades ?? []).includes(this.gradeAtSegment(segment));
   }
 
   getGradePillClass(department: DepartmentDTO, segment: number): string {
-    const filled = this.getGradeProgress(department) >= segment;
-
-    if (filled) {
-      return department.gradeCount && department.gradeCount >= 5
+    if (this.isGradeFilled(department, segment)) {
+      return this.getGradeProgress(department) >= 5
         ? 'bg-emerald-500 border-emerald-500'
         : 'bg-orange-400 border-orange-400';
     }
 
     return 'bg-slate-200 border-slate-200 dark:bg-slate-700 dark:border-slate-700';
+  }
+
+  getGradeTooltip(department: DepartmentDTO, segment: number): string {
+    const grade = this.formatGradeLabel(this.gradeAtSegment(segment));
+    return this.isGradeFilled(department, segment) ? `${grade} — assigned` : `${grade} — not assigned`;
+  }
+
+  private formatGradeLabel(grade: string): string {
+    return grade
+      .toLowerCase()
+      .split(' ')
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ');
   }
 
   onSearch() {

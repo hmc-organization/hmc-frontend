@@ -1,13 +1,12 @@
 <div class="h-full flex flex-col">
     <div class="w-full">
-        <!-- TODO(backend): replace the card values with data from the departments summary API. -->
         <div class="grid grid-cols-4 gap-4 mb-6">
             <div class="flex min-h-[82px] items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50/80 p-3 shadow-sm">
                 <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-100 text-sky-600">
                     <lucide-icon [img]="BuildingIcon" class="size-4"></lucide-icon>
                 </div>
                 <div class="min-w-0">
-                    <div class="text-[1.7rem] font-bold leading-none tracking-[-0.04em] text-slate-800 font-sans">6</div>
+                    <div class="text-[1.7rem] font-bold leading-none tracking-[-0.04em] text-slate-800 font-sans">{{ stats?.totalDepartments ?? 0 }}</div>
                     <div class="mt-1 text-[0.95rem] font-medium text-slate-600 font-sans">Total Departments</div>
                 </div>
             </div>
@@ -19,7 +18,7 @@
                     </svg>
                 </div>
                 <div class="min-w-0">
-                    <div class="text-[1.7rem] font-bold leading-none tracking-[-0.04em] text-emerald-600 font-sans">3</div>
+                    <div class="text-[1.7rem] font-bold leading-none tracking-[-0.04em] text-emerald-600 font-sans">{{ stats?.fullyActive ?? 0 }}</div>
                     <div class="mt-1 text-[0.95rem] font-medium text-slate-600 font-sans">Fully Active</div>
                 </div>
             </div>
@@ -32,7 +31,7 @@
                     </svg>
                 </div>
                 <div class="min-w-0">
-                    <div class="text-[1.7rem] font-bold leading-none tracking-[-0.04em] text-amber-500 font-sans">3</div>
+                    <div class="text-[1.7rem] font-bold leading-none tracking-[-0.04em] text-amber-500 font-sans">{{ stats?.incompleteOrLocked ?? 0 }}</div>
                     <div class="mt-1 text-[0.95rem] font-medium text-slate-600 font-sans">Incomplete / Locked</div>
                 </div>
             </div>
@@ -42,7 +41,7 @@
                     <lucide-icon [img]="ManagedRoomIcon" class="size-4"></lucide-icon>
                 </div>
                 <div class="min-w-0">
-                    <div class="text-[1.7rem] font-bold leading-none tracking-[-0.04em] text-slate-800 font-sans">10</div>
+                    <div class="text-[1.7rem] font-bold leading-none tracking-[-0.04em] text-slate-800 font-sans">{{ stats?.managedRooms ?? 0 }}</div>
                     <div class="mt-1 text-[0.95rem] font-medium text-slate-600 font-sans">Managed Rooms</div>
                 </div>
             </div>
@@ -132,8 +131,9 @@
                             <div class="flex items-center gap-2">
                                 <div class="flex items-center gap-1">
                                     @for (segment of [1, 2, 3, 4, 5]; track segment) {
-                                    <span class="block h-3 w-5 rounded-full transition-colors"
-                                        [ngClass]="getGradePillClass(dept, segment)"></span>
+                                    <span class="block h-3 w-5 rounded-full transition-colors cursor-help"
+                                        [ngClass]="getGradePillClass(dept, segment)"
+                                        [hlmTooltip]="getGradeTooltip(dept, segment)" position="top"></span>
                                     }
                                 </div>
 
