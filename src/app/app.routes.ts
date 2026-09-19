@@ -122,6 +122,15 @@ export const routes: Routes = [
           import('./pages/departments/departments').then((m) => m.DepartmentsComponent),
       },
       {
+        path: 'rooms',
+        canActivate: [roleGuard],
+        data: {
+          roles: ['IT_MANAGER', 'DIRECTOR'],
+        },
+        loadComponent: () =>
+          import('./pages/rooms/rooms').then((m) => m.RoomsComponent),
+      },
+      {
         path: 'system-monitoring',
         canActivate: [roleGuard],
         data: {
