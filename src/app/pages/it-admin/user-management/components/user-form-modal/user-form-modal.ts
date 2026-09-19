@@ -27,6 +27,7 @@ import { DepartmentDTO } from '../../../../../core/services/department/departmen
 import { DepartmentService } from '../../../../../core/services/department/department';
 import { DoctorService } from '../../../../../core/services/doctor/doctor';
 import { DoctorTypeDTO } from '../../../../../core/services/doctor/doctor.dto';
+import { toast } from '@spartan-ng/brain/sonner';
 
 @Component({
   selector: 'app-user-form-modal',
@@ -101,7 +102,7 @@ export class UserFormModalComponent implements OnInit, OnChanges {
           this.userData?.lastName || '',
           [Validators.required, Validators.minLength(2), Validators.pattern(/^[a-zA-ZÀ-ÿ\s'-]+$/)],
         ],
-        email: [this.userData?.email || '', [Validators.required, Validators.email]],
+        email: [this.userData?.email || ''],
         role: [
           { value: this.userData?.role || 'PATIENT', disabled: isRoleDisabled },
           [Validators.required],
@@ -144,9 +145,6 @@ export class UserFormModalComponent implements OnInit, OnChanges {
           );
           this.userForm.get('specialty')?.setValue(department?.name || '', { emitEvent: false });
 
-          if (this.mode !== 'show') {
-            this.userForm.get('grade')?.enable({ emitEvent: false });
-          }
           this.loadDoctorTypes(department?.name ?? null);
         });
 
@@ -169,13 +167,27 @@ export class UserFormModalComponent implements OnInit, OnChanges {
     const genderCtrl = this.userForm.get('gender');
     const doctorTypeCtrl = this.userForm.get('grade');
     const addressCtrl = this.userForm.get('address');
+    const emailCtrl = this.userForm.get('email');
 
-    [specialtyCtrl, licenseCtrl, doctorTypeCtrl, cinCtrl, dobCtrl, genderCtrl, addressCtrl].forEach(
-      (ctrl) => {
-        ctrl?.clearValidators();
-        ctrl?.updateValueAndValidity();
-      },
-    );
+    [
+      specialtyCtrl,
+      licenseCtrl,
+      doctorTypeCtrl,
+      cinCtrl,
+      dobCtrl,
+      genderCtrl,
+      addressCtrl,
+      emailCtrl,
+    ].forEach((ctrl) => {
+      ctrl?.clearValidators();
+      ctrl?.updateValueAndValidity();
+    });
+
+    if (role === 'PATIENT') {
+      emailCtrl?.setValidators([Validators.email]);
+    } else {
+      emailCtrl?.setValidators([Validators.required, Validators.email]);
+    }
 
     if (role === 'DOCTOR') {
       specialtyCtrl?.setValidators([Validators.required]);
@@ -188,11 +200,18 @@ export class UserFormModalComponent implements OnInit, OnChanges {
       addressCtrl?.setValidators([Validators.required, Validators.pattern(/^[^<>]*$/)]);
     }
 
-    [specialtyCtrl, licenseCtrl, doctorTypeCtrl, cinCtrl, dobCtrl, genderCtrl, addressCtrl].forEach(
-      (ctrl) => {
-        ctrl?.updateValueAndValidity();
-      },
-    );
+    [
+      specialtyCtrl,
+      licenseCtrl,
+      doctorTypeCtrl,
+      cinCtrl,
+      dobCtrl,
+      genderCtrl,
+      addressCtrl,
+      emailCtrl,
+    ].forEach((ctrl) => {
+      ctrl?.updateValueAndValidity();
+    });
   }
 
   handleRoleChange(role: string) {
@@ -271,7 +290,7 @@ export class UserFormModalComponent implements OnInit, OnChanges {
     this.doctorTypes = [];
     if (!departmentName) {
       doctorTypeCtrl?.setValue('', { emitEvent: false });
-      doctorTypeCtrl?.disable();
+      doctorTypeCtrl?.disable({ emitEvent: false });
       return;
     }
 
@@ -308,12 +327,18 @@ export class UserFormModalComponent implements OnInit, OnChanges {
             } else {
               doctorTypeCtrl?.enable({ emitEvent: false });
             }
+          } else if (this.mode === 'create') {
+            doctorTypeCtrl?.enable({ emitEvent: false });
           }
+        } else {
+          doctorTypeCtrl?.setValue('', { emitEvent: false });
+          doctorTypeCtrl?.disable({ emitEvent: false });
         }
       },
       error: () => {
         this.doctorTypes = [];
         this.isLoadingDoctorTypes = false;
+        doctorTypeCtrl?.setValue('', { emitEvent: false });
         doctorTypeCtrl?.disable({ emitEvent: false });
       },
     });
@@ -389,6 +414,11 @@ export class UserFormModalComponent implements OnInit, OnChanges {
         if (!selectedDepartment) {
           this.userForm.get('departmentId')?.setErrors({ departmentNotFound: true });
           this.userForm.get('departmentId')?.markAsTouched();
+          return;
+        }
+
+        if (!payload.grade || payload.grade.trim() === '') {
+          toast.error('Cannot create doctor: No grades available for this specialty.');
           return;
         }
 
