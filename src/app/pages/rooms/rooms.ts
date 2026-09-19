@@ -3,7 +3,13 @@ import { CommonModule } from '@angular/common';
 import { LucideAngularModule } from 'lucide-angular';
 import { HeaderService } from '../../core/services/header/header';
 import { RoomService } from '../../core/services/room/room';
-import { RoomCreateRequest, RoomDTO, RoomStatsDTO, RoomUpdateRequest } from '../../core/services/room/room.dto';
+import {
+  RoomCreateRequest,
+  RoomDTO,
+  RoomStatsDTO,
+  RoomUpdateRequest,
+  getRoomDisplayName,
+} from '../../core/services/room/room.dto';
 import { DepartmentService } from '../../core/services/department/department';
 import { DepartmentDTO } from '../../core/services/department/department.dto';
 import { UserService } from '../../core/services/user/user';
@@ -143,7 +149,7 @@ export class RoomsComponent implements OnInit {
       filtered = filtered.filter(
         (room) =>
           room.roomCode.toLowerCase().includes(query) ||
-          room.name.toLowerCase().includes(query) ||
+          getRoomDisplayName(room).toLowerCase().includes(query) ||
           room.departmentName.toLowerCase().includes(query),
       );
     }
@@ -261,7 +267,7 @@ export class RoomsComponent implements OnInit {
 
     this.roomService.deleteRoom(room.id).subscribe({
       next: () => {
-        toast.success(`Room "${room.name}" deleted successfully.`);
+        toast.success(`Room "${getRoomDisplayName(room)}" deleted successfully.`);
         this.loadRooms();
         this.loadStats();
       },

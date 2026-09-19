@@ -21,7 +21,7 @@ import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
-import { RoomDTO, RoomStatsDTO } from '../../../../core/services/room/room.dto';
+import { RoomDTO, RoomStatsDTO, getRoomDisplayName } from '../../../../core/services/room/room.dto';
 import { DepartmentDTO } from '../../../../core/services/department/department.dto';
 import { UserDTO } from '../../../../core/services/user/user.dto';
 
@@ -126,6 +126,10 @@ export class RoomTableComponent {
 
   getBedsCount(room: RoomDTO): number {
     return room.bedsSummary?.total ?? 0;
+  }
+
+  getDisplayName(room: RoomDTO): string {
+    return getRoomDisplayName(room);
   }
 
   getInitial(name: string | null): string {

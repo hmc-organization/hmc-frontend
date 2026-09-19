@@ -110,6 +110,13 @@ export class RoomFormModalComponent implements OnInit, OnChanges {
     return doctor ? `Dr. ${doctor.firstName} ${doctor.lastName}` : '';
   };
 
+  // Bloc Opératoire (operating theatre) doesn't track beds — its "capacity" is
+  // operating tables, tracked separately, so the beds capacity field is disabled.
+  get isBlocOperatoire(): boolean {
+    const name = this.isCreate ? this.roomForm?.get('name')?.value : this.roomData?.name;
+    return typeof name === 'string' && name.toLowerCase().includes('bloc');
+  }
+
   initForm() {
     if (this.isCreate) {
       this.roomForm = this.fb.group({
@@ -129,6 +136,7 @@ export class RoomFormModalComponent implements OnInit, OnChanges {
       this.roomForm.get('departmentId')?.valueChanges.subscribe(() =>
         this.recomputeSuggestedName(),
       );
+      this.roomForm.get('name')?.valueChanges.subscribe(() => this.applyConditionalValidators());
 
       this.applyConditionalValidators();
       this.recomputeSuggestedName();
@@ -178,11 +186,14 @@ export class RoomFormModalComponent implements OnInit, OnChanges {
       return;
     }
 
+    // Consultation rooms don't take a user-provided name — it's always
+    // "Consultation Room {N}", where N is the next sequence number for
+    // this department.
     const sequence =
       this.rooms.filter(
         (room) => String(room.departmentId) === String(department.id) && room.roomType === 'CONSULTATION',
       ).length + 1;
-    this.suggestedName = `Salle de Consultation ${sequence}`;
+    this.suggestedName = `Consultation Room ${sequence}`;
     nameControl?.setValue(this.suggestedName);
   }
 
@@ -192,14 +203,24 @@ export class RoomFormModalComponent implements OnInit, OnChanges {
 
     if (this.isConsultation) {
       capacite?.clearValidators();
+      capacite?.disable({ emitEvent: false });
+      headDoctorId?.enable({ emitEvent: false });
       headDoctorId?.setValidators([Validators.required]);
+    } else if (this.isBlocOperatoire) {
+      capacite?.setValue(0, { emitEvent: false });
+      capacite?.clearValidators();
+      capacite?.disable({ emitEvent: false });
+      headDoctorId?.clearValidators();
+      headDoctorId?.disable({ emitEvent: false });
     } else {
+      capacite?.enable({ emitEvent: false });
       capacite?.setValidators([Validators.required, Validators.min(1)]);
       headDoctorId?.clearValidators();
+      headDoctorId?.disable({ emitEvent: false });
     }
 
-    capacite?.updateValueAndValidity();
-    headDoctorId?.updateValueAndValidity();
+    capacite?.updateValueAndValidity({ emitEvent: false });
+    headDoctorId?.updateValueAndValidity({ emitEvent: false });
   }
 
   onSave() {
@@ -210,7 +231,9 @@ export class RoomFormModalComponent implements OnInit, OnChanges {
       return;
     }
 
-    const formValue = this.roomForm.value;
+    // getRawValue() (not .value) because capacite/headDoctorId are conditionally
+    // disabled above, and disabled controls are excluded from .value.
+    const formValue = this.roomForm.getRawValue();
 
     if (this.isCreate) {
       const name = (formValue.name || '').trim() || this.suggestedName || formValue.name;
