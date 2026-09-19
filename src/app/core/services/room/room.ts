@@ -41,6 +41,10 @@ export class RoomService {
     return this.http.get<{ data: RoomStatsDTO }>(`${this.apiUrl}/stats`);
   }
 
+  getUrgencyRoomNames(): Observable<{ data: string[] }> {
+    return this.http.get<{ data: string[] }>(`${this.apiUrl}/urgency-room-names`);
+  }
+
   createRoom(data: RoomCreateRequest): Observable<{ data: RoomDTO }> {
     return this.http.post<{ data: RoomDTO }>(this.apiUrl, data);
   }

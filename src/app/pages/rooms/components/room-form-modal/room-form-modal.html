@@ -180,7 +180,7 @@
             class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
             >Head Doctor <span class="text-hmc-critical" aria-hidden="true">*</span></label
           >
-          <hlm-select formControlName="headDoctorId" class="w-full">
+          <hlm-select formControlName="headDoctorId" class="w-full" [itemToString]="doctorItemToString">
             <hlm-select-trigger class="w-full h-10 border-slate-200 dark:border-slate-700 dark:bg-slate-800">
               <hlm-select-value placeholder="— Select doctor —" />
             </hlm-select-trigger>

@@ -39,6 +39,7 @@ export class RoomsComponent implements OnInit {
   rooms: RoomDTO[] = [];
   departments: DepartmentDTO[] = [];
   doctors: UserDTO[] = [];
+  urgencyRoomNames: string[] = [];
   stats: RoomStatsDTO | null = null;
 
   totalElements = 0;
@@ -64,6 +65,7 @@ export class RoomsComponent implements OnInit {
     );
     this.loadDepartments();
     this.loadDoctors();
+    this.loadUrgencyRoomNames();
     this.loadRooms();
     this.loadStats();
   }
@@ -88,6 +90,16 @@ export class RoomsComponent implements OnInit {
         this.cdr.detectChanges();
       },
       error: (err) => console.error('Error loading doctors:', err),
+    });
+  }
+
+  loadUrgencyRoomNames() {
+    this.roomService.getUrgencyRoomNames().subscribe({
+      next: (res) => {
+        this.urgencyRoomNames = res.data ?? [];
+        this.cdr.detectChanges();
+      },
+      error: (err) => console.error('Error loading urgency room names:', err),
     });
   }
 

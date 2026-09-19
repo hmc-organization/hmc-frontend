@@ -59,12 +59,3 @@ export interface RoomStatsDTO {
   availableBeds: number;
 }
 
-// TODO(backend): no catalog endpoint exists for urgency room names yet; this stays
-// a frontend-only picklist until one is added. Spelling must match the backend's
-// validation list exactly, including the lack of accents on "Operatoire"/"Reanimation".
-export const URGENCY_ROOM_NAMES: string[] = [
-  "Salle d'urgence",
-  'Bloc Operatoire',
-  'Reanimation',
-  'Salle de Surveillance',
-];

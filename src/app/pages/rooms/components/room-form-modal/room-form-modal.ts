@@ -19,7 +19,6 @@ import {
   RoomDTO,
   RoomType,
   RoomUpdateRequest,
-  URGENCY_ROOM_NAMES,
 } from '../../../../core/services/room/room.dto';
 import { DepartmentDTO } from '../../../../core/services/department/department.dto';
 import { UserDTO } from '../../../../core/services/user/user.dto';
@@ -46,6 +45,7 @@ export class RoomFormModalComponent implements OnInit, OnChanges {
   @Input() departments: DepartmentDTO[] = [];
   @Input() rooms: RoomDTO[] = [];
   @Input() doctors: UserDTO[] = [];
+  @Input() urgencyRoomNames: string[] = [];
 
   @Output() close = new EventEmitter<void>();
   @Output() submitForm = new EventEmitter<RoomCreateRequest | RoomUpdateRequest>();
@@ -57,7 +57,6 @@ export class RoomFormModalComponent implements OnInit, OnChanges {
 
   roomForm!: FormGroup;
   suggestedName = '';
-  readonly urgencyRoomNames = URGENCY_ROOM_NAMES;
 
   ngOnInit() {
     this.initForm();
@@ -104,6 +103,12 @@ export class RoomFormModalComponent implements OnInit, OnChanges {
     if (!departmentId) return this.doctors;
     return this.doctors.filter((doctor) => String(doctor.departmentId) === String(departmentId));
   }
+
+  readonly doctorItemToString = (value: number | null) => {
+    if (value === null) return '';
+    const doctor = this.doctors.find((doc) => String(doc.id) === String(value));
+    return doctor ? `Dr. ${doctor.firstName} ${doctor.lastName}` : '';
+  };
 
   initForm() {
     if (this.isCreate) {

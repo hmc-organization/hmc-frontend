@@ -11,7 +11,8 @@
 </div>
 
 <app-room-form-modal [isOpen]="isModalOpen" [mode]="modalMode" [roomData]="selectedRoom" [departments]="departments"
-    [rooms]="allRooms" [doctors]="doctors" (close)="closeModal()" (submitForm)="handleSaveRoom($event)">
+    [rooms]="allRooms" [doctors]="doctors" [urgencyRoomNames]="urgencyRoomNames" (close)="closeModal()"
+    (submitForm)="handleSaveRoom($event)">
 </app-room-form-modal>
 
 <app-bed-management-modal [isOpen]="isBedsModalOpen" [room]="roomForBeds" (close)="closeBedsModal()">
