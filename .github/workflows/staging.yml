@@ -23,21 +23,28 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
+          cache: 'npm'
 
       # -------------------------------------------------------------
-      # 1. Analyse SAST avec SonarQube (Nouveau)
+      # 1. Installation des dépendances et génération de la couverture
       # -------------------------------------------------------------
-      - name: Run SonarQube Analysis
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Run Tests with Coverage
+        run: npm test -- --watch=false --coverage
+
+      # -------------------------------------------------------------
+      # 2. Analyse SAST avec SonarQube (Action Officielle)
+      # -------------------------------------------------------------
+      - name: SonarQube Scan
+        uses: SonarSource/sonarqube-scan-action@v3
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
-        run: |
-          npx sonar-scanner \
-            -Dsonar.host.url=${SONAR_HOST_URL} \
-            -Dsonar.token=${SONAR_TOKEN}
 
       # -------------------------------------------------------------
-      # 2. Authentification et Build Docker
+      # 3. Authentification et Build Docker
       # -------------------------------------------------------------
       - name: Log in to GHCR
         uses: docker/login-action@v3
@@ -55,7 +62,7 @@ jobs:
           tags: ghcr.io/hmc-organization/hmc-frontend:staging
 
       # -------------------------------------------------------------
-      # 3. Scan de sécurité Trivy de l'image Nginx/Angular
+      # 4. Scan de sécurité Trivy de l'image Nginx/Angular
       # -------------------------------------------------------------
       - name: Run Trivy vulnerability scanner
         uses: aquasecurity/trivy-action@master
@@ -68,7 +75,7 @@ jobs:
           severity: 'CRITICAL' # Ciblage exclusif des failles CRITICAL pour le blocage
 
       # -------------------------------------------------------------
-      # 4. Push vers GHCR UNIQUEMENT lors d'un Push direct sur la branche staging
+      # 5. Push vers GHCR UNIQUEMENT lors d'un Push direct sur la branche staging
       # -------------------------------------------------------------
       - name: Push Staging Image
         if: github.event_name == 'push' && github.ref == 'refs/heads/staging'
@@ -79,7 +86,7 @@ jobs:
           tags: ghcr.io/hmc-organization/hmc-frontend:staging
 
       # -------------------------------------------------------------
-      # 5. Notification Slack
+      # 6. Notification Slack
       # -------------------------------------------------------------
       - name: Slack Notification
         uses: 8398a7/action-slack@v3
