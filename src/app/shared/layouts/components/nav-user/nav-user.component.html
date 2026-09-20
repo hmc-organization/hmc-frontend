@@ -17,9 +17,13 @@
       </hlm-avatar>
       <div class="grid flex-1 text-left text-sm leading-tight">
         <span class="truncate font-semibold capitalize text-sidebar-foreground">{{ u?.name }}</span>
+<<<<<<< HEAD
+        <span class="truncate text-[10px] text-slate-500 dark:text-slate-400">{{ u?.email }}</span>
+=======
         <span class="truncate text-[10px] text-slate-500 dark:text-slate-400">
           {{ u?.email ? u?.email : u?.cin ? 'CIN: ' + u?.cin : 'No email / CIN' }}
         </span>
+>>>>>>> 35085ccf459ed12f1c4bc8f8ece04afed6db66fa
       </div>
       <lucide-icon
         [img]="chevronsIcon"
@@ -49,7 +53,11 @@
           </span>
 
           <span class="truncate text-[11px] text-slate-400">
+<<<<<<< HEAD
+            {{ u?.email }}
+=======
             {{ u?.email ? u?.email : u?.cin ? 'CIN: ' + u?.cin : 'No email / CIN' }}
+>>>>>>> 35085ccf459ed12f1c4bc8f8ece04afed6db66fa
           </span>
         </div>
       </div>

@@ -167,11 +167,14 @@ export class AppSidebarComponent {
             icon: Building2,
           },
           {
+<<<<<<< HEAD
+=======
             title: 'Rooms Management',
             url: '/rooms',
             icon: BedDouble,
           },
           {
+>>>>>>> 35085ccf459ed12f1c4bc8f8ece04afed6db66fa
             title: 'Security Logs',
             url: '/security-logs',
             icon: ShieldCheck,
@@ -199,11 +202,14 @@ export class AppSidebarComponent {
             icon: Building2,
           },
           {
+<<<<<<< HEAD
+=======
             title: 'Rooms Management',
             url: '/rooms',
             icon: BedDouble,
           },
           {
+>>>>>>> 35085ccf459ed12f1c4bc8f8ece04afed6db66fa
             title: 'Staff Management',
             url: '/staff',
             icon: Users,

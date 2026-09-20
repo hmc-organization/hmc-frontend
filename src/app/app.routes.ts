@@ -127,8 +127,7 @@ export const routes: Routes = [
         data: {
           roles: ['IT_MANAGER', 'DIRECTOR'],
         },
-        loadComponent: () =>
-          import('./pages/rooms/rooms').then((m) => m.RoomsComponent),
+        loadComponent: () => import('./pages/rooms/rooms').then((m) => m.RoomsComponent),
       },
       {
         path: 'system-monitoring',

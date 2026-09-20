@@ -46,11 +46,16 @@ export class NavUserComponent {
     this._sidebarService.isMobile() ? 'bottom' : 'right',
   );
 
+<<<<<<< HEAD
+  // K-n-khaliw l-input kima kan bash ma-y-3tish error f l-parent
+=======
+>>>>>>> 35085ccf459ed12f1c4bc8f8ece04afed6db66fa
   public readonly user = input.required<{
     name: string;
     email: string;
   }>();
 
+  // ⚡ HNA L-PRO FIX: Rddina 'initials' k-t-t7seb b l-Signal j-jdid mashi b l-input l-qdim
   protected readonly initials = computed(() => {
     const liveUser = this.authService.currentUserSignal();
     return this.authService.getInitials(liveUser?.name || this.user().name);

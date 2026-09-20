@@ -52,6 +52,10 @@ export class DepartmentFormModalComponent implements OnInit, OnChanges {
 
   initForm() {
     this.deptForm = this.fb.group({
+<<<<<<< HEAD
+      name: [this.departmentData?.name || '', [Validators.required, Validators.minLength(2)]],
+      description: [this.departmentData?.description || '', [Validators.required]],
+=======
       name: [
         this.departmentData?.name || '',
         [
@@ -65,6 +69,7 @@ export class DepartmentFormModalComponent implements OnInit, OnChanges {
         this.departmentData?.description || '',
         [Validators.required, Validators.maxLength(500), Validators.pattern(/^[^<>]*$/)],
       ],
+>>>>>>> 35085ccf459ed12f1c4bc8f8ece04afed6db66fa
     });
   }
 

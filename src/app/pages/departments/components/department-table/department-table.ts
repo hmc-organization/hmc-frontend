@@ -10,8 +10,11 @@ import {
   ChevronLeft,
   ChevronRight,
   CircleAlert,
+<<<<<<< HEAD
+=======
   Building2,
   DoorClosed,
+>>>>>>> 35085ccf459ed12f1c4bc8f8ece04afed6db66fa
 } from 'lucide-angular';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -19,6 +22,9 @@ import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmTooltipImports } from '../../../../shared/components/tooltip/src';
+<<<<<<< HEAD
+import { DepartmentDTO } from '../../../../core/services/department/department.dto';
+=======
 import { DepartmentDTO, DepartmentStatsDTO } from '../../../../core/services/department/department.dto';
 
 const GRADE_ORDER = [
@@ -28,6 +34,7 @@ const GRADE_ORDER = [
   'PROF AGREGE',
   'CHEF DE SERVICE',
 ] as const;
+>>>>>>> 35085ccf459ed12f1c4bc8f8ece04afed6db66fa
 
 @Component({
   selector: 'app-department-table',
@@ -53,7 +60,10 @@ export class DepartmentTableComponent {
   @Input() pageSize = 5;
   @Input() searchQuery = '';
   @Input() isLoading = true;
+<<<<<<< HEAD
+=======
   @Input() stats: DepartmentStatsDTO | null = null;
+>>>>>>> 35085ccf459ed12f1c4bc8f8ece04afed6db66fa
 
   @Output() search = new EventEmitter<void>();
   @Output() pageChange = new EventEmitter<number>();
@@ -71,6 +81,11 @@ export class DepartmentTableComponent {
   PrevIcon = ChevronLeft;
   NextIcon = ChevronRight;
   AlertIcon = CircleAlert;
+<<<<<<< HEAD
+  inactiveDepartmentMessage =
+    '⚠️ This department is currently inactive. Assign doctors to make it active.';
+
+=======
   BuildingIcon = Building2;
   ManagedRoomIcon = DoorClosed;
   inactiveDepartmentMessage =
@@ -111,6 +126,7 @@ export class DepartmentTableComponent {
       .join(' ');
   }
 
+>>>>>>> 35085ccf459ed12f1c4bc8f8ece04afed6db66fa
   onSearch() {
     this.search.emit();
   }

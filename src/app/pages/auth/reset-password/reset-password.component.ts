@@ -76,9 +76,14 @@ export class ResetPasswordComponent {
     if (this.resetForm.valid && this.token) {
       this.isLoading.set(true);
       const newPassword = this.resetForm.get('newPassword')?.value;
+<<<<<<< HEAD
+
+      this.authService.resetPassword(this.token, newPassword).subscribe({
+=======
       const confirmPassword = this.resetForm.get('confirmPassword')?.value;
 
       this.authService.resetPassword(this.token, newPassword, confirmPassword).subscribe({
+>>>>>>> 35085ccf459ed12f1c4bc8f8ece04afed6db66fa
         next: (res: any) => {
           this.isLoading.set(false);
           this.isSuccess = true;
@@ -95,9 +100,12 @@ export class ResetPasswordComponent {
       });
     } else {
       this.resetForm.markAllAsTouched();
+<<<<<<< HEAD
+=======
       if (this.resetForm.errors?.['mismatch']) {
         toast.error('Passwords do not match!');
       }
+>>>>>>> 35085ccf459ed12f1c4bc8f8ece04afed6db66fa
       if (!this.token) {
         toast.error('Invalid or missing reset token.');
       }
