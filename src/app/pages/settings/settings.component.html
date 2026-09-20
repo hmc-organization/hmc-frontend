@@ -1,0 +1,51 @@
+<div
+  class="min-h-full bg-slate-50 dark:bg-[#0f172a] text-slate-900 dark:text-slate-200 p-4 md:p-8 transition-colors duration-300"
+>
+  <main class="max-w-7xl mx-auto">
+    <div class="flex flex-col lg:grid lg:grid-cols-[240px_1fr] gap-6">
+      <aside
+        class="h-fit bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-2 shadow-sm flex flex-row lg:flex-col gap-2"
+      >
+        <button
+          type="button"
+          (click)="setSection('profile')"
+          class="w-full flex items-center justify-center lg:justify-start gap-3 px-4 py-3 rounded-lg text-left transition-colors cursor-pointer"
+          [class.bg-sky-100]="activeSection() === 'profile'"
+          [class.text-sky-500]="activeSection() === 'profile'"
+          [class.text-slate-600]="activeSection() !== 'profile'"
+          [class.dark:bg-sky-950]="activeSection() === 'profile'"
+          [class.dark:text-sky-400]="activeSection() === 'profile'"
+          [class.dark:text-slate-400]="activeSection() !== 'profile'"
+        >
+          <lucide-icon [img]="userIcon" class="w-4.25 h-4.25"></lucide-icon>
+          <span class="text-sm font-medium">Profile</span>
+        </button>
+
+        <button
+          type="button"
+          (click)="setSection('security')"
+          class="w-full flex items-center justify-center lg:justify-start gap-3 px-4 py-3 rounded-lg text-left transition-colors cursor-pointer"
+          [class.bg-sky-100]="activeSection() === 'security'"
+          [class.text-sky-500]="activeSection() === 'security'"
+          [class.text-slate-600]="activeSection() !== 'security'"
+          [class.dark:bg-sky-950]="activeSection() === 'security'"
+          [class.dark:text-sky-400]="activeSection() === 'security'"
+          [class.dark:text-slate-400]="activeSection() !== 'security'"
+        >
+          <lucide-icon [img]="securityIcon" class="w-4.25 h-4.25"></lucide-icon>
+          <span class="text-sm font-medium">Security</span>
+        </button>
+      </aside>
+
+      <!-- Content Section -->
+      <div class="w-full overflow-hidden">
+        @if (activeSection() === 'profile') {
+          <app-profile-settings />
+        }
+        @if (activeSection() === 'security') {
+          <app-security-settings />
+        }
+      </div>
+    </div>
+  </main>
+</div>

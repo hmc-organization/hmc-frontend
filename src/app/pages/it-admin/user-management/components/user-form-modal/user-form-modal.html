@@ -1,190 +1,414 @@
 @if (isOpen) {
-<div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 transition-all"
-    (click)="onClose()">
-    <div class="bg-white dark:bg-[#1e293b] rounded-2xl shadow-2xl w-full max-w-150 overflow-hidden animate-in fade-in zoom-in-95 duration-200 border border-transparent dark:border-slate-800"
-        (click)="$event.stopPropagation()">
-
-        <div class="px-6 py-5 border-b border-slate-100 dark:border-slate-800 flex justify-between items-start">
-            <div>
-                <h2 class="text-lg font-bold text-slate-800 dark:text-slate-100">{{ title }}</h2>
-                <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">{{ subtitle }}</p>
-            </div>
-            <button type="button" (click)="onClose()"
-                class="text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 rounded-full p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer">
-                <lucide-icon [img]="CloseIcon" class="size-5"></lucide-icon>
-            </button>
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 transition-all"
+    (click)="onClose()"
+  >
+    <div
+      class="bg-white dark:bg-[#1e293b] rounded-2xl shadow-2xl w-full max-w-150 overflow-hidden animate-in fade-in zoom-in-95 duration-200 border border-transparent dark:border-slate-800"
+      (click)="$event.stopPropagation()"
+    >
+      <div
+        class="px-6 py-5 border-b border-slate-100 dark:border-slate-800 flex justify-between items-start"
+      >
+        <div>
+          <h2 class="text-lg font-bold text-slate-800 dark:text-slate-100">{{ title }}</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">{{ subtitle }}</p>
         </div>
+        <button
+          type="button"
+          (click)="onClose()"
+          class="text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 rounded-full p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+        >
+          <lucide-icon [img]="CloseIcon" class="size-5"></lucide-icon>
+        </button>
+      </div>
 
-        <form [formGroup]="userForm" (ngSubmit)="onSave()"
-            class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-5 max-h-[75vh] overflow-y-auto">
-
-            @if (mode === 'reset-password') {
-            <div class="sm:col-span-2">
-                <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">New
-                    Password</label>
-                <input hlmInput type="password" formControlName="newPassword" placeholder="••••••••"
-                    class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus-visible:ring-sky-500">
-                @if (userForm.get('newPassword')?.touched && userForm.get('newPassword')?.invalid) {
-                <span class="text-xs text-red-500 mt-1 block">Password must be at least 6 characters.</span>
+      <form
+        [formGroup]="userForm"
+        (ngSubmit)="onSave()"
+        class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-5 max-h-[75vh] overflow-y-auto"
+      >
+        @if (mode === 'reset-password') {
+          <div class="sm:col-span-2">
+            <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
+              >New Password</label
+            >
+            <input
+              hlmInput
+              type="password"
+              formControlName="newPassword"
+              placeholder="••••••••"
+              maxlength="100"
+              class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus-visible:ring-sky-500"
+            />
+            @if (userForm.get('newPassword')?.touched && userForm.get('newPassword')?.invalid) {
+              <div class="text-xs text-red-500 mt-1 flex flex-col">
+                @if (userForm.get('newPassword')?.errors?.['required']) {
+                  <span>Password is required.</span>
                 }
-            </div>
-            <div class="sm:col-span-2">
-                <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Confirm New
-                    Password</label>
-                <input hlmInput type="password" formControlName="confirmPassword" placeholder="••••••••"
-                    class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus-visible:ring-sky-500">
-                @if (userForm.hasError('mismatch') && userForm.get('confirmPassword')?.touched) {
-                <span class="text-xs text-red-500 mt-1 block">Passwords do not match.</span>
+                @if (userForm.get('newPassword')?.errors?.['minlength']) {
+                  <span>Must be at least 8 characters.</span>
                 }
-            </div>
+                @if (userForm.get('newPassword')?.errors?.['pattern']) {
+                  <span>Cannot contain '&lt;' or '&gt;'.</span>
+                }
+              </div>
             }
-            @else {
-
-            <div>
-                <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">First
-                    name</label>
-                <input hlmInput type="text" formControlName="firstName" placeholder="Youssef"
-                    class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus-visible:ring-sky-500 disabled:opacity-50">
-                @if (userForm.get('firstName')?.touched && userForm.get('firstName')?.invalid) {
-                <span class="text-xs text-red-500 mt-1 block">Valid first name is required.</span>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
+              >Confirm New Password</label
+            >
+            <input
+              hlmInput
+              type="password"
+              formControlName="confirmPassword"
+              placeholder="••••••••"
+              maxlength="100"
+              class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus-visible:ring-sky-500"
+            />
+            @if (userForm.hasError('mismatch') && userForm.get('confirmPassword')?.touched) {
+              <span class="text-xs text-red-500 mt-1 block">Passwords do not match.</span>
+            }
+          </div>
+        } @else {
+          <div>
+            <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
+              >First name</label
+            >
+            <input
+              hlmInput
+              type="text"
+              formControlName="firstName"
+              placeholder="Youssef"
+              maxlength="50"
+              class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus-visible:ring-sky-500 disabled:opacity-50"
+            />
+            @if (userForm.get('firstName')?.touched && userForm.get('firstName')?.invalid) {
+              <div class="text-xs text-red-500 mt-1 flex flex-col">
+                @if (userForm.get('firstName')?.errors?.['required']) {
+                  <span>First name is required.</span>
                 }
-            </div>
-
-            <div>
-                <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Last
-                    name</label>
-                <input hlmInput type="text" formControlName="lastName" placeholder="Alaoui"
-                    class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus-visible:ring-sky-500 disabled:opacity-50">
-                @if (userForm.get('lastName')?.touched && userForm.get('lastName')?.invalid) {
-                <span class="text-xs text-red-500 mt-1 block">Valid last name is required.</span>
+                @if (userForm.get('firstName')?.errors?.['pattern']) {
+                  <span>Invalid characters detected.</span>
                 }
-            </div>
+              </div>
+            }
+          </div>
 
-            <div>
-                <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Email</label>
-                <input hlmInput type="email" formControlName="email" placeholder="name@hmc.health"
-                    class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus-visible:ring-sky-500 disabled:opacity-50">
-                @if (userForm.get('email')?.touched && userForm.get('email')?.invalid) {
-                <span class="text-xs text-red-500 mt-1 block">Valid email format is required.</span>
+          <div>
+            <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
+              >Last name</label
+            >
+            <input
+              hlmInput
+              type="text"
+              formControlName="lastName"
+              placeholder="Alaoui"
+              maxlength="50"
+              class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus-visible:ring-sky-500 disabled:opacity-50"
+            />
+            @if (userForm.get('lastName')?.touched && userForm.get('lastName')?.invalid) {
+              <div class="text-xs text-red-500 mt-1 flex flex-col">
+                @if (userForm.get('lastName')?.errors?.['required']) {
+                  <span>Last name is required.</span>
                 }
-            </div>
-
-            <div>
-                <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Phone</label>
-                <input hlmInput type="text" formControlName="phone" placeholder="+212600000000"
-                    class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus-visible:ring-sky-500 disabled:opacity-50">
-                @if (userForm.get('phone')?.touched && userForm.get('phone')?.invalid) {
-                <span class="text-xs text-red-500 mt-1 block">Valid phone number required.</span>
+                @if (userForm.get('lastName')?.errors?.['pattern']) {
+                  <span>Invalid characters detected.</span>
                 }
-            </div>
+              </div>
+            }
+          </div>
 
+          <div>
+            <label
+              class="flex items-center gap-1 text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
+            >
+              Email
+              @if (userForm.get('role')?.value === 'PATIENT') {
+                <span class="text-[11px] font-normal text-slate-400 dark:text-slate-500"
+                  >(Optional)</span
+                >
+              } @else {
+                <span class="text-red-500">*</span>
+              }
+            </label>
+            <input
+              hlmInput
+              type="email"
+              formControlName="email"
+              placeholder="name@hmc.health"
+              maxlength="100"
+              class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus-visible:ring-sky-500 disabled:opacity-50"
+            />
+            @if (userForm.get('email')?.touched && userForm.get('email')?.invalid) {
+              <div class="text-xs text-red-500 mt-1 flex flex-col">
+                @if (userForm.get('email')?.errors?.['required']) {
+                  <span>Email is required for staff.</span>
+                }
+                @if (userForm.get('email')?.errors?.['email']) {
+                  <span>Valid email format is required.</span>
+                }
+              </div>
+            }
+          </div>
+
+          <div>
+            <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
+              >Phone</label
+            >
+            <input
+              hlmInput
+              type="text"
+              formControlName="phone"
+              placeholder="+212600000000"
+              maxlength="15"
+              class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus-visible:ring-sky-500 disabled:opacity-50"
+            />
+            @if (userForm.get('phone')?.touched && userForm.get('phone')?.invalid) {
+              <div class="text-xs text-red-500 mt-1 flex flex-col">
+                @if (userForm.get('phone')?.errors?.['required']) {
+                  <span>Phone is required.</span>
+                }
+                @if (userForm.get('phone')?.errors?.['pattern']) {
+                  <span>Invalid Moroccan phone format.</span>
+                }
+              </div>
+            }
+          </div>
+
+          <div>
+            <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
+              >User Role</label
+            >
+            <select
+              hlmInput
+              formControlName="role"
+              class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-sky-500"
+            >
+              <option value="PATIENT">Patient</option>
+              <option value="DOCTOR">Doctor</option>
+              <option value="RECEPTIONIST">Receptionist</option>
+              <option value="IT_MANAGER">IT Manager</option>
+              <option value="IT_DEV">Dev Team</option>
+              <option value="DIRECTOR">Director</option>
+            </select>
+          </div>
+
+          @if (userForm.get('role')?.value === 'DOCTOR') {
             <div>
-                <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">User
-                    Role</label>
-                <select hlmInput formControlName="role"
-                    class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-sky-500">
-                    <option value="PATIENT">Patient</option>
-                    <option value="DOCTOR">Doctor</option>
-                    <option value="RECEPTIONIST">Receptionist</option>
-                    <option value="IT_MANAGER">IT Manager</option>
-                    <option value="IT_DEV">Dev Team</option>
-                    <option value="DIRECTOR">Director</option>
-                </select>
+              <label
+                class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
+                >Specialty</label
+              >
+              <select
+                hlmInput
+                formControlName="departmentId"
+                class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-sky-500"
+              >
+                @for (department of departments; track department.id) {
+                  <option [value]="department.name">{{ department.name }}</option>
+                }
+              </select>
+              @if (userForm.get('departmentId')?.touched && userForm.get('departmentId')?.invalid) {
+                <span class="text-xs text-red-500 mt-1 block">Specialty is required.</span>
+              }
             </div>
-
             <div>
-                <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Account
-                    Status</label>
-                <select hlmInput formControlName="status"
-                    class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white cursor-pointer disabled:opacity-50 focus-visible:ring-sky-500">
-                    <option value="ACTIVE">Active</option>
-                    <option value="INACTIVE">Inactive</option>
-                </select>
+              <label
+                class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
+                >Doctor type</label
+              >
+              <select
+                hlmInput
+                formControlName="grade"
+                class="w-full h-10 border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white cursor-pointer disabled:opacity-50 focus-visible:ring-sky-500"
+              >
+                @if (doctorTypes.length === 0) {
+                  <option value="" disabled selected>No grades available</option>
+                }
+                @for (doctorType of doctorTypes; track doctorType.id) {
+                  <option [value]="doctorType.name">{{ doctorType.name }}</option>
+                }
+              </select>
+              @if (userForm.get('grade')?.touched && userForm.get('grade')?.invalid) {
+                <span class="text-xs text-red-500 mt-1 block">Doctor type is required.</span>
+              }
             </div>
-
-            @if (userForm.get('role')?.value === 'DOCTOR') {
-            <div class="sm:col-span-2 border-t border-slate-100 dark:border-slate-800 pt-4 mt-2">
-                <h3 class="text-sm font-bold text-slate-800 dark:text-white mb-4">Doctor Information</h3>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <div>
-                        <label
-                            class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Specialty</label>
-                        <input hlmInput type="text" formControlName="specialty" placeholder="e.g. Cardiology"
-                            class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus-visible:ring-sky-500 disabled:opacity-50">
-                    </div>
-                    <div>
-                        <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">License
-                            Number</label>
-                        <input hlmInput type="text" formControlName="licenseNumber" placeholder="DOC-123456"
-                            class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus-visible:ring-sky-500 disabled:opacity-50">
-                    </div>
+            <div>
+              <label
+                class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
+                >License Number</label
+              >
+              <input
+                hlmInput
+                type="text"
+                formControlName="licenseNumber"
+                placeholder="DOC-123456"
+                maxlength="20"
+                class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus-visible:ring-sky-500 disabled:opacity-50"
+              />
+              @if (
+                userForm.get('licenseNumber')?.touched && userForm.get('licenseNumber')?.invalid
+              ) {
+                <div class="text-xs text-red-500 mt-1 flex flex-col">
+                  @if (userForm.get('licenseNumber')?.errors?.['required']) {
+                    <span>License is required.</span>
+                  }
+                  @if (userForm.get('licenseNumber')?.errors?.['pattern']) {
+                    <span>Invalid format (A-Z, 0-9, -).</span>
+                  }
                 </div>
+              }
             </div>
-            }
+          }
 
-            @if (userForm.get('role')?.value === 'PATIENT') {
+          @if (userForm.get('role')?.value === 'PATIENT') {
             <div class="sm:col-span-2 border-t border-slate-100 dark:border-slate-800 pt-4 mt-2">
-                <h3 class="text-sm font-bold text-slate-800 dark:text-white mb-4">Patient Information</h3>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <div>
-                        <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">CIN
-                            (National ID)</label>
-                        <input hlmInput type="text" formControlName="cin" placeholder="AB123456"
-                            class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white uppercase disabled:opacity-50">
+              <h3 class="text-sm font-bold text-slate-800 dark:text-white mb-4">
+                Patient Information
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <label
+                    class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
+                    >CIN (National ID)</label
+                  >
+                  <input
+                    hlmInput
+                    type="text"
+                    formControlName="cin"
+                    placeholder="AB123456"
+                    maxlength="10"
+                    class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white uppercase disabled:opacity-50"
+                  />
+                  @if (userForm.get('cin')?.touched && userForm.get('cin')?.invalid) {
+                    <div class="text-xs text-red-500 mt-1 flex flex-col">
+                      @if (userForm.get('cin')?.errors?.['required']) {
+                        <span>CIN is required.</span>
+                      }
+                      @if (userForm.get('cin')?.errors?.['pattern']) {
+                        <span>Invalid CIN format.</span>
+                      }
                     </div>
-                    <div>
-                        <label
-                            class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Gender</label>
-                        <select hlmInput formControlName="gender"
-                            class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white cursor-pointer disabled:opacity-50">
-                            <option value="">Select Gender</option>
-                            <option value="MALE">Male</option>
-                            <option value="FEMALE">Female</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Date of
-                            Birth</label>
-                        <input hlmInput type="date" formControlName="dateOfBirth" [max]="todayDate"
-                            class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white disabled:opacity-50">
-                    </div>
-                    <div>
-                        <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Address
-                            (Optional)</label>
-                        <input hlmInput type="text" formControlName="address" placeholder="Tangier, Morocco"
-                            class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white disabled:opacity-50">
-                    </div>
+                  }
                 </div>
+                <div>
+                  <label
+                    class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
+                    >Gender</label
+                  >
+                  <select
+                    hlmInput
+                    formControlName="gender"
+                    class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white cursor-pointer disabled:opacity-50"
+                  >
+                    <option value="MALE">Male</option>
+                    <option value="FEMALE">Female</option>
+                  </select>
+                </div>
+                <div>
+                  <label
+                    class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
+                    >Date of Birth</label
+                  >
+                  <input
+                    hlmInput
+                    type="date"
+                    formControlName="dateOfBirth"
+                    [max]="todayDate"
+                    class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white disabled:opacity-50"
+                  />
+                  @if (
+                    userForm.get('dateOfBirth')?.touched && userForm.get('dateOfBirth')?.invalid
+                  ) {
+                    <span class="text-xs text-red-500 mt-1 block">Date of Birth is required.</span>
+                  }
+                </div>
+                <div>
+                  <label
+                    class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
+                    >Address</label
+                  >
+                  <input
+                    hlmInput
+                    type="text"
+                    formControlName="address"
+                    placeholder="Tangier, Morocco"
+                    maxlength="255"
+                    class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white disabled:opacity-50"
+                  />
+                  @if (userForm.get('address')?.touched && userForm.get('address')?.invalid) {
+                    <div class="text-xs text-red-500 mt-1 flex flex-col">
+                      @if (userForm.get('address')?.errors?.['required']) {
+                        <span>Address is required.</span>
+                      }
+                      @if (userForm.get('address')?.errors?.['pattern']) {
+                        <span>Invalid characters (&lt; &gt;) detected.</span>
+                      }
+                    </div>
+                  }
+                </div>
+              </div>
             </div>
-            }
+          }
 
-            @if (mode === 'create') {
+          @if (mode === 'create') {
             <div class="sm:col-span-2 border-t border-slate-100 dark:border-slate-800 pt-4 mt-2">
-                <label class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Temporary
-                    Password</label>
-                <input hlmInput type="password" formControlName="password" placeholder="••••••••"
-                    class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus-visible:ring-sky-500">
-                @if (userForm.get('password')?.touched && userForm.get('password')?.invalid) {
-                <span class="text-xs text-red-500 mt-1 block">Password must be at least 6 characters.</span>
-                }
+              <label
+                class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
+                >Temporary Password</label
+              >
+              <input
+                hlmInput
+                type="password"
+                formControlName="password"
+                placeholder="••••••••"
+                maxlength="100"
+                class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus-visible:ring-sky-500"
+              />
+              @if (userForm.get('password')?.touched && userForm.get('password')?.invalid) {
+                <div class="text-xs text-red-500 mt-1 flex flex-col">
+                  @if (userForm.get('password')?.errors?.['required']) {
+                    <span>Password is required.</span>
+                  }
+                  @if (userForm.get('password')?.errors?.['minlength']) {
+                    <span>Must be at least 8 characters.</span>
+                  }
+                  @if (userForm.get('password')?.errors?.['pattern']) {
+                    <span>Cannot contain '&lt;' or '&gt;'.</span>
+                  }
+                </div>
+              }
             </div>
-            }
+          }
+        }
 
-            }
-
-            <div class="sm:col-span-2 pt-4 flex justify-end gap-3 border-t border-slate-100 dark:border-slate-800 mt-2">
-                <button type="button" hlmBtn variant="outline" (click)="onClose()"
-                    class="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 shadow-sm cursor-pointer transition-colors">
-                    {{ mode === 'show' ? 'Close' : 'Cancel' }}
-                </button>
-                @if (mode !== 'show') {
-                <button type="submit" hlmBtn variant="default" [disabled]="userForm.invalid"
-                    class="bg-sky-500 hover:bg-sky-600 text-white shadow-sm shadow-sky-500/20 cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
-                    {{ submitButtonText }}
-                </button>
-                }
-            </div>
-        </form>
+        <div
+          class="sm:col-span-2 pt-4 flex justify-end gap-3 border-t border-slate-100 dark:border-slate-800 mt-2"
+        >
+          <button
+            type="button"
+            hlmBtn
+            variant="outline"
+            (click)="onClose()"
+            class="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 shadow-sm cursor-pointer transition-colors"
+          >
+            {{ mode === 'show' ? 'Close' : 'Cancel' }}
+          </button>
+          @if (mode !== 'show') {
+            <button
+              type="submit"
+              hlmBtn
+              variant="default"
+              [disabled]="userForm.invalid"
+              class="bg-sky-500 hover:bg-sky-600 text-white shadow-sm shadow-sky-500/20 cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {{ submitButtonText }}
+            </button>
+          }
+        </div>
+      </form>
     </div>
-</div>
+  </div>
 }
