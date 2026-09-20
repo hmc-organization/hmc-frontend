@@ -41,7 +41,11 @@ export class CompleteProfileComponent implements OnInit {
   readonly loaderIcon = LoaderCircle;
 
   completeProfileForm: FormGroup = this.fb.group({
+<<<<<<< HEAD
     cin: ['', Validators.required],
+=======
+    cin: ['', [Validators.required, Validators.pattern(/^[A-Z0-9]{5,10}$/)]],
+>>>>>>> 35085ccf459ed12f1c4bc8f8ece04afed6db66fa
     dateOfBirth: ['', Validators.required],
     phone: ['', [Validators.required, Validators.pattern(/^\+?212[0-9]{9}$|^0[67][0-9]{8}$/)]],
     gender: ['', Validators.required],
@@ -100,4 +104,10 @@ export class CompleteProfileComponent implements OnInit {
       toast.warning('Please fill in all required fields correctly.');
     }
   }
+<<<<<<< HEAD
+=======
+  cancelSetup() {
+    this.authService.logout();
+  }
+>>>>>>> 35085ccf459ed12f1c4bc8f8ece04afed6db66fa
 }

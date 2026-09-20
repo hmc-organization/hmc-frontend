@@ -2,7 +2,11 @@
     <div class="flex-1 flex flex-col overflow-hidden">
         <app-department-table [departments]="departments" [totalElements]="totalElements" [totalPages]="totalPages"
             [currentPage]="currentPage" [(pageSize)]="pageSize" [(searchQuery)]="searchQuery" [isLoading]="isLoading"
+<<<<<<< HEAD
             (search)="onSearch()" (pageChange)="changePage($event)" (edit)="openEditModal($event)"
+=======
+            [stats]="stats" (search)="onSearch()" (pageChange)="changePage($event)" (edit)="openEditModal($event)"
+>>>>>>> 35085ccf459ed12f1c4bc8f8ece04afed6db66fa
             (delete)="onDeleteDepartment($event)" (add)="openAddModal()">
         </app-department-table>
     </div>

@@ -57,12 +57,16 @@ export class LoginComponent implements AfterViewInit {
   readonly loaderIcon = LoaderCircleIcon;
 
   loginForm: FormGroup = this.fb.group({
+<<<<<<< HEAD
     email: ['', [Validators.required, Validators.email]],
+=======
+    identifier: ['', [Validators.required]],
+>>>>>>> 35085ccf459ed12f1c4bc8f8ece04afed6db66fa
     password: ['', [Validators.required, Validators.minLength(8)]],
   });
 
-  get email() {
-    return this.loginForm.get('email');
+  get identifier() {
+    return this.loginForm.get('identifier');
   }
   get password() {
     return this.loginForm.get('password');
@@ -148,7 +152,14 @@ export class LoginComponent implements AfterViewInit {
         },
         error: (err) => {
           this.isLoading.set(false);
+<<<<<<< HEAD
           toast.error(err.error?.message || 'Login failed.');
+=======
+          if (err.status !== 429) {
+            toast.error(err.error?.message || 'Login failed.');
+          }
+          this.loginForm.get('password')?.reset();
+>>>>>>> 35085ccf459ed12f1c4bc8f8ece04afed6db66fa
         },
       });
     }

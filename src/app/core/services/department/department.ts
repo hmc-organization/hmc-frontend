@@ -1,7 +1,11 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+<<<<<<< HEAD
 import { DepartmentDTO, DepartmentPageResponse } from './department.dto';
+=======
+import { DepartmentDTO, DepartmentPageResponse, DepartmentStatsDTO } from './department.dto';
+>>>>>>> 35085ccf459ed12f1c4bc8f8ece04afed6db66fa
 import { environment } from '../../../../environments/environment.development';
 
 @Injectable({
@@ -39,6 +43,13 @@ export class DepartmentService {
     return this.http.get<{ data: DepartmentPageResponse }>(this.apiUrl, { params });
   }
 
+<<<<<<< HEAD
+=======
+  getDepartmentStats(): Observable<{ data: DepartmentStatsDTO }> {
+    return this.http.get<{ data: DepartmentStatsDTO }>(`${this.apiUrl}/stats`);
+  }
+
+>>>>>>> 35085ccf459ed12f1c4bc8f8ece04afed6db66fa
   createDepartment(data: Partial<DepartmentDTO>): Observable<any> {
     return this.http.post(this.apiUrl, data);
   }

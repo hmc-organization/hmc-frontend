@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
+=======
+import { Component, inject, OnInit, ChangeDetectorRef, signal } from '@angular/core';
+>>>>>>> 35085ccf459ed12f1c4bc8f8ece04afed6db66fa
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule, UserRound, Save, Loader } from 'lucide-angular';
 import { AuthService } from '../../../../core/services/auth/auth';
@@ -9,6 +13,10 @@ import { ProfilePatientComponent } from './components/profile-patient/profile-pa
 import { ProfileDoctorComponent } from './components/profile-doctor/profile-doctor';
 import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+<<<<<<< HEAD
+=======
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
+>>>>>>> 35085ccf459ed12f1c4bc8f8ece04afed6db66fa
 
 @Component({
   selector: 'app-profile-settings',
@@ -21,6 +29,10 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
     ProfileDoctorComponent,
     HlmAlertDialogImports,
     HlmButtonImports,
+<<<<<<< HEAD
+=======
+    HlmSkeletonImports,
+>>>>>>> 35085ccf459ed12f1c4bc8f8ece04afed6db66fa
   ],
   templateUrl: './profile-settings.html',
 })
@@ -37,6 +49,10 @@ export class ProfileSettingsComponent implements OnInit {
   selectedFile: File | null = null;
   isSaving = false;
   isRemovingPhoto = false;
+<<<<<<< HEAD
+=======
+  isLoading = signal(true);
+>>>>>>> 35085ccf459ed12f1c4bc8f8ece04afed6db66fa
 
   profileData: any = {
     firstName: '',
@@ -62,6 +78,7 @@ export class ProfileSettingsComponent implements OnInit {
     if (currentUserInfo && currentUserInfo.id) {
       this.userId = currentUserInfo.id;
 
+<<<<<<< HEAD
       this.userService.getUserById(this.userId!).subscribe({
         next: (response) => {
           this.profileData = { ...this.profileData, ...response.data };
@@ -73,6 +90,31 @@ export class ProfileSettingsComponent implements OnInit {
           toast.error(err.error?.message || 'Failed to load profile data.');
         },
       });
+=======
+      console.log('Current User Info:', currentUserInfo);
+      if (currentUserInfo.role) {
+        this.profileData.role = currentUserInfo.role;
+      }
+
+      this.isLoading.set(true);
+
+      setTimeout(() => {
+        this.userService.getUserById(this.userId!).subscribe({
+          next: (response) => {
+            this.profileData = { ...this.profileData, ...response.data };
+            this.originalProfileData = JSON.parse(JSON.stringify(this.profileData));
+            this.isLoading.set(false);
+            this.cdr.detectChanges();
+          },
+          error: (err) => {
+            console.error('Error fetching user data', err);
+            this.isLoading.set(false);
+            toast.error(err.error?.message || 'Failed to load profile data.');
+            this.cdr.detectChanges();
+          },
+        });
+      }, 1500);
+>>>>>>> 35085ccf459ed12f1c4bc8f8ece04afed6db66fa
     }
   }
 
@@ -134,6 +176,7 @@ export class ProfileSettingsComponent implements OnInit {
   }
 
   saveChanges(): void {
+<<<<<<< HEAD
     if (!this.profileData.firstName?.trim() || !this.profileData.lastName?.trim()) {
       toast.warning('First name and last name are required.');
       return;
@@ -141,12 +184,28 @@ export class ProfileSettingsComponent implements OnInit {
 
     if (!this.userId) return;
 
+=======
+    if (!this.userId) return;
+
+    if (
+      this.profileData.role !== 'PATIENT' &&
+      (!this.profileData.email || this.profileData.email.trim() === '')
+    ) {
+      toast.error('Email is required for staff members.');
+      return;
+    }
+
+>>>>>>> 35085ccf459ed12f1c4bc8f8ece04afed6db66fa
     this.isSaving = true;
     this.cdr.detectChanges();
 
     const updateData = {
       firstName: this.profileData.firstName,
       lastName: this.profileData.lastName,
+<<<<<<< HEAD
+=======
+      email: this.profileData.email,
+>>>>>>> 35085ccf459ed12f1c4bc8f8ece04afed6db66fa
       phone: this.profileData.phone,
       address: this.profileData.address,
     };

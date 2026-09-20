@@ -41,19 +41,15 @@ export class RegisterComponent {
   readonly loaderIcon = LoaderCircle;
 
   registerForm: FormGroup = this.fb.group({
-    firstName: ['', Validators.required],
-    lastName: ['', Validators.required],
-    cin: ['', Validators.required],
+    firstName: ['', [Validators.required, Validators.pattern(/^[a-zA-ZÀ-ÿ\s'-]+$/)]],
+    lastName: ['', [Validators.required, Validators.pattern(/^[a-zA-ZÀ-ÿ\s'-]+$/)]],
+    cin: ['', [Validators.required, Validators.pattern(/^[A-Z0-9]{5,10}$/)]],
     dateOfBirth: ['', [Validators.required]],
     phone: ['', [Validators.required, Validators.pattern(/^\+?212[0-9]{9}$|^0[67][0-9]{8}$/)]],
     gender: ['', Validators.required],
     email: [
       '',
-      [
-        Validators.required,
-        Validators.email,
-        Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/),
-      ],
+      [Validators.email, Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)],
     ],
     password: ['', [Validators.required, Validators.minLength(8), Validators.pattern(/^[^<>]*$/)]],
   });

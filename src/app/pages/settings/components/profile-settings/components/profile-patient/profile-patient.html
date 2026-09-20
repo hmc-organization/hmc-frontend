@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 gap-4">
     <div>
         <label class="block text-[13px] font-medium text-slate-800 dark:text-slate-300 mb-1">Address</label>
@@ -22,3 +23,55 @@
             class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950/60 text-[13px] text-slate-400 dark:text-slate-500 cursor-not-allowed select-none outline-none">
     </div>
 </div>
+=======
+@if (isLoading) {
+  <app-profile-patient-skeleton />
+} @else {
+  <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 gap-4">
+    <div>
+      <label class="block text-[13px] font-medium text-slate-800 dark:text-slate-300 mb-1"
+        >Address</label
+      >
+      <input
+        type="text"
+        [(ngModel)]="data.address"
+        maxlength="255"
+        class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[13px] text-slate-800 dark:text-slate-300 outline-none focus:border-sky-400"
+      />
+    </div>
+    <div>
+      <label class="block text-[13px] font-medium text-slate-800 dark:text-slate-300 mb-1"
+        >National ID / CIN (Locked)</label
+      >
+      <input
+        type="text"
+        [value]="data.cin"
+        disabled
+        class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950/60 text-[13px] text-slate-400 dark:text-slate-500 cursor-not-allowed select-none outline-none"
+      />
+    </div>
+    <div>
+      <label class="block text-[13px] font-medium text-slate-800 dark:text-slate-300 mb-1"
+        >Gender (Locked)</label
+      >
+      <input
+        type="text"
+        [value]="data.gender"
+        disabled
+        class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950/60 text-[13px] text-slate-400 dark:text-slate-500 cursor-not-allowed select-none outline-none"
+      />
+    </div>
+    <div>
+      <label class="block text-[13px] font-medium text-slate-800 dark:text-slate-300 mb-1"
+        >Date of Birth (Locked)</label
+      >
+      <input
+        type="text"
+        [value]="data.dateOfBirth"
+        disabled
+        class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950/60 text-[13px] text-slate-400 dark:text-slate-500 cursor-not-allowed select-none outline-none"
+      />
+    </div>
+  </div>
+}
+>>>>>>> 35085ccf459ed12f1c4bc8f8ece04afed6db66fa

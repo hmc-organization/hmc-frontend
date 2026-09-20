@@ -46,7 +46,10 @@ export class NavUserComponent {
     this._sidebarService.isMobile() ? 'bottom' : 'right',
   );
 
+<<<<<<< HEAD
   // K-n-khaliw l-input kima kan bash ma-y-3tish error f l-parent
+=======
+>>>>>>> 35085ccf459ed12f1c4bc8f8ece04afed6db66fa
   public readonly user = input.required<{
     name: string;
     email: string;

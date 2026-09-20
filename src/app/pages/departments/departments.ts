@@ -3,7 +3,11 @@ import { CommonModule } from '@angular/common';
 import { LucideAngularModule } from 'lucide-angular';
 import { HeaderService } from '../../core/services/header/header';
 import { DepartmentService } from '../../core/services/department/department';
+<<<<<<< HEAD
 import { DepartmentDTO } from '../../core/services/department/department.dto';
+=======
+import { DepartmentDTO, DepartmentStatsDTO } from '../../core/services/department/department.dto';
+>>>>>>> 35085ccf459ed12f1c4bc8f8ece04afed6db66fa
 import { DepartmentTableComponent } from './components/department-table/department-table';
 import { DepartmentFormModalComponent } from './components/department-form-modal/department-form-modal';
 import { toast } from '@spartan-ng/brain/sonner';
@@ -36,12 +40,33 @@ export class DepartmentsComponent implements OnInit {
   modalMode: 'create' | 'edit' = 'create';
   selectedDepartment: DepartmentDTO | null = null;
 
+<<<<<<< HEAD
+=======
+  stats: DepartmentStatsDTO | null = null;
+
+>>>>>>> 35085ccf459ed12f1c4bc8f8ece04afed6db66fa
   ngOnInit() {
     this.headerService.setHeader(
       'Hospital Departments',
       'Manage services, availability and status',
     );
     this.loadDepartments();
+<<<<<<< HEAD
+=======
+    this.loadStats();
+  }
+
+  loadStats() {
+    this.departmentService.getDepartmentStats().subscribe({
+      next: (res) => {
+        this.stats = res.data;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('Error loading department statistics:', err);
+      },
+    });
+>>>>>>> 35085ccf459ed12f1c4bc8f8ece04afed6db66fa
   }
 
   loadDepartments() {
@@ -109,6 +134,10 @@ export class DepartmentsComponent implements OnInit {
           this.closeModal();
           toast.success('Department created successfully!');
           this.loadDepartments();
+<<<<<<< HEAD
+=======
+          this.loadStats();
+>>>>>>> 35085ccf459ed12f1c4bc8f8ece04afed6db66fa
         },
         error: (err) => {
           console.error(err);
@@ -123,6 +152,10 @@ export class DepartmentsComponent implements OnInit {
           this.closeModal();
           toast.success('Department updated successfully!');
           this.loadDepartments();
+<<<<<<< HEAD
+=======
+          this.loadStats();
+>>>>>>> 35085ccf459ed12f1c4bc8f8ece04afed6db66fa
         },
         error: (err) => {
           console.error(err);
@@ -142,6 +175,10 @@ export class DepartmentsComponent implements OnInit {
       next: () => {
         toast.success(`Department "${dept.name}" deleted successfully.`);
         this.loadDepartments();
+<<<<<<< HEAD
+=======
+        this.loadStats();
+>>>>>>> 35085ccf459ed12f1c4bc8f8ece04afed6db66fa
       },
       error: (err) => {
         console.error(err);

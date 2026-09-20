@@ -30,8 +30,8 @@ export class AuthService {
     return this.http.post(`${this.apiUrl}/forgot-password`, { email });
   }
 
-  resetPassword(token: string, newPassword: string): Observable<any> {
-    return this.http.post(`${this.apiUrl}/reset-password`, { token, newPassword });
+  resetPassword(token: string, newPassword: string, confirmPassword: string): Observable<any> {
+    return this.http.post(`${this.apiUrl}/reset-password`, { token, newPassword, confirmPassword });
   }
 
   saveToken(token: string) {
@@ -72,7 +72,8 @@ export class AuthService {
       return {
         id: decodedToken.id,
         name: `${decodedToken.firstName || ''} ${decodedToken.lastName || ''}`.trim() || 'HMC User',
-        email: decodedToken.email || decodedToken.sub,
+        email: decodedToken.email || null,
+        cin: decodedToken.cin || null,
         role: decodedToken.role || 'RESPONSABLE_IT',
         requiresPasswordSetup: decodedToken.requires_password_setup || false,
       };

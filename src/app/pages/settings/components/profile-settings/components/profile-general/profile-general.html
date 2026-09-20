@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 <div class="grid grid-cols-2 gap-x-4 gap-y-4">
   <div>
     <label class="block text-[13px] font-medium text-slate-800 dark:text-slate-300 mb-1"
@@ -43,3 +44,65 @@
     />
   </div>
 </div>
+=======
+@if (isLoading) {
+  <app-profile-general-skeleton />
+} @else {
+  <div class="grid grid-cols-2 gap-x-4 gap-y-4">
+    <div>
+      <label class="block text-[13px] font-medium text-slate-800 dark:text-slate-300 mb-1"
+        >First Name</label
+      >
+      <input
+        type="text"
+        [(ngModel)]="data.firstName"
+        maxlength="50"
+        class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[13px] text-slate-800 dark:text-slate-300 outline-none focus:border-sky-400"
+      />
+    </div>
+    <div>
+      <label class="block text-[13px] font-medium text-slate-800 dark:text-slate-300 mb-1"
+        >Last Name</label
+      >
+      <input
+        type="text"
+        [(ngModel)]="data.lastName"
+        maxlength="50"
+        class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[13px] text-slate-800 dark:text-slate-300 outline-none focus:border-sky-400"
+      />
+    </div>
+
+    <div>
+      <label class="block text-[13px] font-medium text-slate-800 dark:text-slate-300 mb-1">
+        Email {{ data.email ? '(Locked)' : '(Optional - Enter yours)' }}
+      </label>
+      <input
+        type="email"
+        [(ngModel)]="data.email"
+        [disabled]="data.email !== null && data.email !== '' && data.email !== undefined"
+        placeholder="john@example.com"
+        class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-700 text-[13px] outline-none"
+        [ngClass]="{
+          'bg-slate-100 dark:bg-slate-950/60 text-slate-400 dark:text-slate-500 cursor-not-allowed select-none':
+            data.email,
+          'bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-300 focus:border-sky-400':
+            !data.email,
+        }"
+      />
+    </div>
+
+    <div>
+      <label class="block text-[13px] font-medium text-slate-800 dark:text-slate-300 mb-1"
+        >Phone</label
+      >
+      <input
+        type="tel"
+        [(ngModel)]="data.phone"
+        maxlength="15"
+        placeholder="+212600000000"
+        class="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[13px] text-slate-800 dark:text-slate-300 outline-none focus:border-sky-400"
+      />
+    </div>
+  </div>
+}
+>>>>>>> 35085ccf459ed12f1c4bc8f8ece04afed6db66fa

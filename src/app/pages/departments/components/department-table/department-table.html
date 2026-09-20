@@ -1,4 +1,66 @@
 <div class="h-full flex flex-col">
+<<<<<<< HEAD
+=======
+    <div class="w-full">
+        <div class="grid grid-cols-4 gap-4 mb-6">
+            <div class="flex min-h-[82px] items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50/80 p-3 shadow-sm">
+                <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-100 text-sky-600">
+                    <lucide-icon [img]="BuildingIcon" class="size-4"></lucide-icon>
+                </div>
+                <div class="min-w-0">
+                    <div class="text-[1.7rem] font-bold leading-none tracking-[-0.04em] text-slate-800 font-sans">{{ stats?.totalDepartments ?? 0 }}</div>
+                    <div class="mt-1 text-[0.95rem] font-medium text-slate-600 font-sans">Total Departments</div>
+                </div>
+            </div>
+
+            <div class="flex min-h-[82px] items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/80 p-3 shadow-sm">
+                <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" class="size-4">
+                        <path d="M5 12.5 9.5 17 19 7.5" />
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <div class="text-[1.7rem] font-bold leading-none tracking-[-0.04em] text-emerald-600 font-sans">{{ stats?.fullyActive ?? 0 }}</div>
+                    <div class="mt-1 text-[0.95rem] font-medium text-slate-600 font-sans">Fully Active</div>
+                </div>
+            </div>
+
+            <div class="flex min-h-[82px] items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50/80 p-3 shadow-sm">
+                <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-100 text-amber-500">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4">
+                        <rect x="5" y="11" width="14" height="10" rx="2" />
+                        <path d="M8 11V8a4 4 0 1 1 8 0v3" />
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <div class="text-[1.7rem] font-bold leading-none tracking-[-0.04em] text-amber-500 font-sans">{{ stats?.incompleteOrLocked ?? 0 }}</div>
+                    <div class="mt-1 text-[0.95rem] font-medium text-slate-600 font-sans">Incomplete / Locked</div>
+                </div>
+            </div>
+
+            <div class="flex min-h-[82px] items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50/80 p-3 shadow-sm">
+                <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-100 text-sky-600">
+                    <lucide-icon [img]="ManagedRoomIcon" class="size-4"></lucide-icon>
+                </div>
+                <div class="min-w-0">
+                    <div class="text-[1.7rem] font-bold leading-none tracking-[-0.04em] text-slate-800 font-sans">{{ stats?.managedRooms ?? 0 }}</div>
+                    <div class="mt-1 text-[0.95rem] font-medium text-slate-600 font-sans">Managed Rooms</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-6 flex w-full items-center gap-3 rounded-2xl border border-sky-200 bg-sky-100/80 px-4 py-3 text-base font-medium text-slate-700 shadow-sm">
+            <span class="flex h-6 w-6 items-center justify-center rounded-full bg-sky-500 text-sm font-bold text-white">i</span>
+            <span>
+                <span class="font-semibold text-sky-600">Note</span>
+                <span> — Only </span>
+                <span class="font-semibold text-emerald-600">Active</span>
+                <span> departments (all 5/5 grades filled) can have Blocks, Rooms, and Beds added to them. Inactive or incomplete departments cannot manage infrastructure.</span>
+            </span>
+        </div>
+    </div>
+
+>>>>>>> 35085ccf459ed12f1c4bc8f8ece04afed6db66fa
     <div class="flex flex-col sm:flex-row items-center justify-between gap-4 mb-6 w-full">
         <div class="relative w-full sm:w-96 flex items-center">
             <lucide-icon [img]="SearchIcon"
@@ -24,6 +86,10 @@
                         <th hlmTh class="px-6 py-4 font-semibold">ID</th>
                         <th hlmTh class="px-6 py-4 font-semibold">DEPARTMENT NAME</th>
                         <th hlmTh class="px-6 py-4 font-semibold">DESCRIPTION</th>
+<<<<<<< HEAD
+=======
+                        <th hlmTh class="px-6 py-4 font-semibold">GRADES</th>
+>>>>>>> 35085ccf459ed12f1c4bc8f8ece04afed6db66fa
                         <th hlmTh class="px-6 py-4 font-semibold">STATUS</th>
                         <th hlmTh class="px-6 py-4 font-semibold text-center">ACTIONS</th>
                     </tr>
@@ -54,6 +120,7 @@
                     }
 
                     @for (dept of departments; track dept.id) {
+<<<<<<< HEAD
                     <tr hlmTr [ngClass]="dept.status === 'INACTIVE' ? 'bg-red-50 dark:bg-red-950/20' : ''">
                         <td hlmTd [ngClass]="dept.status === 'INACTIVE' ? 'bg-red-50 dark:bg-red-950/20' : ''"
                             class="px-6 py-4 text-slate-400 dark:text-slate-500 font-medium font-mono text-xs">
@@ -73,16 +140,62 @@
                                     [ngClass]="dept.status === 'ACTIVE' ? 'bg-emerald-500' : 'bg-orange-400'"></div>
                                 <span class="font-medium text-xs"
                                     [ngClass]="dept.status === 'ACTIVE' ? 'text-emerald-700 dark:text-emerald-400' : 'text-orange-600 dark:text-orange-400'">
+=======
+                    <tr hlmTr [ngClass]="dept.status === 'INACTIVE' ? 'bg-amber-50/80 dark:bg-amber-950/20' : ''">
+                        <td hlmTd [ngClass]="dept.status === 'INACTIVE' ? 'bg-amber-50/80 dark:bg-amber-950/20' : ''"
+                            class="px-6 py-4 text-slate-400 dark:text-slate-500 font-medium font-mono text-xs">
+                            DPT-{{ (dept.id < 10 ? '0' : '' ) + dept.id }} </td>
+                        <td hlmTd [ngClass]="dept.status === 'INACTIVE' ? 'bg-amber-50/80 dark:bg-amber-950/20' : ''"
+                            class="px-6 py-4 font-semibold text-slate-700 dark:text-slate-200">
+                            {{ dept.name }}
+                        </td>
+                        <td hlmTd [ngClass]="dept.status === 'INACTIVE' ? 'bg-amber-50/80 dark:bg-amber-950/20' : ''"
+                            class="px-6 py-4 text-slate-500 dark:text-slate-400 max-w-md truncate">
+                            {{ dept.description }}
+                        </td>
+                        <td hlmTd [ngClass]="dept.status === 'INACTIVE' ? 'bg-amber-50/80 dark:bg-amber-950/20' : ''"
+                            class="px-6 py-4">
+                            <div class="flex items-center gap-2">
+                                <div class="flex items-center gap-1">
+                                    @for (segment of [1, 2, 3, 4, 5]; track segment) {
+                                    <span class="block h-3 w-5 rounded-full transition-colors cursor-help"
+                                        [ngClass]="getGradePillClass(dept, segment)"
+                                        [hlmTooltip]="getGradeTooltip(dept, segment)" position="top"></span>
+                                    }
+                                </div>
+
+                                <span class="font-medium text-sm"
+                                    [ngClass]="getGradeProgress(dept) >= 5 ? 'text-emerald-500' : 'text-orange-500'">
+                                    {{ getGradeProgress(dept) }}/5
+                                </span>
+                            </div>
+                        </td>
+                        <td hlmTd [ngClass]="dept.status === 'INACTIVE' ? 'bg-amber-50/80 dark:bg-amber-950/20' : ''"
+                            class="px-6 py-4">
+                            <div class="flex items-center gap-2">
+                                <div class="size-2 rounded-full"
+                                    [ngClass]="dept.status === 'ACTIVE' ? 'bg-emerald-500' : 'bg-amber-500'"></div>
+                                <span class="font-medium text-xs"
+                                    [ngClass]="dept.status === 'ACTIVE' ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'">
+>>>>>>> 35085ccf459ed12f1c4bc8f8ece04afed6db66fa
                                     {{ dept.status === 'ACTIVE' ? 'Active' : 'Inactive' }}
                                 </span>
                                 @if (dept.status === 'INACTIVE') {
                                 <lucide-icon [img]="AlertIcon" [hlmTooltip]="inactiveDepartmentMessage"
                                     position="top"
+<<<<<<< HEAD
                                     class="size-4 text-orange-400 hover:text-orange-600 dark:hover:text-orange-300 transition-colors cursor-help"></lucide-icon>
                                 }
                             </div>
                         </td>
                         <td hlmTd [ngClass]="dept.status === 'INACTIVE' ? 'bg-red-50 dark:bg-red-950/20' : ''"
+=======
+                                    class="size-4 text-amber-500 hover:text-amber-600 dark:hover:text-amber-300 transition-colors cursor-help"></lucide-icon>
+                                }
+                            </div>
+                        </td>
+                        <td hlmTd [ngClass]="dept.status === 'INACTIVE' ? 'bg-amber-50/80 dark:bg-amber-950/20' : ''"
+>>>>>>> 35085ccf459ed12f1c4bc8f8ece04afed6db66fa
                             class="px-6 py-4">
                             <div class="flex items-center justify-center gap-2.5 text-slate-400 dark:text-slate-500">
                                 <button (click)="edit.emit(dept)"
