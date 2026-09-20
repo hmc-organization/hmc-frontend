@@ -23,6 +23,7 @@ import {
   Timer,
   CalendarClock,
   Gauge,
+  BedDouble,
 } from 'lucide-angular';
 
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
@@ -166,6 +167,11 @@ export class AppSidebarComponent {
             icon: Building2,
           },
           {
+            title: 'Rooms Management',
+            url: '/rooms',
+            icon: BedDouble,
+          },
+          {
             title: 'Security Logs',
             url: '/security-logs',
             icon: ShieldCheck,
@@ -191,6 +197,11 @@ export class AppSidebarComponent {
             title: 'Departments',
             url: '/departments',
             icon: Building2,
+          },
+          {
+            title: 'Rooms Management',
+            url: '/rooms',
+            icon: BedDouble,
           },
           {
             title: 'Staff Management',
