@@ -1,7 +1,29 @@
-// Fix global pour ThemeService (évite l'erreur matchMedia dans TOUS les tests)
-Object.defineProperty(window, 'matchMedia', {
-  writable: true,
-  value: (query: string) => ({
+import '@analogjs/vitest-angular/setup-snapshots';
+import '@analogjs/vitest-angular/setup-zone';
+
+import {
+  BrowserDynamicTestingModule,
+  platformBrowserDynamicTesting,
+} from '@angular/platform-browser-dynamic/testing';
+import { getTestBed } from '@angular/core/testing';
+
+getTestBed().initTestEnvironment(
+  BrowserDynamicTestingModule,
+  platformBrowserDynamicTesting()
+);
+
+const globalScope = globalThis as any;
+
+if (typeof globalScope.ResizeObserver === 'undefined') {
+  globalScope.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+}
+
+if (typeof globalScope.matchMedia === 'undefined') {
+  globalScope.matchMedia = (query: string) => ({
     matches: false,
     media: query,
     onchange: null,
@@ -10,12 +32,5 @@ Object.defineProperty(window, 'matchMedia', {
     addEventListener: () => {},
     removeEventListener: () => {},
     dispatchEvent: () => false,
-  }),
-});
-
-// Fix global pour Spartan-ng / UI elements (évite l'erreur ResizeObserver is not defined)
-global.ResizeObserver = class {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-};
+  });
+}
