@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router'; // 
 
 import { BookAppointmentComponent } from './book-appointment.component';
 
@@ -18,14 +19,14 @@ describe('BookAppointmentComponent', () => {
   };
 
   const headerServiceMock = {
-    setHeader: jasmine.createSpy('setHeader'),
+    setHeader: vi.fn(),
   };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [BookAppointmentComponent],
-
       providers: [
+        provideRouter([]), // 
         {
           provide: AuthService,
           useValue: authServiceMock,
