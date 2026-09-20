@@ -3,11 +3,8 @@ import { guestGuard } from './core/guards/guest-guard';
 import { authGuard } from './core/guards/auth-guard';
 import { roleGuard } from './core/guards/role-guard';
 import { roleMatchGuard } from './core/guards/role-match-guard';
-<<<<<<< HEAD
-=======
 import { completeProfileGuard } from './core/guards/complete-profile-guard';
 import { NotFoundComponent } from './pages/not-found/not-found';
->>>>>>> 35085ccf459ed12f1c4bc8f8ece04afed6db66fa
 
 export const routes: Routes = [
   {
@@ -19,10 +16,7 @@ export const routes: Routes = [
   },
   {
     path: 'complete-profile',
-<<<<<<< HEAD
-=======
     canActivate: [completeProfileGuard],
->>>>>>> 35085ccf459ed12f1c4bc8f8ece04afed6db66fa
     loadComponent: () =>
       import('./pages/auth/complete-profile/complete-profile').then(
         (c) => c.CompleteProfileComponent,
@@ -128,18 +122,14 @@ export const routes: Routes = [
           import('./pages/departments/departments').then((m) => m.DepartmentsComponent),
       },
       {
-<<<<<<< HEAD
-=======
         path: 'rooms',
         canActivate: [roleGuard],
         data: {
           roles: ['IT_MANAGER', 'DIRECTOR'],
         },
-        loadComponent: () =>
-          import('./pages/rooms/rooms').then((m) => m.RoomsComponent),
+        loadComponent: () => import('./pages/rooms/rooms').then((m) => m.RoomsComponent),
       },
       {
->>>>>>> 35085ccf459ed12f1c4bc8f8ece04afed6db66fa
         path: 'system-monitoring',
         canActivate: [roleGuard],
         data: {
