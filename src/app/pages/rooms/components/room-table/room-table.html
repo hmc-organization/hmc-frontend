@@ -1,0 +1,305 @@
+<div class="h-full flex flex-col">
+    <div class="w-full">
+        <div class="grid grid-cols-5 gap-4 mb-6">
+            <div class="flex min-h-[82px] items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50/80 p-3 shadow-sm">
+                <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-100 text-sky-600">
+                    <lucide-icon [img]="TotalRoomsIcon" class="size-4"></lucide-icon>
+                </div>
+                <div class="min-w-0">
+                    <div class="text-[1.7rem] font-bold leading-none tracking-[-0.04em] text-slate-800 font-sans">{{ stats?.totalRooms ?? 0 }}</div>
+                    <div class="mt-1 text-[0.95rem] font-medium text-slate-600 font-sans">Total Rooms</div>
+                </div>
+            </div>
+
+            <div class="flex min-h-[82px] items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50/80 p-3 shadow-sm">
+                <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-100 text-amber-500">
+                    <lucide-icon [img]="UrgencyIcon" class="size-4"></lucide-icon>
+                </div>
+                <div class="min-w-0">
+                    <div class="text-[1.7rem] font-bold leading-none tracking-[-0.04em] text-amber-500 font-sans">{{ stats?.urgencyRooms ?? 0 }}</div>
+                    <div class="mt-1 text-[0.95rem] font-medium text-slate-600 font-sans">Urgency Rooms</div>
+                </div>
+            </div>
+
+            <div class="flex min-h-[82px] items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50/80 p-3 shadow-sm">
+                <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-100 text-sky-600">
+                    <lucide-icon [img]="ConsultationIcon" class="size-4"></lucide-icon>
+                </div>
+                <div class="min-w-0">
+                    <div class="text-[1.7rem] font-bold leading-none tracking-[-0.04em] text-slate-800 font-sans">{{ stats?.consultationRooms ?? 0 }}</div>
+                    <div class="mt-1 text-[0.95rem] font-medium text-slate-600 font-sans">Consultation Rooms</div>
+                </div>
+            </div>
+
+            <div class="flex min-h-[82px] items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50/80 p-3 shadow-sm">
+                <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
+                    <lucide-icon [img]="TotalBedsIcon" class="size-4"></lucide-icon>
+                </div>
+                <div class="min-w-0">
+                    <div class="text-[1.7rem] font-bold leading-none tracking-[-0.04em] text-slate-800 font-sans">{{ stats?.totalBeds ?? 0 }}</div>
+                    <div class="mt-1 text-[0.95rem] font-medium text-slate-600 font-sans">Total Beds</div>
+                </div>
+            </div>
+
+            <div class="flex min-h-[82px] items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/80 p-3 shadow-sm">
+                <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600">
+                    <lucide-icon [img]="AvailableBedsIcon" class="size-4"></lucide-icon>
+                </div>
+                <div class="min-w-0">
+                    <div class="text-[1.7rem] font-bold leading-none tracking-[-0.04em] text-emerald-600 font-sans">{{ stats?.availableBeds ?? 0 }}</div>
+                    <div class="mt-1 text-[0.95rem] font-medium text-slate-600 font-sans">Available Beds</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-3 mb-6 w-full">
+        <div class="flex flex-col sm:flex-row items-center gap-3 w-full">
+            <div class="relative w-full sm:w-80 flex items-center">
+                <lucide-icon [img]="SearchIcon"
+                    class="absolute left-1.5 size-4 text-slate-400 pointer-events-none z-10"></lucide-icon>
+                <input hlmInput type="text" placeholder="Search by code, name or department..."
+                    [(ngModel)]="searchQuery" (ngModelChange)="searchQueryChange.emit($event)"
+                    (keyup.enter)="onSearch()"
+                    class="w-full pl-10 pr-4 h-10 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-sm border-slate-200 dark:border-slate-800 rounded-md outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/20 focus-visible:border-sky-500 transition-all">
+            </div>
+
+            <hlm-select class="w-full sm:w-52" [ngModel]="selectedDepartmentId"
+                (ngModelChange)="selectedDepartmentIdChange.emit($event); onFilterChange()"
+                [itemToString]="departmentItemToString">
+                <hlm-select-trigger
+                    class="w-full h-10 py-0 text-slate-600 dark:text-slate-300 px-3 cursor-pointer flex items-center justify-between border-slate-200 dark:border-slate-800 dark:bg-slate-900">
+                    <hlm-select-value placeholder="All Departments" />
+                </hlm-select-trigger>
+                <hlm-select-content *hlmSelectPortal
+                    class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg rounded-xl">
+                    <hlm-select-group>
+                        <hlm-select-item [value]="null"
+                            class="cursor-pointer px-3 py-2 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm">
+                            All Departments
+                        </hlm-select-item>
+                        @for (dept of departments; track dept.id) {
+                        <hlm-select-item [value]="dept.id"
+                            class="cursor-pointer px-3 py-2 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm">
+                            {{ dept.name }}
+                        </hlm-select-item>
+                        }
+                    </hlm-select-group>
+                </hlm-select-content>
+            </hlm-select>
+
+            <hlm-select class="w-full sm:w-44" [ngModel]="selectedType"
+                (ngModelChange)="selectedTypeChange.emit($event); onFilterChange()"
+                [itemToString]="typeItemToString">
+                <hlm-select-trigger
+                    class="w-full h-10 py-0 text-slate-600 dark:text-slate-300 px-3 cursor-pointer flex items-center justify-between border-slate-200 dark:border-slate-800 dark:bg-slate-900">
+                    <hlm-select-value placeholder="All Types" />
+                </hlm-select-trigger>
+                <hlm-select-content *hlmSelectPortal
+                    class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg rounded-xl">
+                    <hlm-select-group>
+                        @for (item of typeItems; track item.label) {
+                        <hlm-select-item [value]="item.value"
+                            class="cursor-pointer px-3 py-2 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm">
+                            {{ item.label }}
+                        </hlm-select-item>
+                        }
+                    </hlm-select-group>
+                </hlm-select-content>
+            </hlm-select>
+        </div>
+
+        <button hlmBtn variant="default" (click)="onAdd()"
+            class="w-full sm:w-auto h-10 px-5 flex items-center gap-2 bg-sky-500 hover:bg-sky-600 text-white rounded-lg shadow-sm cursor-pointer transition-colors font-medium shrink-0">
+            <lucide-icon [img]="PlusIcon" class="size-4"></lucide-icon> Add Room
+        </button>
+    </div>
+
+    <div
+        class="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 flex-1 flex flex-col overflow-hidden transition-colors">
+        <div class="overflow-x-auto flex-1" hlmTableContainer>
+            <table hlmTable class="w-full text-left text-sm whitespace-nowrap">
+                <thead hlmTHead
+                    class="uppercase text-[11px] font-bold tracking-widest text-slate-400 dark:text-slate-500 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50">
+                    <tr hlmTr>
+                        <th hlmTh class="px-6 py-4 font-semibold">Room Code</th>
+                        <th hlmTh class="px-6 py-4 font-semibold">Name</th>
+                        <th hlmTh class="px-6 py-4 font-semibold">Department</th>
+                        <th hlmTh class="px-6 py-4 font-semibold">Type</th>
+                        <th hlmTh class="px-6 py-4 font-semibold">Head Doctor</th>
+                        <th hlmTh class="px-6 py-4 font-semibold">Beds</th>
+                        <th hlmTh class="px-6 py-4 font-semibold">Status</th>
+                        <th hlmTh class="px-6 py-4 font-semibold text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody hlmTBody class="divide-y divide-slate-100 dark:divide-slate-800/50">
+                    @if (isLoading) {
+                    @for (skeleton of [1, 2, 3, 4, 5]; track $index) {
+                    <tr hlmTr>
+                        <td hlmTd class="px-6 py-4"><hlm-skeleton class="h-4 w-20 dark:bg-slate-800" /></td>
+                        <td hlmTd class="px-6 py-4"><hlm-skeleton class="h-4 w-32 dark:bg-slate-800" /></td>
+                        <td hlmTd class="px-6 py-4"><hlm-skeleton class="h-4 w-24 dark:bg-slate-800" /></td>
+                        <td hlmTd class="px-6 py-4"><hlm-skeleton class="h-4 w-24 dark:bg-slate-800" /></td>
+                        <td hlmTd class="px-6 py-4"><hlm-skeleton class="h-4 w-28 dark:bg-slate-800" /></td>
+                        <td hlmTd class="px-6 py-4"><hlm-skeleton class="h-4 w-16 dark:bg-slate-800" /></td>
+                        <td hlmTd class="px-6 py-4"><hlm-skeleton class="h-4 w-16 dark:bg-slate-800" /></td>
+                        <td hlmTd class="px-6 py-4">
+                            <div class="flex items-center justify-center gap-2.5">
+                                <hlm-skeleton class="size-6 rounded dark:bg-slate-800" />
+                                <hlm-skeleton class="size-6 rounded dark:bg-slate-800" />
+                            </div>
+                        </td>
+                    </tr>
+                    }
+                    } @else {
+                    @if (rooms.length === 0) {
+                    <tr hlmTr>
+                        <td hlmTd colspan="8" class="px-6 py-12 text-center text-slate-500 dark:text-slate-400">
+                            No rooms found. Try adjusting your search or filters.
+                        </td>
+                    </tr>
+                    }
+
+                    @for (room of rooms; track room.id) {
+                    <tr hlmTr>
+                        <td hlmTd class="px-6 py-4">
+                            <div class="flex items-center gap-2">
+                                <div class="flex h-7 w-7 items-center justify-center rounded-lg"
+                                    [ngClass]="room.roomType === 'CONSULTATION' ? 'bg-sky-100 text-sky-600' : 'bg-amber-100 text-amber-500'">
+                                    <lucide-icon [img]="room.roomType === 'CONSULTATION' ? ConsultationIcon : UrgencyIcon"
+                                        class="size-3.5"></lucide-icon>
+                                </div>
+                                <span class="font-mono text-xs font-medium text-slate-500 dark:text-slate-400">{{ room.roomCode }}</span>
+                            </div>
+                        </td>
+                        <td hlmTd class="px-6 py-4 font-semibold text-slate-700 dark:text-slate-200">
+                            {{ getDisplayName(room) }}
+                        </td>
+                        <td hlmTd class="px-6 py-4 text-slate-500 dark:text-slate-400">
+                            {{ room.departmentName }}
+                        </td>
+                        <td hlmTd class="px-6 py-4">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wide border"
+                                [ngClass]="room.roomType === 'CONSULTATION'
+                                    ? 'bg-sky-50 text-sky-600 border-sky-200 dark:bg-sky-500/10 dark:border-sky-500/20'
+                                    : 'bg-amber-50 text-amber-600 border-amber-200 dark:bg-amber-500/10 dark:border-amber-500/20'">
+                                <lucide-icon [img]="room.roomType === 'CONSULTATION' ? ConsultationIcon : UrgencyIcon"
+                                    class="size-3"></lucide-icon>
+                                {{ room.roomType }}
+                            </span>
+                        </td>
+                        <td hlmTd class="px-6 py-4">
+                            @if (room.headDoctorId) {
+                            <div class="flex items-center gap-2">
+                                <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sky-100 text-sky-600 text-xs font-bold">
+                                    {{ getInitial(room.headDoctorName) }}
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="text-sm font-medium text-slate-700 dark:text-slate-200 truncate">{{ room.headDoctorName }}</div>
+                                    @if (getDoctorGrade(room.headDoctorId); as grade) {
+                                    <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded text-[10px] font-semibold"
+                                        [ngClass]="getGradeBadgeClass(grade)">
+                                        {{ getGradeLabel(grade) }}
+                                    </span>
+                                    }
+                                </div>
+                            </div>
+                            } @else {
+                            <span class="text-slate-400 dark:text-slate-500">—</span>
+                            }
+                        </td>
+                        <td hlmTd class="px-6 py-4">
+                            @if (room.roomType === 'CONSULTATION') {
+                            <span class="italic text-slate-400 dark:text-slate-500 text-sm">Pas de lits</span>
+                            } @else if (!room.capacite) {
+                            <span class="italic text-slate-400 dark:text-slate-500 text-sm">N/A</span>
+                            } @else {
+                            <button type="button" (click)="onBedsClick(room)"
+                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+                                {{ getBedsCount(room) }} / {{ room.capacite }} {{ room.capacite === 1 ? 'lit' : 'lits' }}
+                                <lucide-icon [img]="NextIcon" class="size-3"></lucide-icon>
+                            </button>
+                            }
+                        </td>
+                        <td hlmTd class="px-6 py-4">
+                            <div class="flex items-center gap-2">
+                                <div class="size-2 rounded-full"
+                                    [ngClass]="room.status === 'ACTIVE' ? 'bg-emerald-500' : 'bg-amber-500'"></div>
+                                <span class="font-medium text-xs"
+                                    [ngClass]="room.status === 'ACTIVE' ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'">
+                                    {{ room.status === 'ACTIVE' ? 'Active' : 'Inactive' }}
+                                </span>
+                            </div>
+                        </td>
+                        <td hlmTd class="px-6 py-4">
+                            <div class="flex items-center justify-center gap-2.5 text-slate-400 dark:text-slate-500">
+                                <button (click)="edit.emit(room)"
+                                    class="hover:text-sky-500 transition-colors p-1 cursor-pointer" title="Edit">
+                                    <lucide-icon [img]="EditIcon" class="size-4"></lucide-icon>
+                                </button>
+
+                                <hlm-alert-dialog>
+                                    <button hlmAlertDialogTrigger
+                                        class="hover:text-red-500 transition-colors p-1 cursor-pointer" title="Delete">
+                                        <lucide-icon [img]="TrashIcon" class="size-4"></lucide-icon>
+                                    </button>
+
+                                    <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx"
+                                        class="sm:max-w-106.25 dark:bg-slate-900 dark:border-slate-800">
+                                        <hlm-alert-dialog-header>
+                                            <h2 hlmAlertDialogTitle class="dark:text-white">Delete Room ?</h2>
+                                            <p hlmAlertDialogDescription class="dark:text-slate-400">
+                                                Are you sure you want to delete <span
+                                                    class="font-bold text-slate-800 dark:text-white">{{ getDisplayName(room)
+                                                    }}</span> ?
+                                                This action cannot be undone.
+                                            </p>
+                                        </hlm-alert-dialog-header>
+                                        <hlm-alert-dialog-footer>
+                                            <button hlmBtn variant="outline" hlmAlertDialogCancel
+                                                class="cursor-pointer dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 dark:hover:bg-slate-700">Cancel</button>
+                                            <button hlmBtn variant="destructive" hlmAlertDialogAction
+                                                (click)="delete.emit(room)" class="cursor-pointer">Yes, Delete</button>
+                                        </hlm-alert-dialog-footer>
+                                    </hlm-alert-dialog-content>
+                                </hlm-alert-dialog>
+                            </div>
+                        </td>
+                    </tr>
+                    }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div
+            class="border-t border-slate-200 dark:border-slate-800 px-6 py-3 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 bg-slate-50/50 dark:bg-slate-800/50">
+            <div class="flex items-center gap-3">
+                <span>Rows per page:</span>
+                <select hlmInput [(ngModel)]="pageSize" (ngModelChange)="pageSizeChange.emit($event); onSearch()"
+                    [disabled]="isLoading"
+                    class="h-8 py-0 px-2 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs w-20 cursor-pointer rounded-md shadow-sm disabled:opacity-50">
+                    <option [value]="5">5</option>
+                    <option [value]="10">10</option>
+                    <option [value]="20">20</option>
+                </select>
+            </div>
+            <div class="font-medium">
+                Showing {{ totalElements === 0 ? 0 : currentPage * pageSize + 1 }} to {{ (currentPage + 1) * pageSize >
+                totalElements ? totalElements : (currentPage + 1) * pageSize }} of {{ totalElements }} results
+            </div>
+            <div class="flex items-center gap-1.5">
+                <button hlmBtn variant="outline" size="sm" (click)="onPageChange(currentPage - 1)"
+                    [disabled]="currentPage === 0 || isLoading"
+                    class="h-8 px-2 text-slate-500 dark:text-slate-400 dark:bg-slate-800 dark:border-slate-700 dark:hover:bg-slate-700 disabled:opacity-50 cursor-pointer">
+                    <lucide-icon [img]="PrevIcon" class="size-4"></lucide-icon>
+                </button>
+                <button hlmBtn variant="outline" size="sm" (click)="onPageChange(currentPage + 1)"
+                    [disabled]="currentPage >= totalPages - 1 || totalPages === 0 || isLoading"
+                    class="h-8 px-2 text-slate-500 dark:text-slate-400 dark:bg-slate-800 dark:border-slate-700 dark:hover:bg-slate-700 disabled:opacity-50 cursor-pointer">
+                    <lucide-icon [img]="NextIcon" class="size-4"></lucide-icon>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
