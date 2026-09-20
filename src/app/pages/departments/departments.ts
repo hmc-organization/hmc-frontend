@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { LucideAngularModule } from 'lucide-angular';
+import { FormsModule } from '@angular/forms';
+import { LucideAngularModule, Building2, DoorClosed, Search, Plus } from 'lucide-angular';
 import { HeaderService } from '../../core/services/header/header';
 import { DepartmentService } from '../../core/services/department/department';
 import { DepartmentDTO, DepartmentStatsDTO } from '../../core/services/department/department.dto';
@@ -13,6 +14,7 @@ import { toast } from '@spartan-ng/brain/sonner';
   standalone: true,
   imports: [
     CommonModule,
+    FormsModule,
     LucideAngularModule,
     DepartmentTableComponent,
     DepartmentFormModalComponent,
@@ -23,6 +25,11 @@ export class DepartmentsComponent implements OnInit {
   private departmentService = inject(DepartmentService);
   private headerService = inject(HeaderService);
   private cdr = inject(ChangeDetectorRef);
+
+  BuildingIcon = Building2;
+  ManagedRoomIcon = DoorClosed;
+  SearchIcon = Search;
+  PlusIcon = Plus;
 
   departments: DepartmentDTO[] = [];
   totalElements = 0;
