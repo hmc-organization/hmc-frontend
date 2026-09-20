@@ -78,6 +78,9 @@ export class DepartmentFormModalComponent implements OnInit, OnChanges {
       };
 
       this.submitForm.emit(payload);
+
+      this.onClose();
+      this.deptForm.reset();
     } else {
       this.deptForm.markAllAsTouched();
     }

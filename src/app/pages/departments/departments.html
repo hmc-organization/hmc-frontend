@@ -1,13 +1,120 @@
-<div class="h-full flex flex-col p-6">
-    <div class="flex-1 flex flex-col overflow-hidden">
+<div class="h-full flex flex-col p-4 sm:p-6 overflow-y-auto">
+    <div class="w-full">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <!-- Total Departments -->
+            <div
+                class="flex min-h-20.5 items-center gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 shadow-sm">
+                <div
+                    class="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                    <lucide-icon [img]="BuildingIcon" class="size-4"></lucide-icon>
+                </div>
+                <div class="min-w-0">
+                    <div
+                        class="text-2xl font-bold leading-none tracking-tight text-slate-800 dark:text-slate-100 font-sans">
+                        {{ stats?.totalDepartments ?? 0 }}</div>
+                    <div class="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400 font-sans">Total Departments
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fully Active -->
+            <div
+                class="flex min-h-20.5 items-center gap-3 rounded-2xl border border-emerald-200 dark:border-emerald-900/30 bg-emerald-50/80 dark:bg-emerald-950/20 p-3 shadow-sm">
+                <div
+                    class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25"
+                        stroke-linecap="round" stroke-linejoin="round" class="size-4">
+                        <path d="M5 12.5 9.5 17 19 7.5" />
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <div
+                        class="text-2xl font-bold leading-none tracking-tight text-emerald-600 dark:text-emerald-400 font-sans">
+                        {{ stats?.fullyActive ?? 0 }}</div>
+                    <div class="mt-1 text-xs font-medium text-slate-600 dark:text-slate-400 font-sans">Fully Active
+                    </div>
+                </div>
+            </div>
+
+            <!-- Incomplete / Locked -->
+            <div
+                class="flex min-h-20.5 items-center gap-3 rounded-2xl border border-amber-200 dark:border-amber-900/30 bg-amber-50/80 dark:bg-amber-950/20 p-3 shadow-sm">
+                <div
+                    class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-100 dark:bg-amber-900/50 text-amber-500 dark:text-amber-400">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" class="size-4">
+                        <rect x="5" y="11" width="14" height="10" rx="2" />
+                        <path d="M8 11V8a4 4 0 1 1 8 0v3" />
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <div
+                        class="text-2xl font-bold leading-none tracking-tight text-amber-500 dark:text-amber-400 font-sans">
+                        {{ stats?.incompleteOrLocked ?? 0 }}</div>
+                    <div class="mt-1 text-xs font-medium text-slate-600 dark:text-slate-400 font-sans">Incomplete /
+                        Locked</div>
+                </div>
+            </div>
+
+            <!-- Managed Rooms -->
+            <div
+                class="flex min-h-20.5 items-center gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 shadow-sm">
+                <div
+                    class="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                    <lucide-icon [img]="ManagedRoomIcon" class="size-4"></lucide-icon>
+                </div>
+                <div class="min-w-0">
+                    <div
+                        class="text-2xl font-bold leading-none tracking-tight text-slate-800 dark:text-slate-100 font-sans">
+                        {{ stats?.managedRooms ?? 0 }}</div>
+                    <div class="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400 font-sans">Managed Rooms
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Note Banner -->
+        <div
+            class="mb-6 flex w-full items-start sm:items-center gap-3 rounded-2xl border border-sky-200 dark:border-sky-900/30 bg-sky-50/80 dark:bg-sky-950/20 px-4 py-3 text-sm font-medium text-slate-700 dark:text-slate-300 shadow-sm">
+            <span
+                class="flex h-5 w-5 items-center justify-center rounded-full bg-sky-500 dark:bg-sky-600 text-xs font-bold text-white shrink-0 mt-0.5 sm:mt-0">i</span>
+            <span>
+                <span class="font-semibold text-sky-600 dark:text-sky-400">Note</span>
+                <span> — Only </span>
+                <span class="font-semibold text-emerald-600 dark:text-emerald-400">Active</span>
+                <span> departments (all 5/5 grades filled) can have Blocks, Rooms, and Beds added to them. Inactive or
+                    incomplete departments cannot manage infrastructure.</span>
+            </span>
+        </div>
+    </div>
+
+    <!-- Search & Button Area -->
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 mb-6 w-full">
+        <div class="relative w-full sm:w-80 flex items-center">
+            <lucide-icon [img]="SearchIcon"
+                class="absolute left-1.5 size-4 text-slate-400 pointer-events-none z-10"></lucide-icon>
+            <input hlmInput type="text" placeholder="Search departments..." [(ngModel)]="searchQuery"
+                (keyup.enter)="onSearch()"
+                class="w-full pl-9 pr-4 h-9 text-sm bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-sm border-slate-200 dark:border-slate-800 rounded-lg outline-none focus-visible:ring-1 focus-visible:ring-sky-500 transition-all">
+        </div>
+
+        <button hlmBtn variant="default" (click)="openAddModal()"
+            class="w-full sm:w-auto h-9 px-4 flex items-center justify-center gap-2 bg-sky-500 hover:bg-sky-600 text-white rounded-lg shadow-sm cursor-pointer transition-colors font-medium text-sm">
+            <lucide-icon [img]="PlusIcon" class="size-4"></lucide-icon> Add Department
+        </button>
+    </div>
+
+    <!-- Table Component Container -->
+    <div
+        class="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 flex-1 flex flex-col overflow-hidden transition-colors">
         <app-department-table [departments]="departments" [totalElements]="totalElements" [totalPages]="totalPages"
-            [currentPage]="currentPage" [(pageSize)]="pageSize" [(searchQuery)]="searchQuery" [isLoading]="isLoading"
-            [stats]="stats" (search)="onSearch()" (pageChange)="changePage($event)" (edit)="openEditModal($event)"
-            (delete)="onDeleteDepartment($event)" (add)="openAddModal()">
+            [currentPage]="currentPage" [(pageSize)]="pageSize" [isLoading]="isLoading" (search)="onSearch()"
+            (pageChange)="changePage($event)" (edit)="openEditModal($event)" (delete)="onDeleteDepartment($event)">
         </app-department-table>
     </div>
 </div>
 
+<!-- Modal Component -->
 <app-department-form-modal [isOpen]="isModalOpen" [mode]="modalMode" [departmentData]="selectedDepartment"
     (close)="closeModal()" (submitForm)="handleSaveDepartment($event)">
 </app-department-form-modal>
