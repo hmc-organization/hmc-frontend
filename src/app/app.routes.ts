@@ -127,8 +127,7 @@ export const routes: Routes = [
         data: {
           roles: ['IT_MANAGER', 'DIRECTOR'],
         },
-        loadComponent: () =>
-          import('./pages/rooms/rooms').then((m) => m.RoomsComponent),
+        loadComponent: () => import('./pages/rooms/rooms').then((m) => m.RoomsComponent),
       },
       {
         path: 'system-monitoring',
@@ -251,16 +250,16 @@ export const routes: Routes = [
       },
 
       // ==========================================
-      // NOTIFICATIONS
+      // NOTIFICATIONS (MODIFIED)
       // ==========================================
       {
         path: 'notifications',
         canActivate: [roleGuard],
         data: {
-          roles: ['RECEPTIONIST', 'PATIENT'],
+          roles: ['DOCTOR', 'RECEPTIONIST', 'PATIENT'], // <-- DOCTOR added here
         },
         loadComponent: () =>
-          import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
+          import('./pages/notifications/notifications').then((m) => m.NotificationsComponent), // <-- Component updated
       },
 
       // ==========================================
@@ -332,13 +331,13 @@ export const routes: Routes = [
           },
 
           // ==========================================
-          // PATIENT NOTIFICATIONS
+          // PATIENT NOTIFICATIONS (MODIFIED)
           // ==========================================
           {
             path: 'notifications',
             loadComponent: () =>
-              import('./pages/dashboard/overview/overview.component').then(
-                (m) => m.OverviewComponent,
+              import('./pages/notifications/notifications').then(
+                (m) => m.NotificationsComponent, // <-- Component updated
               ),
           },
         ],

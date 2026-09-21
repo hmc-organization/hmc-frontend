@@ -35,6 +35,22 @@
           <lucide-icon [img]="securityIcon" class="w-4.25 h-4.25"></lucide-icon>
           <span class="text-sm font-medium">Security</span>
         </button>
+
+        <!-- NOUVEAU BOUTON -->
+        <button
+          type="button"
+          (click)="setSection('notifications')"
+          class="w-full flex items-center justify-center lg:justify-start gap-3 px-4 py-3 rounded-lg text-left transition-colors cursor-pointer"
+          [class.bg-sky-100]="activeSection() === 'notifications'"
+          [class.text-sky-500]="activeSection() === 'notifications'"
+          [class.text-slate-600]="activeSection() !== 'notifications'"
+          [class.dark:bg-sky-950]="activeSection() === 'notifications'"
+          [class.dark:text-sky-400]="activeSection() === 'notifications'"
+          [class.dark:text-slate-400]="activeSection() !== 'notifications'"
+        >
+          <lucide-icon [img]="bellIcon" class="w-4.25 h-4.25"></lucide-icon>
+          <span class="text-sm font-medium">Notifications</span>
+        </button>
       </aside>
 
       <!-- Content Section -->
@@ -44,6 +60,9 @@
         }
         @if (activeSection() === 'security') {
           <app-security-settings />
+        }
+        @if (activeSection() === 'notifications') {
+          <app-notification-settings />
         }
       </div>
     </div>
