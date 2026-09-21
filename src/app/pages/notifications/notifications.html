@@ -1,43 +1,27 @@
 <div class="h-full flex flex-col p-4 sm:p-6 overflow-y-auto bg-slate-50/50 dark:bg-[#0f172a]">
   <!-- Top Bar: Filters & Mark Read -->
   <div class="flex justify-between items-center mb-6">
-    <div
-      class="flex bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-1 shadow-sm"
-    >
-      <button
-        (click)="setFilter('All')"
-        [class.bg-slate-100]="activeFilter() === 'All'"
+    <div class="flex bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-1 shadow-sm">
+      <button (click)="setFilter('All')" [class.bg-slate-100]="activeFilter() === 'All'"
         [class.dark:bg-slate-800]="activeFilter() === 'All'"
-        class="px-4 py-1.5 rounded-md text-sm font-medium text-slate-700 dark:text-slate-300 transition-colors cursor-pointer"
-      >
+        class="px-4 py-1.5 rounded-md text-sm font-medium text-slate-700 dark:text-slate-300 transition-colors cursor-pointer">
         All
       </button>
-      <button
-        (click)="setFilter('Unread')"
-        [class.bg-slate-100]="activeFilter() === 'Unread'"
+      <button (click)="setFilter('Unread')" [class.bg-slate-100]="activeFilter() === 'Unread'"
         [class.dark:bg-slate-800]="activeFilter() === 'Unread'"
-        class="px-4 py-1.5 rounded-md text-sm font-medium text-slate-700 dark:text-slate-300 transition-colors cursor-pointer flex gap-1.5 items-center"
-      >
+        class="px-4 py-1.5 rounded-md text-sm font-medium text-slate-700 dark:text-slate-300 transition-colors cursor-pointer flex gap-1.5 items-center">
         Unread
-        <span
-          *ngIf="unreadCount > 0"
-          class="text-[10px] text-white bg-red-500 px-1.5 rounded-full"
-          >{{ unreadCount }}</span
-        >
+        <span *ngIf="unreadCount > 0" class="text-[10px] text-white bg-red-500 px-1.5 rounded-full">{{ unreadCount
+          }}</span>
       </button>
-      <button
-        (click)="setFilter('Read')"
-        [class.bg-slate-100]="activeFilter() === 'Read'"
+      <button (click)="setFilter('Read')" [class.bg-slate-100]="activeFilter() === 'Read'"
         [class.dark:bg-slate-800]="activeFilter() === 'Read'"
-        class="px-4 py-1.5 rounded-md text-sm font-medium text-slate-700 dark:text-slate-300 transition-colors cursor-pointer"
-      >
+        class="px-4 py-1.5 rounded-md text-sm font-medium text-slate-700 dark:text-slate-300 transition-colors cursor-pointer">
         Read
       </button>
     </div>
-    <button
-      (click)="markAllRead()"
-      class="flex items-center gap-2 text-sm font-medium text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-3 py-1.5 rounded-lg shadow-sm hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-    >
+    <button (click)="markAllRead()"
+      class="flex items-center gap-2 text-sm font-medium text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-3 py-1.5 rounded-lg shadow-sm hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer">
       <lucide-icon [img]="AlertIcon" class="size-4"></lucide-icon> Mark all read
     </button>
   </div>
@@ -46,27 +30,26 @@
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
     <!-- Left: Notification List -->
     <div
-      class="lg:col-span-8 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden"
-    >
-      <div *ngIf="filteredNotifications.length === 0" class="p-12 text-center text-slate-500">
+      class="lg:col-span-8 bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden">
+      <div *ngIf="isLoading()" class="p-12 text-center text-slate-500">
+        <lucide-icon [img]="BellIcon" class="size-8 mx-auto mb-3 opacity-50 animate-pulse"></lucide-icon>
+        <p>Loading notifications...</p>
+      </div>
+
+      <div *ngIf="!isLoading() && filteredNotifications.length === 0" class="p-12 text-center text-slate-500">
         <lucide-icon [img]="BellIcon" class="size-8 mx-auto mb-3 opacity-50"></lucide-icon>
         <p>No notifications here.</p>
       </div>
 
-      <div
-        *ngFor="let notif of filteredNotifications"
-        (click)="selectNotification(notif)"
+      <div *ngFor="let notif of filteredNotifications" (click)="selectNotification(notif)"
         [class.bg-slate-50]="selectedNotif()?.id === notif.id"
         [class.dark:bg-slate-800]="selectedNotif()?.id === notif.id"
-        class="p-5 flex gap-4 cursor-pointer hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors relative"
-      >
-        <!-- Unread dot indicator -->
-        <div *ngIf="!notif.isRead" class="absolute left-0 top-0 bottom-0 w-1 bg-sky-500"></div>
+        class="p-5 flex gap-4 cursor-pointer hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors relative">
+        <!-- Unread dot indicator (updated to .read) -->
+        <div *ngIf="!notif.read" class="absolute left-0 top-0 bottom-0 w-1 bg-sky-500"></div>
 
-        <div
-          class="size-10 rounded-xl flex items-center justify-center shrink-0"
-          [ngClass]="getIconProps(notif.type).bgClass + ' ' + getIconProps(notif.type).textClass"
-        >
+        <div class="size-10 rounded-xl flex items-center justify-center shrink-0"
+          [ngClass]="getIconProps(notif.type).bgClass + ' ' + getIconProps(notif.type).textClass">
           <lucide-icon [img]="getIconProps(notif.type).icon" class="size-5"></lucide-icon>
         </div>
 
@@ -74,17 +57,18 @@
           <div class="flex justify-between items-start mb-1">
             <h4 class="font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2">
               {{ notif.title }}
-              <span *ngIf="!notif.isRead" class="size-2 bg-sky-500 rounded-full"></span>
+              <!-- Updated to .read -->
+              <span *ngIf="!notif.read" class="size-2 bg-sky-500 rounded-full"></span>
             </h4>
-            <span class="text-xs text-slate-400 whitespace-nowrap">{{ notif.time }}</span>
+            <!-- Updated to use .createdAt with Angular Date Pipe -->
+            <span class="text-xs text-slate-400 whitespace-nowrap">{{ notif.createdAt | date:'shortTime' }}</span>
           </div>
           <p class="text-sm text-slate-600 dark:text-slate-400 mb-2 truncate">
             {{ notif.message }}
           </p>
           <div class="flex gap-2">
-            <span
-              *ngFor="let channel of notif.channels"
-              [class]="
+            <!-- Fallback to 'In-App' if channels is undefined from backend -->
+            <span *ngFor="let channel of (notif.channels || ['In-App'])" [class]="
                 channel === 'In-App'
                   ? 'text-sky-600 bg-sky-100 dark:bg-sky-900/30'
                   : channel === 'SMS'
@@ -92,9 +76,7 @@
                     : channel === 'Email'
                       ? 'text-amber-600 bg-amber-100 dark:bg-amber-900/30'
                       : 'text-emerald-600 bg-emerald-100 dark:bg-emerald-900/30'
-              "
-              class="text-[10px] font-bold px-2 py-0.5 rounded-full"
-            >
+              " class="text-[10px] font-bold px-2 py-0.5 rounded-full">
               {{ channel }}
             </span>
           </div>
@@ -103,48 +85,34 @@
     </div>
 
     <!-- Right: Slide-out Details Panel -->
-    <div
-      *ngIf="selectedNotif() as detail"
-      class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-800 p-5 sticky top-6 animate-in slide-in-from-right-4 duration-300"
-    >
+    <div *ngIf="selectedNotif() as detail"
+      class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-800 p-5 sticky top-6 animate-in slide-in-from-right-4 duration-300">
       <div class="flex justify-between items-start mb-6">
         <div class="flex gap-3 items-center">
-          <div
-            class="size-10 rounded-xl flex items-center justify-center shrink-0"
-            [ngClass]="
+          <div class="size-10 rounded-xl flex items-center justify-center shrink-0" [ngClass]="
               getIconProps(detail.type).bgClass + ' ' + getIconProps(detail.type).textClass
-            "
-          >
+            ">
             <lucide-icon [img]="getIconProps(detail.type).icon" class="size-5"></lucide-icon>
           </div>
           <div>
-            <h3
-              class="font-bold text-slate-900 dark:text-white"
-              [ngClass]="getIconProps(detail.type).textClass"
-            >
+            <h3 class="font-bold text-slate-900 dark:text-white" [ngClass]="getIconProps(detail.type).textClass">
               {{ detail.title }}
             </h3>
-            <p class="text-xs text-slate-500 mt-0.5">{{ detail.fullDate }}</p>
+            <!-- Updated to use .createdAt with Angular Date Pipe -->
+            <p class="text-xs text-slate-500 mt-0.5">{{ detail.createdAt | date:'fullDate' }} at {{ detail.createdAt |
+              date:'shortTime' }}</p>
           </div>
         </div>
-        <button
-          (click)="selectedNotif.set(null)"
-          class="text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 cursor-pointer"
-        >
+        <button (click)="selectedNotif.set(null)"
+          class="text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 cursor-pointer">
           <lucide-icon [img]="CloseIcon" class="size-5"></lucide-icon>
         </button>
       </div>
 
-      <div
-        class="flex items-center gap-3 border-y border-slate-100 dark:border-slate-800 py-3 mb-6"
-      >
-        <span class="text-xs font-semibold text-slate-400 uppercase tracking-widest"
-          >Received via</span
-        >
+      <div class="flex items-center gap-3 border-y border-slate-100 dark:border-slate-800 py-3 mb-6">
+        <span class="text-xs font-semibold text-slate-400 uppercase tracking-widest">Received via</span>
         <div class="flex gap-2">
-          <span
-            *ngFor="let channel of detail.channels"
-            [class]="
+          <span *ngFor="let channel of (detail.channels || ['In-App'])" [class]="
               channel === 'In-App'
                 ? 'text-sky-600 bg-sky-100 dark:bg-sky-900/30'
                 : channel === 'SMS'
@@ -152,29 +120,27 @@
                   : channel === 'Email'
                     ? 'text-amber-600 bg-amber-100 dark:bg-amber-900/30'
                     : 'text-emerald-600 bg-emerald-100 dark:bg-emerald-900/30'
-            "
-            class="text-[10px] font-bold px-2 py-0.5 rounded-full"
-          >
+            " class="text-[10px] font-bold px-2 py-0.5 rounded-full">
             {{ channel }}
           </span>
         </div>
       </div>
 
+      <!-- Updated to use detail.message directly -->
       <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed mb-8">
-        {{ detail.fullMessage }}
+        {{ detail.message }}
       </p>
 
-      <button
-        class="w-full bg-sky-500 hover:bg-sky-600 text-white rounded-lg py-2.5 text-sm font-semibold transition-colors cursor-pointer shadow-sm"
-      >
+      <!-- <button
+        class="w-full bg-sky-500 hover:bg-sky-600 text-white rounded-lg py-2.5 text-sm font-semibold transition-colors cursor-pointer shadow-sm">
         {{
-          detail.type === 'critical'
-            ? 'Open Patient Chart →'
-            : detail.type === 'calendar'
-              ? 'View Appointment →'
-              : 'View Details →'
+        detail.type === 'CRITICAL'
+        ? 'Open Patient Chart →'
+        : detail.type === 'SUCCESS'
+        ? 'View Details →'
+        : 'View Dashboard →'
         }}
-      </button>
+      </button> -->
     </div>
   </div>
 </div>

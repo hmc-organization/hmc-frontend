@@ -1,5 +1,6 @@
 import { Component, signal, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   LucideAngularModule,
   Calendar,
@@ -10,17 +11,18 @@ import {
   TriangleAlert,
 } from 'lucide-angular';
 import { HeaderService } from '../../core/services/header/header';
+import { toast } from '@spartan-ng/brain/sonner';
+import { NotificationService } from '../../core/services/notification/notification';
+import { WebsocketService } from '../../core/services/websocket/websocket';
 
-interface NotificationMock {
+export interface AppNotification {
   id: number;
   title: string;
   message: string;
-  fullMessage: string;
-  time: string;
-  fullDate: string;
-  type: 'critical' | 'calendar' | 'pill' | 'receipt';
-  isRead: boolean;
-  channels: string[];
+  type: string;
+  read: boolean;
+  createdAt: string;
+  channels?: string[];
 }
 
 @Component({
@@ -31,6 +33,10 @@ interface NotificationMock {
 })
 export class NotificationsComponent implements OnInit {
   private headerService = inject(HeaderService);
+  private notificationService = inject(NotificationService);
+  private websocketService = inject(WebsocketService);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
 
   // Icons
   AlertIcon = TriangleAlert;
@@ -42,121 +48,139 @@ export class NotificationsComponent implements OnInit {
 
   // State Signals
   activeFilter = signal<'All' | 'Unread' | 'Read'>('All');
-  selectedNotif = signal<NotificationMock | null>(null);
-
-  // Mock Data (Ghadi t-tbeddel b l-Appel API dyal l-Backend mn be3d)
-  notifications = signal<NotificationMock[]>([
-    {
-      id: 1,
-      title: 'Critical triage alert',
-      message:
-        'Claire Martin (RDV-901) — low O₂ saturation detected during automated vitals check. Immediate review required.',
-      fullMessage:
-        "Patient Claire Martin (RDV-901) has been flagged by the automated vitals monitoring system for a critically low oxygen saturation reading of 88% SpO₂ (normal: 95-100%). The alert was triggered at 08:42 AM during her pre-consultation check. The attending nurse has been notified. Please review the patient's chart and follow the escalation protocol immediately.",
-      time: '3 min ago',
-      fullDate: 'Today, 08:42 AM — Mon Sep 21, 2026',
-      type: 'critical',
-      isRead: false,
-      channels: ['In-App', 'SMS'],
-    },
-    {
-      id: 2,
-      title: 'Appointment confirmed',
-      message: 'Your appointment tomorrow at 10:00 AM with Dr. Jenkins has been confirmed.',
-      fullMessage:
-        'Your scheduled consultation with Dr. Jenkins (Cardiology) has been confirmed for tomorrow, Tuesday September 22, 2026 at 10:00 AM. Please arrive 10 minutes early at the reception desk. Fee is collected upon arrival. Your reference number is APT-1098.',
-      time: '1h ago',
-      fullDate: 'Today, 07:45 AM — Mon Sep 21, 2026',
-      type: 'calendar',
-      isRead: false,
-      channels: ['In-App', 'Email', 'WhatsApp'],
-    },
-    {
-      id: 3,
-      title: 'Prescription ready',
-      message: 'Atorvastatin 20mg is ready for pickup at the hospital pharmacy.',
-      fullMessage:
-        'Your prescription for Atorvastatin 20mg is now ready for pickup at the ground floor pharmacy. Please bring your ID card.',
-      time: '3h ago',
-      fullDate: 'Today, 05:30 AM — Mon Sep 21, 2026',
-      type: 'pill',
-      isRead: true,
-      channels: ['In-App', 'SMS'],
-    },
-    {
-      id: 4,
-      title: 'Payment received',
-      message: 'Invoice INV-892 for $150 has been successfully processed.',
-      fullMessage:
-        'Payment of $150 for Invoice INV-892 was received successfully. A copy of the receipt has been emailed to you.',
-      time: 'Yesterday',
-      fullDate: 'Yesterday, 14:15 PM — Sun Sep 20, 2026',
-      type: 'receipt',
-      isRead: true,
-      channels: ['In-App', 'Email'],
-    },
-  ]);
+  selectedNotif = signal<AppNotification | null>(null);
+  notifications = signal<AppNotification[]>([]);
+  isLoading = signal<boolean>(true);
 
   ngOnInit() {
     this.headerService.setHeader('Notifications', 'Alerts and reminders');
+
+    this.route.queryParams.subscribe((params) => {
+      const idFromUrl = params['id'];
+      if (idFromUrl) {
+        if (this.notifications().length > 0) {
+          this.openNotificationFromUrl(Number(idFromUrl));
+        } else {
+          this.fetchNotifications(Number(idFromUrl));
+        }
+      } else {
+        this.fetchNotifications();
+      }
+    });
   }
 
-  // Getters for computed state in template
+  fetchNotifications(idToSelect: number | null = null) {
+    this.isLoading.set(true);
+    this.notificationService.getUserNotifications().subscribe({
+      next: (res) => {
+        const fetchedNotifs = res.data || [];
+        this.notifications.set(fetchedNotifs);
+        this.isLoading.set(false);
+
+        // Update live unread count
+        const unread = fetchedNotifs.filter((n: AppNotification) => !n.read).length;
+        this.websocketService.liveUnreadCount.set(unread);
+
+        if (idToSelect) {
+          this.openNotificationFromUrl(idToSelect);
+        }
+      },
+      error: () => {
+        toast.error('Failed to load notifications');
+        this.isLoading.set(false);
+      },
+    });
+  }
+
+  openNotificationFromUrl(id: number) {
+    const found = this.notifications().find((n) => Number(n.id) === Number(id));
+    if (found) {
+      this.selectedNotif.set(found);
+
+      if (!found.read) {
+        this.selectNotification(found);
+      }
+    }
+  }
+
   get filteredNotifications() {
-    if (this.activeFilter() === 'Unread') return this.notifications().filter((n) => !n.isRead);
-    if (this.activeFilter() === 'Read') return this.notifications().filter((n) => n.isRead);
+    if (this.activeFilter() === 'Unread') return this.notifications().filter((n) => !n.read);
+    if (this.activeFilter() === 'Read') return this.notifications().filter((n) => n.read);
     return this.notifications();
   }
 
   get unreadCount() {
-    return this.notifications().filter((n) => !n.isRead).length;
+    return this.notifications().filter((n) => !n.read).length;
   }
 
-  // Actions
   setFilter(filter: 'All' | 'Unread' | 'Read') {
     this.activeFilter.set(filter);
-    this.selectedNotif.set(null); // Close the side panel when filter changes
+    this.selectedNotif.set(null);
   }
 
-  selectNotification(notif: NotificationMock) {
+  selectNotification(notif: AppNotification) {
     this.selectedNotif.set(notif);
-    // Mark as read immediately when clicked (later we will call an API here)
-    if (!notif.isRead) {
+
+    if (!notif.read) {
       this.notifications.update((notifs) =>
-        notifs.map((n) => (n.id === notif.id ? { ...n, isRead: true } : n)),
+        notifs.map((n) => (n.id === notif.id ? { ...n, read: true } : n)),
       );
+
+      this.websocketService.liveUnreadCount.update((count) => Math.max(0, count - 1));
+
+      this.notificationService.markAsRead(notif.id).subscribe({
+        error: () => {
+          this.notifications.update((notifs) =>
+            notifs.map((n) => (n.id === notif.id ? { ...n, read: false } : n)),
+          );
+          this.websocketService.liveUnreadCount.update((count) => count + 1);
+        },
+      });
     }
   }
 
   markAllRead() {
-    this.notifications.update((notifs) => notifs.map((n) => ({ ...n, isRead: true })));
+    this.notifications.update((notifs) => notifs.map((n) => ({ ...n, read: true })));
+
+    const previousCount = this.websocketService.liveUnreadCount();
+    this.websocketService.liveUnreadCount.set(0);
+
+    this.notificationService.markAllAsRead().subscribe({
+      next: () => toast.success('All notifications marked as read'),
+      error: () => {
+        toast.error('Failed to mark all as read');
+        this.fetchNotifications();
+        this.websocketService.liveUnreadCount.set(previousCount);
+      },
+    });
   }
 
   getIconProps(type: string) {
-    switch (type) {
-      case 'critical':
+    switch (type?.toUpperCase()) {
+      case 'CRITICAL':
         return {
           icon: this.AlertIcon,
           bgClass: 'bg-red-100 dark:bg-red-900/30',
           textClass: 'text-red-500',
         };
-      case 'calendar':
+      case 'WARNING':
         return {
-          icon: this.CalendarIcon,
-          bgClass: 'bg-sky-100 dark:bg-sky-900/30',
-          textClass: 'text-sky-500',
+          icon: this.AlertIcon,
+          bgClass: 'bg-amber-100 dark:bg-amber-900/30',
+          textClass: 'text-amber-500',
         };
-      case 'pill':
+      case 'SUCCESS':
         return {
           icon: this.PillIcon,
           bgClass: 'bg-emerald-100 dark:bg-emerald-900/30',
           textClass: 'text-emerald-500',
         };
+      case 'INFO':
       default:
         return {
           icon: this.ReceiptIcon,
-          bgClass: 'bg-slate-100 dark:bg-slate-800',
-          textClass: 'text-slate-500',
+          bgClass: 'bg-sky-100 dark:bg-sky-900/30',
+          textClass: 'text-sky-500',
         };
     }
   }

@@ -1,7 +1,6 @@
 <div class="space-y-6">
   <section
-    class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm p-6 animate-in fade-in zoom-in-95 duration-200"
-  >
+    class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm p-6 animate-in fade-in zoom-in-95 duration-200">
     <div class="flex items-start gap-3 mb-6">
       <lucide-icon [img]="bellIcon" class="w-5 h-5 text-sky-500 mt-0.5"></lucide-icon>
       <div>
@@ -15,14 +14,11 @@
     </div>
 
     <div class="space-y-4">
-      <!-- In-App (Locked) -->
+      <!-- In-App (Locked / Required) -->
       <div
-        class="flex items-center justify-between p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20"
-      >
+        class="flex items-center justify-between p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20">
         <div class="flex gap-4 items-center">
-          <div
-            class="size-10 rounded-full bg-sky-100 dark:bg-sky-900/50 flex items-center justify-center text-sky-500"
-          >
+          <div class="size-10 rounded-full bg-sky-100 dark:bg-sky-900/50 flex items-center justify-center text-sky-500">
             <lucide-icon [img]="bellIcon" class="size-5"></lucide-icon>
           </div>
           <div>
@@ -31,12 +27,10 @@
                 In-App Notifications
               </h3>
               <span
-                class="text-[10px] font-bold bg-sky-100 text-sky-600 dark:bg-sky-900/50 dark:text-sky-400 px-2 py-0.5 rounded-full"
-                >REQUIRED</span
-              >
+                class="text-[10px] font-bold bg-sky-100 text-sky-600 dark:bg-sky-900/50 dark:text-sky-400 px-2 py-0.5 rounded-full">REQUIRED</span>
             </div>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Receive real-time alerts inside the portal.
+              Receive real-time alerts inside the portal. Always active.
             </p>
           </div>
         </div>
@@ -45,46 +39,36 @@
         </div>
       </div>
 
-      <!-- SMS -->
+      <!-- SMS (Required / Locked or Togglable) -->
       <div
-        class="flex items-center justify-between p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900"
-      >
+        class="flex items-center justify-between p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20">
         <div class="flex gap-4 items-center">
           <div
-            class="size-10 rounded-full bg-emerald-100 dark:bg-emerald-900/50 flex items-center justify-center text-emerald-500"
-          >
+            class="size-10 rounded-full bg-emerald-100 dark:bg-emerald-900/50 flex items-center justify-center text-emerald-500">
             <lucide-icon [img]="phoneIcon" class="size-5"></lucide-icon>
           </div>
           <div>
-            <h3 class="font-semibold text-slate-800 dark:text-slate-200 text-sm">SMS Messages</h3>
+            <div class="flex items-center gap-2">
+              <h3 class="font-semibold text-slate-800 dark:text-slate-200 text-sm">SMS Messages</h3>
+              <span
+                class="text-[10px] font-bold bg-emerald-100 text-emerald-600 dark:bg-emerald-900/50 dark:text-emerald-400 px-2 py-0.5 rounded-full">REQUIRED</span>
+            </div>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Receive urgent alerts and OTPs on your registered phone number.
+              Urgent medical alerts and security OTPs. Always active.
             </p>
           </div>
         </div>
-        <button
-          (click)="smsEnabled.set(!smsEnabled())"
-          [class.bg-sky-500]="smsEnabled()"
-          [class.bg-slate-200]="!smsEnabled()"
-          [class.dark:bg-slate-700]="!smsEnabled()"
-          class="w-11 h-6 rounded-full relative transition-colors cursor-pointer"
-        >
-          <div
-            class="absolute top-1 w-4 h-4 bg-white rounded-full transition-transform"
-            [class.translate-x-6]="smsEnabled()"
-            [class.translate-x-1]="!smsEnabled()"
-          ></div>
-        </button>
+        <div class="w-11 h-6 bg-sky-500 rounded-full relative opacity-70 cursor-not-allowed">
+          <div class="absolute right-1 top-1 w-4 h-4 bg-white rounded-full"></div>
+        </div>
       </div>
 
-      <!-- Email -->
+      <!-- Email (Togglable with validation) -->
       <div
-        class="flex items-center justify-between p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900"
-      >
+        class="flex items-center justify-between p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
         <div class="flex gap-4 items-center">
           <div
-            class="size-10 rounded-full bg-amber-100 dark:bg-amber-900/50 flex items-center justify-center text-amber-500"
-          >
+            class="size-10 rounded-full bg-amber-100 dark:bg-amber-900/50 flex items-center justify-center text-amber-500">
             <lucide-icon [img]="mailIcon" class="size-5"></lucide-icon>
           </div>
           <div>
@@ -96,29 +80,20 @@
             </p>
           </div>
         </div>
-        <button
-          (click)="emailEnabled.set(!emailEnabled())"
-          [class.bg-sky-500]="emailEnabled()"
-          [class.bg-slate-200]="!emailEnabled()"
-          [class.dark:bg-slate-700]="!emailEnabled()"
-          class="w-11 h-6 rounded-full relative transition-colors cursor-pointer"
-        >
-          <div
-            class="absolute top-1 w-4 h-4 bg-white rounded-full transition-transform"
-            [class.translate-x-6]="emailEnabled()"
-            [class.translate-x-1]="!emailEnabled()"
-          ></div>
+        <button (click)="emailEnabled.set(!emailEnabled())" [class.bg-sky-500]="emailEnabled()"
+          [class.bg-slate-200]="!emailEnabled()" [class.dark:bg-slate-700]="!emailEnabled()"
+          class="w-11 h-6 rounded-full relative transition-colors cursor-pointer">
+          <div class="absolute top-1 w-4 h-4 bg-white rounded-full transition-transform"
+            [class.translate-x-6]="emailEnabled()" [class.translate-x-1]="!emailEnabled()"></div>
         </button>
       </div>
 
-      <!-- WhatsApp -->
+      <!-- WhatsApp (Togglable with validation) -->
       <div
-        class="flex items-center justify-between p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900"
-      >
+        class="flex items-center justify-between p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
         <div class="flex gap-4 items-center">
           <div
-            class="size-10 rounded-full bg-emerald-100 dark:bg-emerald-900/50 flex items-center justify-center text-emerald-600"
-          >
+            class="size-10 rounded-full bg-emerald-100 dark:bg-emerald-900/50 flex items-center justify-center text-emerald-600">
             <lucide-icon [img]="waIcon" class="size-5"></lucide-icon>
           </div>
           <div>
@@ -130,28 +105,18 @@
             </p>
           </div>
         </div>
-        <button
-          (click)="waEnabled.set(!waEnabled())"
-          [class.bg-sky-500]="waEnabled()"
-          [class.bg-slate-200]="!waEnabled()"
-          [class.dark:bg-slate-700]="!waEnabled()"
-          class="w-11 h-6 rounded-full relative transition-colors cursor-pointer"
-        >
-          <div
-            class="absolute top-1 w-4 h-4 bg-white rounded-full transition-transform"
-            [class.translate-x-6]="waEnabled()"
-            [class.translate-x-1]="!waEnabled()"
-          ></div>
+        <button (click)="waEnabled.set(!waEnabled())" [class.bg-sky-500]="waEnabled()"
+          [class.bg-slate-200]="!waEnabled()" [class.dark:bg-slate-700]="!waEnabled()"
+          class="w-11 h-6 rounded-full relative transition-colors cursor-pointer">
+          <div class="absolute top-1 w-4 h-4 bg-white rounded-full transition-transform"
+            [class.translate-x-6]="waEnabled()" [class.translate-x-1]="!waEnabled()"></div>
         </button>
       </div>
     </div>
 
     <div class="mt-6 flex justify-end">
-      <button
-        hlmBtn
-        (click)="savePreferences()"
-        class="bg-sky-500 hover:bg-sky-600 text-white rounded-lg px-6 h-10 shadow-sm transition-colors cursor-pointer"
-      >
+      <button hlmBtn (click)="savePreferences()"
+        class="bg-sky-500 hover:bg-sky-600 text-white rounded-lg px-6 h-10 shadow-sm transition-colors cursor-pointer">
         Save Preferences
       </button>
     </div>
