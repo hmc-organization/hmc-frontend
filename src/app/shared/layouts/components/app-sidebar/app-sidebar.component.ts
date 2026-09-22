@@ -26,7 +26,7 @@ import {
   BedDouble,
 } from 'lucide-angular';
 
-import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
+import { HlmSidebarImports, HlmSidebarService } from '@spartan-ng/helm/sidebar';
 import { NavMainComponent } from '../nav-main/nav-main.component';
 import { NavUserComponent } from '../nav-user/nav-user.component';
 import { AuthService } from '../../../../core/services/auth/auth';
@@ -42,6 +42,7 @@ import { WebsocketService } from '../../../../core/services/websocket/websocket'
 export class AppSidebarComponent {
   public authService = inject(AuthService);
   public websocketService = inject(WebsocketService);
+  public sidebarService = inject(HlmSidebarService);
 
   readonly chevronsIcon = ChevronsUpDown;
 
@@ -92,6 +93,30 @@ export class AppSidebarComponent {
     const badgeStr = unreadCount > 0 ? unreadCount.toString() : undefined;
 
     switch (role) {
+      case 'IT_DEV':
+        return [
+          { title: 'System Monitoring', url: '/system-monitoring', icon: Gauge },
+          { title: 'Security Logs', url: '/security-logs', icon: ShieldCheck },
+          { title: 'AI Module Settings', url: '/ai-settings', icon: Cpu },
+        ];
+      case 'IT_MANAGER':
+        return [
+          { title: 'System Overview', url: '/overview', icon: LayoutDashboard },
+          { title: 'User Management', url: '/users', icon: Users },
+          { title: 'Departments', url: '/departments', icon: Building2 },
+          { title: 'Rooms Management', url: '/rooms', icon: BedDouble },
+          { title: 'Security Logs', url: '/security-logs', icon: ShieldCheck },
+          { title: 'AI Module Settings', url: '/ai-settings', icon: Cpu },
+        ];
+      case 'DIRECTOR':
+        return [
+          { title: 'Overview', url: '/overview', icon: LayoutDashboard },
+          { title: 'Departments', url: '/departments', icon: Building2 },
+          { title: 'Rooms Management', url: '/rooms', icon: BedDouble },
+          { title: 'Staff Management', url: '/staff', icon: Users },
+          { title: 'Statistics', url: '/statistics', icon: Activity },
+          { title: 'Payments', url: '/billing', icon: CreditCard },
+        ];
       case 'DOCTOR':
         return [
           { title: 'My Agenda', url: '/appointments', icon: CalendarDays },

@@ -12,29 +12,23 @@ import {
 } from 'lucide-angular';
 import { HeaderService } from '../../core/services/header/header';
 import { toast } from '@spartan-ng/brain/sonner';
-import { NotificationService } from '../../core/services/notification/notification';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
+import {
+  AppNotification,
+  NotificationService,
+} from '../../core/services/notification/notification';
 import { WebsocketService } from '../../core/services/websocket/websocket';
-
-export interface AppNotification {
-  id: number;
-  title: string;
-  message: string;
-  type: string;
-  read: boolean;
-  createdAt: string;
-  channels?: string[];
-}
 
 @Component({
   selector: 'app-notifications',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule],
+  imports: [CommonModule, LucideAngularModule, HlmSkeletonImports],
   templateUrl: './notifications.html',
 })
 export class NotificationsComponent implements OnInit {
   private headerService = inject(HeaderService);
   private notificationService = inject(NotificationService);
-  private websocketService = inject(WebsocketService);
+  public websocketService = inject(WebsocketService); // Changed to public to listen to live updates
   private route = inject(ActivatedRoute);
   private router = inject(Router);
 
@@ -49,7 +43,7 @@ export class NotificationsComponent implements OnInit {
   // State Signals
   activeFilter = signal<'All' | 'Unread' | 'Read'>('All');
   selectedNotif = signal<AppNotification | null>(null);
-  notifications = signal<AppNotification[]>([]);
+  notifications = this.notificationService.notifications;
   isLoading = signal<boolean>(true);
 
   ngOnInit() {
@@ -59,6 +53,7 @@ export class NotificationsComponent implements OnInit {
       const idFromUrl = params['id'];
       if (idFromUrl) {
         if (this.notifications().length > 0) {
+          this.isLoading.set(false);
           this.openNotificationFromUrl(Number(idFromUrl));
         } else {
           this.fetchNotifications(Number(idFromUrl));
@@ -74,7 +69,7 @@ export class NotificationsComponent implements OnInit {
     this.notificationService.getUserNotifications().subscribe({
       next: (res) => {
         const fetchedNotifs = res.data || [];
-        this.notifications.set(fetchedNotifs);
+        this.notificationService.setNotifications(fetchedNotifs);
         this.isLoading.set(false);
 
         // Update live unread count
@@ -122,17 +117,13 @@ export class NotificationsComponent implements OnInit {
     this.selectedNotif.set(notif);
 
     if (!notif.read) {
-      this.notifications.update((notifs) =>
-        notifs.map((n) => (n.id === notif.id ? { ...n, read: true } : n)),
-      );
+      this.notificationService.setNotificationRead(notif.id, true);
 
       this.websocketService.liveUnreadCount.update((count) => Math.max(0, count - 1));
 
       this.notificationService.markAsRead(notif.id).subscribe({
         error: () => {
-          this.notifications.update((notifs) =>
-            notifs.map((n) => (n.id === notif.id ? { ...n, read: false } : n)),
-          );
+          this.notificationService.setNotificationRead(notif.id, false);
           this.websocketService.liveUnreadCount.update((count) => count + 1);
         },
       });
@@ -140,7 +131,7 @@ export class NotificationsComponent implements OnInit {
   }
 
   markAllRead() {
-    this.notifications.update((notifs) => notifs.map((n) => ({ ...n, read: true })));
+    this.notificationService.setAllNotificationsRead();
 
     const previousCount = this.websocketService.liveUnreadCount();
     this.websocketService.liveUnreadCount.set(0);

@@ -32,7 +32,7 @@
         <hlm-dropdown-menu-group class="max-h-80 overflow-y-auto">
 
             <!-- Loop through notifications -->
-            @for (notif of notifications(); track notif.id) {
+            @for (notif of notifications().slice(0, 5); track notif.id) {
             <button hlmDropdownMenuItem (click)="markAsRead(notif)"
                 class="p-4 flex gap-3 h-auto items-start w-full cursor-pointer focus:bg-slate-50 dark:focus:bg-slate-800/50 rounded-none relative">
 

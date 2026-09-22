@@ -1,7 +1,7 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { LucideAngularModule, ChevronRight } from 'lucide-angular';
-import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
+import { HlmSidebarImports, HlmSidebarService } from '@spartan-ng/helm/sidebar';
 import { HlmCollapsibleImports } from '@spartan-ng/helm/collapsible';
 
 @Component({
@@ -20,5 +20,12 @@ export class NavMainComponent {
   @Input() items: any[] = [];
   @Input() label?: string;
 
+  public sidebarService = inject(HlmSidebarService);
   readonly chevronRightIcon = ChevronRight;
+
+  onItemClick() {
+    if (this.sidebarService.isMobile()) {
+      this.sidebarService.setOpenMobile(false);
+    }
+  }
 }

@@ -14,17 +14,10 @@ import {
 } from 'lucide-angular';
 import { AuthService } from '../../../core/services/auth/auth';
 import { WebsocketService } from '../../../core/services/websocket/websocket';
-import { NotificationService } from '../../../core/services/notification/notification';
-
-export interface AppNotification {
-  id: number;
-  title: string;
-  message: string;
-  type: string;
-  read: boolean;
-  createdAt: string;
-  channels?: string[];
-}
+import {
+  AppNotification,
+  NotificationService,
+} from '../../../core/services/notification/notification';
 
 @Component({
   selector: 'app-notification-dropdown',
@@ -47,7 +40,7 @@ export class NotificationDropdownComponent implements OnInit {
   ReceiptIcon = Receipt;
   CloseIcon = X;
 
-  notifications = signal<AppNotification[]>([]);
+  notifications = this.notificationService.notifications;
 
   ngOnInit() {
     this.fetchNotifications();
@@ -57,9 +50,8 @@ export class NotificationDropdownComponent implements OnInit {
     this.notificationService.getUserNotifications().subscribe({
       next: (res) => {
         const notifs = res.data || [];
-        this.notifications.set(notifs.slice(0, 5));
+        this.notificationService.setNotifications(notifs);
 
-        // Update live unread count dynamically based on fetched data
         const unread = notifs.filter((n: AppNotification) => !n.read).length;
         this.websocketService.liveUnreadCount.set(unread);
       },
@@ -68,9 +60,7 @@ export class NotificationDropdownComponent implements OnInit {
 
   markAsRead(notif: AppNotification) {
     if (!notif.read) {
-      this.notifications.update((notifs) =>
-        notifs.map((n) => (n.id === notif.id ? { ...n, read: true } : n)),
-      );
+      this.notificationService.setNotificationRead(notif.id, true);
       this.websocketService.liveUnreadCount.update((count) => Math.max(0, count - 1));
 
       this.notificationService.markAsRead(notif.id).subscribe({
@@ -82,7 +72,7 @@ export class NotificationDropdownComponent implements OnInit {
   }
 
   markAllAsRead() {
-    this.notifications.update((notifs) => notifs.map((n) => ({ ...n, read: true })));
+    this.notificationService.setAllNotificationsRead();
     this.websocketService.liveUnreadCount.set(0);
 
     this.notificationService.markAllAsRead().subscribe({
