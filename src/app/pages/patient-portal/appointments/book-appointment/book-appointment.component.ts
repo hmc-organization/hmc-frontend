@@ -1,166 +1,280 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';   // ✅ AJOUT 1
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 
 import {
   LucideAngularModule,
+  Sun,
+  Moon,
   CalendarDays,
-  ChevronLeft,
-  ChevronRight,
-  Cpu,
-  Clock3,
-  LockKeyhole,
+  AlertTriangle,
+  ArrowRight,
+  Loader2,
 } from 'lucide-angular';
 
-import { AuthService } from '../../../../core/services/auth/auth';
 import { HeaderService } from '../../../../core/services/header/header';
+import { DepartmentService } from '../../../../core/services/department/department';
+import { DepartmentDTO } from '../../../../core/services/department/department.dto';
 
-interface TimeSlot {
-  time: string;
-  available: boolean;
+interface Doctor {
+  id: number;
+  initials: string;
+  name: string;
+  specialty: string;
+  experience?: string;
+  badge?: string;
+  badgeClass?: string;
+}
+
+interface AppointmentDate {
+  day: string;
+  date: number;
+  month: string;
 }
 
 @Component({
   selector: 'app-book-appointment',
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    RouterLink,
-    LucideAngularModule,
-  ],
+  imports: [CommonModule, FormsModule, LucideAngularModule],
   templateUrl: './book-appointment.component.html',
 })
 export class BookAppointmentComponent implements OnInit {
-  public authService = inject(AuthService);
 
   private headerService = inject(HeaderService);
+  private departmentService = inject(DepartmentService);
+  private cdr = inject(ChangeDetectorRef);   // ✅ AJOUT 2
 
+  // Icons
+  readonly sunIcon = Sun;
+  readonly moonIcon = Moon;
   readonly calendarIcon = CalendarDays;
-  readonly chevronLeftIcon = ChevronLeft;
-  readonly chevronRightIcon = ChevronRight;
-  readonly cpuIcon = Cpu;
-  readonly clockIcon = Clock3;
-  readonly lockIcon = LockKeyhole;
+  readonly alertIcon = AlertTriangle;
+  readonly arrowRightIcon = ArrowRight;
+  readonly loaderIcon = Loader2;
 
-  selectedDate = 15;
+  // ==============================
+  // State
+  // ==============================
 
-  selectedService = '';
+  currentStep = 0;
 
-  selectedDoctor = '';
+  selectedAppointmentType: 'scheduled' | 'urgent' | null = null;
 
+  selectedDepartment: DepartmentDTO | null = null;
+  selectedDoctor: Doctor | null = null;
+
+  selectedDate: AppointmentDate | null = null;
   selectedTime = '';
 
-  reason = '';
+  // ==============================
+  // Departments (depuis le backend)
+  // ==============================
 
-  symptoms = '';
+  departments: DepartmentDTO[] = [];
+  isLoadingDepartments = false;
+  departmentsError: string | null = null;
 
-  readonly services = [
-    'Cardiology',
-    'General Practice',
-    'Neurology',
-    'Dermatology',
-    'Pediatrics',
+  // ==============================
+  // Doctors (statique pour l'instant)
+  // ==============================
+
+  doctors: Doctor[] = [
+    {
+      id: 1,
+      initials: 'SJ',
+      name: 'Dr. Sarah Jenkins',
+      specialty: 'Interventional cardiology',
+      experience: '18 yrs',
+      badge: 'CHIEF DE SERVICE',
+      badgeClass: 'blue',
+    },
+    {
+      id: 2,
+      initials: 'AS',
+      name: 'Dr. Alan Smith',
+      specialty: 'Heart-failure clinic',
+      experience: '12 yrs',
+      badge: 'PROF. AGREGE',
+      badgeClass: 'blue',
+    },
+    {
+      id: 3,
+      initials: 'EC',
+      name: 'Dr. Elena Costa',
+      specialty: 'General cardiology',
+      badge: 'RESIDENT',
+      badgeClass: 'orange',
+    },
   ];
 
-  readonly doctors = [
-    'Dr. Jenkins',
-    'Dr. Smith',
-    'Dr. Patel',
-    'Dr. Sarah Jenkins',
+  dates: AppointmentDate[] = [
+    { day: 'MON', date: 12, month: 'Oct' },
+    { day: 'TUE', date: 13, month: 'Oct' },
+    { day: 'WED', date: 14, month: 'Oct' },
+    { day: 'THU', date: 15, month: 'Oct' },
+    { day: 'FRI', date: 16, month: 'Oct' },
+    { day: 'MON', date: 19, month: 'Oct' },
+    { day: 'TUE', date: 20, month: 'Oct' },
   ];
 
-  readonly timeSlots: TimeSlot[] = [
-    { time: '09:00 AM', available: true },
-    { time: '09:30 AM', available: true },
-    { time: '10:00 AM', available: false },
-    { time: '11:00 AM', available: true },
-    { time: '02:00 PM', available: true },
-    { time: '03:30 PM', available: false },
-    { time: '04:00 PM', available: true },
-    { time: '05:00 PM', available: true },
+  timeSlots = [
+    '08:30', '09:00', '09:30', '10:00', '10:30', '11:00',
+    '11:30', '14:00', '14:30', '15:00', '15:30', '16:00',
   ];
 
-  readonly calendarWeeks = [
-    [
-      { day: 1, available: true },
-      { day: 2, available: true },
-      { day: 3, available: true },
-      { day: 4, available: true },
-      { day: 5, available: false },
-      { day: 6, available: false },
-      { day: 7, available: true },
-    ],
-    [
-      { day: 8, available: true },
-      { day: 9, available: true },
-      { day: 10, available: true },
-      { day: 11, available: true },
-      { day: 12, available: false },
-      { day: 13, available: false },
-      { day: 14, available: true },
-    ],
-    [
-      { day: 15, available: true },
-      { day: 16, available: true },
-      { day: 17, available: true },
-      { day: 18, available: true },
-      { day: 19, available: false },
-      { day: 20, available: false },
-      { day: 21, available: true },
-    ],
-    [
-      { day: 22, available: true },
-      { day: 23, available: true },
-      { day: 24, available: true },
-      { day: 25, available: true },
-      { day: 26, available: true },
-      { day: 27, available: true },
-      { day: 28, available: true },
-    ],
-    [
-      { day: 29, available: true },
-      { day: 30, available: true },
-      { day: 31, available: true },
-      { day: null, available: false },
-      { day: null, available: false },
-      { day: null, available: false },
-      { day: null, available: false },
-    ],
-  ];
+  // ==============================
+  // Dark mode
+  // ==============================
+
+  get isDark(): boolean {
+    return document.documentElement.classList.contains('dark');
+  }
+
+  toggleDarkMode(): void {
+    const isDark = document.documentElement.classList.toggle('dark');
+    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+  }
+
+  // ==============================
+  // Getter
+  // ==============================
+
+  get availableDoctors(): Doctor[] {
+    if (!this.selectedDepartment) return [];
+
+    const deptName = this.selectedDepartment.name?.toLowerCase() ?? '';
+
+    if (deptName === 'cardiology') {
+      return this.doctors;
+    }
+
+    return [
+      {
+        id: 10,
+        initials: 'DR',
+        name: 'Dr. Daniel Roberts',
+        specialty: `${this.selectedDepartment.name} specialist`,
+        experience: '10 yrs',
+        badge: 'SPECIALIST',
+        badgeClass: 'blue',
+      },
+      {
+        id: 11,
+        initials: 'LM',
+        name: 'Dr. Laura Martin',
+        specialty: `General ${this.selectedDepartment.name}`,
+        experience: '8 yrs',
+        badge: 'SPECIALIST',
+        badgeClass: 'blue',
+      },
+    ];
+  }
+
+  // ==============================
+  // Lifecycle
+  // ==============================
 
   ngOnInit(): void {
     this.headerService.setHeader(
       'Book Appointment',
       'AI evaluates your symptoms to prioritize care'
     );
+
+    this.loadDepartments();
   }
 
-  selectDate(day: number | null): void {
-    if (day === null) {
-      return;
+  // ==============================
+  // Charger les départements
+  // ==============================
+
+  loadDepartments(): void {
+    this.isLoadingDepartments = true;
+    this.departmentsError = null;
+    this.cdr.detectChanges();   // ✅ AJOUT 3 : force l'UI à montrer le loader
+
+    this.departmentService
+      .getDepartments(0, 100, '', 'ACTIVE')
+      .subscribe({
+        next: (response) => {
+          this.departments = response.data?.items ?? [];
+          this.isLoadingDepartments = false;
+          this.departmentsError = null;
+
+          console.log('✅ Departments loaded:', this.departments);
+
+          // ✅ AJOUT 4 : force la mise à jour de l'UI
+          this.cdr.detectChanges();
+        },
+        error: (err) => {
+          console.error('❌ Erreur chargement départements:', err);
+          this.departmentsError = 'Impossible de charger les départements';
+          this.isLoadingDepartments = false;
+
+          // ✅ AJOUT 5 : force la mise à jour de l'UI
+          this.cdr.detectChanges();
+        },
+      });
+  }
+
+  // ==============================
+  // Actions
+  // ==============================
+
+  selectAppointment(type: 'scheduled' | 'urgent'): void {
+    this.selectedAppointmentType = type;
+
+    if (type === 'scheduled') {
+      this.currentStep = 1;
+      this.selectedDepartment = null;
+      this.selectedDoctor = null;
+      this.selectedDate = null;
+      this.selectedTime = '';
     }
-
-    this.selectedDate = day;
   }
 
-  selectTime(slot: TimeSlot): void {
-    if (!slot.available) {
-      return;
-    }
-
-    this.selectedTime = slot.time;
+  onDepartmentChange(dept: DepartmentDTO): void {
+    this.selectedDepartment = dept;
+    this.selectedDoctor = null;
+    this.selectedDate = null;
+    this.selectedTime = '';
   }
 
-  submitAppointment(): void {
-    console.log('Appointment submitted:', {
-      service: this.selectedService,
-      doctor: this.selectedDoctor,
-      date: this.selectedDate,
-      time: this.selectedTime,
-      reason: this.reason,
-      symptoms: this.symptoms,
-    });
+  selectDoctor(doctor: Doctor): void {
+    this.selectedDoctor = doctor;
+    this.selectedDate = null;
+    this.selectedTime = '';
+  }
+
+  canGoToDateTime(): boolean {
+    return !!this.selectedDepartment && !!this.selectedDoctor;
+  }
+
+  goToDateTime(): void {
+    if (!this.canGoToDateTime()) return;
+    this.currentStep = 2;
+  }
+
+  selectDate(date: AppointmentDate): void {
+    this.selectedDate = date;
+    this.selectedTime = '';
+  }
+
+  selectTime(time: string): void {
+    this.selectedTime = time;
+  }
+
+  goToSummary(): void {
+    if (!this.selectedDate || !this.selectedTime) return;
+    this.currentStep = 3;
+  }
+
+  goBack(): void {
+    if (this.currentStep === 1) this.currentStep = 0;
+    else if (this.currentStep === 2) this.currentStep = 1;
+    else if (this.currentStep === 3) this.currentStep = 2;
+  }
+
+  canGoToSummary(): boolean {
+    return !!this.selectedDate && !!this.selectedTime;
   }
 }

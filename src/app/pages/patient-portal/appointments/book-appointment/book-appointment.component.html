@@ -1,193 +1,587 @@
-<div class="w-full min-h-full bg-slate-50 dark:bg-[#0f172a] p-6 md:p-8 transition-colors duration-300">
-  <div class="grid grid-cols-1 xl:grid-cols-[1.7fr_1fr] gap-6">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm p-6">
-      <div class="mb-7">
-        <h2 class="text-base font-semibold text-slate-900 dark:text-white">Appointment details</h2>
-        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Tell us who you'd like to see and what's going on.
+<div class="min-h-screen bg-[#f4f7fb] dark:bg-[#0f172a] text-[#0f172a] dark:text-slate-100 transition-colors">
+
+  <main class="px-5 pb-16 pt-[34px] md:px-8">
+
+    <!-- =================================================== -->
+    <!-- STEP 0 : CHOOSE APPOINTMENT TYPE -->
+    <!-- =================================================== -->
+
+    <ng-container *ngIf="currentStep === 0">
+
+      <section class="mx-auto max-w-[680px] text-center">
+
+        <h2 class="text-[20px] font-bold tracking-[-0.3px] text-[#101827] dark:text-white">
+          Book an Appointment
+        </h2>
+
+        <p class="mt-2 text-[14px] leading-5 text-[#66809f] dark:text-slate-400">
+          Select the type of visit that best matches your situation.
         </p>
+
+      </section>
+
+      <section class="mx-auto mt-[26px] grid max-w-[668px] grid-cols-1 gap-3.5 sm:grid-cols-2">
+
+        <!-- Scheduled -->
+        <button
+          type="button"
+          (click)="selectAppointment('scheduled')"
+          class="group relative min-h-[248px] rounded-[16px]
+                 border border-[#d6e1ee] dark:border-slate-800
+                 bg-white dark:bg-slate-900 p-6 text-left
+                 shadow-[0_1px_2px_rgba(15,23,42,0.02)]
+                 transition-all duration-200
+                 hover:-translate-y-0.5
+                 hover:border-[#bcd0e5] dark:hover:border-slate-700
+                 hover:shadow-[0_8px_25px_rgba(15,23,42,0.06)]">
+
+          <span class="absolute right-5 top-5 text-[#70839b] dark:text-slate-500
+                       transition-transform duration-200 group-hover:translate-x-1">
+            →
+          </span>
+
+          <div class="flex h-[48px] w-[48px] items-center justify-center rounded-[12px]
+                      bg-[#dff7f0] dark:bg-emerald-500/10 text-[#12b981]">
+
+            <svg width="25" height="25" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="1.8">
+              <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+              <path d="M16 3v4M8 3v4M3 10h18"></path>
+              <path d="M8 14h2M14 14h2M8 17h2M14 17h2"></path>
+            </svg>
+
+          </div>
+
+          <div class="mt-[18px] pr-5">
+
+            <h3 class="text-[17px] font-bold tracking-[-0.2px]
+                       text-[#101827] dark:text-white">
+              Scheduled Visit
+            </h3>
+
+            <p class="mt-2 text-[14px] leading-[23px]
+                      text-[#5f7897] dark:text-slate-400">
+              Routine visit or follow-up. Choose your department,
+              pick a doctor, and select an available date and time directly.
+            </p>
+
+          </div><br>
+
+          <div class="absolute bottom-[23px] left-6 flex items-center gap-2
+                      text-[13px] font-semibold text-[#10b981]">
+            📅 <span>Choose your own doctor &amp; slot</span>
+          </div>
+
+        </button>
+
+        <!-- Urgent -->
+        <button
+          type="button"
+          (click)="selectAppointment('urgent')"
+          class="group relative min-h-[248px] rounded-[16px]
+                 border border-[#d6e1ee] dark:border-slate-800
+                 bg-white dark:bg-slate-900 p-6 text-left
+                 shadow-[0_1px_2px_rgba(15,23,42,0.02)]
+                 transition-all duration-200
+                 hover:-translate-y-0.5
+                 hover:border-[#bcd0e5] dark:hover:border-slate-700
+                 hover:shadow-[0_8px_25px_rgba(15,23,42,0.06)]">
+
+          <span class="absolute right-5 top-5 text-[#70839b] dark:text-slate-500">→</span>
+
+          <div class="flex h-[48px] w-[48px] items-center justify-center rounded-[12px]
+                      bg-[#fde8e8] dark:bg-red-500/10 text-[#ef4444]">
+            ⚠
+          </div>
+
+          <div class="mt-[18px] pr-5">
+
+            <h3 class="text-[17px] font-bold tracking-[-0.2px]
+                       text-[#101827] dark:text-white">
+              Urgent Care
+            </h3>
+
+            <p class="mt-2 text-[14px] leading-[23px]
+                      text-[#5f7897] dark:text-slate-400">
+              Acute or unexpected symptoms requiring prompt attention.
+              Describe your case and our AI triage will evaluate it immediately.
+            </p>
+
+          </div><br>
+
+          <div class="absolute bottom-[23px] left-6 flex items-center gap-2
+                      text-[13px] font-medium text-[#ef3030]">
+            <span>〽</span> <span>AI-assisted priority triage</span>
+          </div>
+
+        </button>
+
+      </section>
+
+    </ng-container>
+
+    <!-- =================================================== -->
+    <!-- STEP INDICATOR -->
+    <!-- =================================================== -->
+
+    <div *ngIf="currentStep >= 1"
+         class="mx-auto mb-[22px] flex max-w-[680px] flex-col items-center">
+
+      <div class="flex items-center">
+
+        <!-- Step 1 -->
+        <div class="flex h-8 w-8 items-center justify-center rounded-full border-2"
+             [ngClass]="currentStep >= 1
+               ? 'border-[#0ea5e9] bg-[#e0f5ff] dark:bg-sky-500/10 text-[#0ea5e9]'
+               : 'border-[#dce5ef] dark:border-slate-700 text-[#66809f] dark:text-slate-400'">
+          <span *ngIf="currentStep <= 1">1</span>
+          <span *ngIf="currentStep > 1">✓</span>
+        </div>
+
+        <!-- Line -->
+        <div class="h-[2px] w-10"
+             [ngClass]="currentStep >= 2
+               ? 'bg-[#0ea5e9]'
+               : 'bg-[#dce5ef] dark:bg-slate-700'"></div>
+
+        <!-- Step 2 -->
+        <div class="flex h-8 w-8 items-center justify-center rounded-full border-2"
+             [ngClass]="currentStep >= 2
+               ? 'border-[#0ea5e9] bg-[#e0f5ff] dark:bg-sky-500/10 text-[#0ea5e9]'
+               : 'border-[#dce5ef] dark:border-slate-700 text-[#66809f] dark:text-slate-400'">
+          2
+        </div>
+
+        <!-- Line -->
+        <div class="h-[2px] w-10"
+             [ngClass]="currentStep >= 3
+               ? 'bg-[#0ea5e9]'
+               : 'bg-[#dce5ef] dark:bg-slate-700'"></div>
+
+        <!-- Step 3 -->
+        <div class="flex h-8 w-8 items-center justify-center rounded-full border-2"
+             [ngClass]="currentStep >= 3
+               ? 'border-[#0ea5e9] bg-[#e0f5ff] dark:bg-sky-500/10 text-[#0ea5e9]'
+               : 'border-[#dce5ef] dark:border-slate-700 text-[#66809f] dark:text-slate-400'">
+          3
+        </div>
+
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <label for="service" class="block text-sm font-medium text-slate-900 dark:text-white mb-2">Select Service /
-            Department</label>
-          <select id="service" [(ngModel)]="selectedService"
-            class="w-full h-10 px-4 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-900 dark:text-white outline-none cursor-pointer focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500">
-            <option value="" disabled class="text-slate-400 cursor-not-allowed">Select service...</option>
-            @for (service of services; track service) {
-            <option [value]="service" class="cursor-pointer">{{ service }}</option>
-            }
-          </select>
+      <div class="mt-5 text-[12px] font-medium uppercase tracking-[0.5px]
+                  text-[#53708f] dark:text-slate-400">
+
+        <span *ngIf="currentStep === 1">Step 1 · Department &amp; Doctor</span>
+        <span *ngIf="currentStep === 2">Step 2 · Date &amp; Time</span>
+        <span *ngIf="currentStep === 3">Step 3 · Review</span>
+
+      </div>
+
+    </div>
+
+    <!-- =================================================== -->
+    <!-- STEP 1 : DEPARTMENT & DOCTOR -->
+    <!-- =================================================== -->
+
+    <section *ngIf="currentStep === 1"
+             class="mx-auto max-w-[672px] rounded-[14px]
+                    border border-[#d6e1ee] dark:border-slate-800
+                    bg-white dark:bg-slate-900 p-6
+                    shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+
+      <div class="flex items-start gap-3">
+
+        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px]
+                    bg-[#dff7f0] dark:bg-emerald-500/10 text-[#10b981]">
+          🏥
         </div>
 
         <div>
-          <label for="doctor" class="block text-sm font-medium text-slate-900 dark:text-white mb-2">Select
-            Doctor</label>
-          <select id="doctor" [(ngModel)]="selectedDoctor"
-            class="w-full h-10 px-4 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-900 dark:text-white outline-none cursor-pointer focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500">
-            <option value="" disabled class="text-slate-400 cursor-not-allowed">Select doctor...</option>
-            @for (doctor of doctors; track doctor) {
-            <option [value]="doctor" class="cursor-pointer">{{ doctor }}</option>
-            }
-          </select>
+
+          <h2 class="text-[16px] font-bold text-[#101827] dark:text-white">
+            Department &amp; Doctor
+          </h2>
+
+          <p class="text-[13px] text-[#66809f] dark:text-slate-400">
+            Select a department, then choose the doctor you'd like to see.
+          </p>
+
         </div>
+
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-9">
-        <div>
-          <label class="block text-sm font-medium text-slate-900 dark:text-white mb-2">Preferred Date</label>
-          <div class="border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 rounded-xl p-3">
-            <div class="flex items-center justify-between px-1 mb-3">
-              <button type="button"
-                class="h-7 w-7 flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer transition-colors">
-                <lucide-icon [img]="chevronLeftIcon" class="size-4"></lucide-icon>
-              </button>
-              <span class="text-sm font-medium text-slate-900 dark:text-white">October 2026</span>
-              <button type="button"
-                class="h-7 w-7 flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer transition-colors">
-                <lucide-icon [img]="chevronRightIcon" class="size-4"></lucide-icon>
-              </button>
+      <!-- =================================================== -->
+      <!-- Department -->
+      <!-- =================================================== -->
+      <div class="mt-7">
+
+        <label class="mb-1.5 block text-[13px] font-medium
+                      text-[#101827] dark:text-slate-200">
+          Department / Service
+        </label>
+
+        <!-- Loading -->
+        <div *ngIf="isLoadingDepartments"
+             class="flex items-center gap-2 h-[41px] px-4 rounded-[9px]
+                    border border-[#d7e2ed] dark:border-slate-700
+                    bg-white dark:bg-slate-800 text-[13px]
+                    text-[#66809f] dark:text-slate-400">
+          <lucide-icon [img]="loaderIcon" class="w-4 h-4 animate-spin"></lucide-icon>
+          <span>Loading departments...</span>
+        </div>
+
+        <!-- Error -->
+        <div *ngIf="!isLoadingDepartments && departmentsError"
+             class="flex items-center justify-between h-[41px] px-4 rounded-[9px]
+                    border border-red-300 dark:border-red-800
+                    bg-red-50 dark:bg-red-900/20 text-[13px]
+                    text-red-600 dark:text-red-400">
+          <span>{{ departmentsError }}</span>
+          <button
+            type="button"
+            (click)="loadDepartments()"
+            class="text-[12px] font-medium underline hover:no-underline">
+            Retry
+          </button>
+        </div>
+
+        <!-- Select -->
+        <select
+          *ngIf="!isLoadingDepartments && !departmentsError"
+          [ngModel]="selectedDepartment"
+          (ngModelChange)="onDepartmentChange($event)"
+          class="h-[41px] w-full rounded-[9px]
+                 border border-[#d7e2ed] dark:border-slate-700
+                 bg-white dark:bg-slate-800
+                 px-4 text-[14px]
+                 text-[#172235] dark:text-slate-200
+                 outline-none
+                 focus:border-[#0ea5e9] focus:ring-2 focus:ring-[#0ea5e9]/10">
+
+          <option [ngValue]="null">Select department...</option>
+
+          <option *ngFor="let department of departments" [ngValue]="department">
+            {{ department.name }}
+          </option>
+
+        </select>
+
+        <!-- Empty state -->
+        <div *ngIf="!isLoadingDepartments && !departmentsError && departments.length === 0"
+             class="mt-2 text-[12px] text-[#66809f] dark:text-slate-400">
+          Aucun département disponible
+        </div>
+
+      </div>
+
+      <!-- =================================================== -->
+      <!-- Available doctors -->
+      <!-- =================================================== -->
+      <div *ngIf="selectedDepartment" class="mt-5">
+
+        <div class="mb-2 flex items-center justify-between">
+
+          <h3 class="text-[13px] font-medium text-[#101827] dark:text-slate-200">
+            Available Doctors
+          </h3>
+
+          <span class="text-[12px] text-[#66809f] dark:text-slate-400">
+            {{ availableDoctors.length }} in {{ selectedDepartment.name }}
+          </span>
+
+        </div>
+
+        <div class="overflow-hidden rounded-[12px]
+                    border border-[#d7e2ed] dark:border-slate-700">
+
+          <button *ngFor="let doctor of availableDoctors; let last = last"
+                  type="button"
+                  (click)="selectDoctor(doctor)"
+                  class="flex w-full items-center gap-3 px-4 py-3 text-left transition
+                         hover:bg-[#f6faff] dark:hover:bg-slate-800/60"
+                  [ngClass]="{
+                    'bg-[#edf8ff] dark:bg-sky-500/10': selectedDoctor?.id === doctor.id,
+                    'border-b border-[#e3eaf2] dark:border-slate-700': !last
+                  }">
+
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full
+                        bg-[#edf3f8] dark:bg-slate-800 text-[11px] font-semibold
+                        text-[#60758f] dark:text-slate-300">
+              {{ doctor.initials }}
             </div>
 
-            <div class="grid grid-cols-7 text-center mb-2">
-              @for (day of ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']; track day) {
-              <span class="text-[11px] text-slate-500 dark:text-slate-400 py-1">{{ day }}</span>
-              }
-            </div>
+            <div class="min-w-0 flex-1">
 
-            <div class="space-y-1">
-              @for (week of calendarWeeks; track $index) {
-              <div class="grid grid-cols-7 gap-1">
-                @for (cell of week; track $index) {
-                @if (cell.day !== null) {
-                <button type="button" (click)="selectDate(cell.day)" [disabled]="!cell.available"
-                  [class.bg-sky-500]="selectedDate === cell.day" [class.text-white]="selectedDate === cell.day"
-                  [class.hover:bg-sky-100]="cell.available && selectedDate !== cell.day"
-                  [class.text-slate-300]="!cell.available"
-                  [class.text-slate-700]="cell.available && selectedDate !== cell.day"
-                  [class.cursor-pointer]="cell.available" [class.cursor-not-allowed]="!cell.available"
-                  class="h-8 rounded-md text-xs transition-colors dark:text-slate-200">
-                  {{ cell.day }}
-                </button>
-                } @else {
-                <div class="h-8"></div>
-                }
-                }
+              <div class="flex flex-wrap items-center gap-2">
+
+                <span class="text-[14px] font-semibold
+                             text-[#172235] dark:text-white">
+                  {{ doctor.name }}
+                </span>
+
+                <span *ngIf="doctor.badge"
+                      class="rounded-full border px-2 py-[2px] text-[9px] font-semibold"
+                      [ngClass]="doctor.badgeClass === 'orange'
+                        ? 'border-[#f5c26b] bg-[#fff6df] dark:bg-orange-500/10 text-[#f59e0b]'
+                        : 'border-[#8fd1ff] bg-[#e7f5ff] dark:bg-sky-500/10 text-[#1595cf]'">
+                  {{ doctor.badge }}
+                </span>
+
               </div>
-              }
+
+              <p class="mt-0.5 text-[12px] text-[#66809f] dark:text-slate-400">
+                {{ doctor.specialty }}
+                <span *ngIf="doctor.experience">· {{ doctor.experience }}</span>
+              </p>
+
             </div>
-          </div>
+
+            <div *ngIf="selectedDoctor?.id === doctor.id"
+                 class="flex h-6 w-6 items-center justify-center rounded-full
+                        bg-[#0ea5e9] text-white">
+              ✓
+            </div>
+
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- =================================================== -->
+      <!-- Buttons -->
+      <!-- =================================================== -->
+      <div class="mt-7 flex items-center justify-between">
+
+        <button type="button" (click)="goBack()"
+                class="flex h-9 items-center gap-2 rounded-[8px]
+                       border border-[#dce5ef] dark:border-slate-700
+                       bg-white dark:bg-slate-800 px-4 text-[13px]
+                       font-medium text-[#172235] dark:text-slate-200
+                       hover:bg-[#f6f8fb] dark:hover:bg-slate-700">
+          ← Back
+        </button>
+
+        <button type="button" (click)="goToDateTime()"
+                [disabled]="!canGoToDateTime()"
+                class="flex h-9 items-center gap-2 rounded-[8px]
+                       px-4 text-[13px] font-semibold text-white transition"
+                [ngClass]="canGoToDateTime()
+                  ? 'bg-[#78c9eb] hover:bg-[#5dbbe4] cursor-pointer'
+                  : 'bg-[#9bd5ed] opacity-70 cursor-not-allowed'">
+          Date &amp; Time →
+        </button>
+
+      </div>
+
+    </section>
+
+    <!-- =================================================== -->
+    <!-- STEP 2 : DATE & TIME -->
+    <!-- =================================================== -->
+
+    <section *ngIf="currentStep === 2"
+             class="mx-auto max-w-[672px] rounded-[14px]
+                    border border-[#d6e1ee] dark:border-slate-800
+                    bg-white dark:bg-slate-900 p-6
+                    shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+
+      <div class="flex items-start gap-3">
+
+        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px]
+                    bg-[#dff7f0] dark:bg-emerald-500/10 text-[#10b981]">
+          📅
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-slate-900 dark:text-white mb-2">Available Time Slots</label>
-          <div class="grid grid-cols-2 gap-2">
-            @for (slot of timeSlots; track slot.time) {
-            <button type="button" (click)="selectTime(slot)" [disabled]="!slot.available"
-              [class.bg-sky-500]="selectedTime === slot.time" [class.text-white]="selectedTime === slot.time"
-              [class.border-sky-500]="selectedTime === slot.time" [class.text-slate-300]="!slot.available"
-              [class.bg-slate-50]="!slot.available" [class.cursor-pointer]="slot.available"
-              [class.cursor-not-allowed]="!slot.available"
-              class="h-10 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm transition-colors hover:border-sky-400">
-              {{ slot.time }}
-            </button>
-            }
-          </div>
+
+          <h2 class="text-[16px] font-bold text-[#101827] dark:text-white">
+            Date &amp; Time
+          </h2>
+
+          <!-- ✅ CORRIGÉ : selectedDepartment?.name -->
+          <p class="text-[13px] text-[#66809f] dark:text-slate-400">
+            {{ selectedDoctor?.name }} · {{ selectedDepartment?.name }}
+          </p>
+
         </div>
+
       </div>
 
-      <div class="mt-7">
-        <label for="reason" class="block text-sm font-medium text-slate-900 dark:text-white mb-2">Reason for
-          Visit</label>
-        <input id="reason" type="text" [(ngModel)]="reason" placeholder="e.g. Routine check-up, Severe Chest Pain"
-          class="w-full h-10 px-4 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 outline-none cursor-text focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500" />
-      </div>
+      <!-- Selected doctor -->
+      <div class="mt-5 flex items-center gap-3 rounded-[12px]
+                  border border-[#dce5ef] dark:border-slate-700
+                  bg-[#f8fafd] dark:bg-slate-800 px-4 py-3">
 
-      <div class="mt-7">
-        <label for="symptoms" class="block text-sm font-medium text-slate-900 dark:text-white mb-2">Describe your
-          symptoms</label>
-        <textarea id="symptoms" [(ngModel)]="symptoms" rows="5"
-          placeholder="e.g. Severe chest pain and shortness of breath for the last 2 hours..."
-          class="w-full px-4 py-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 resize-none outline-none cursor-text focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500"></textarea>
-      </div>
-
-      <div
-        class="mt-2 flex items-center gap-2 px-3 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60">
-        <lucide-icon [img]="lockIcon" class="size-4 text-sky-500 shrink-0"></lucide-icon>
-        <p class="text-xs text-slate-500 dark:text-slate-400">
-          <span class="font-medium text-sky-600 dark:text-sky-400">AI Triage Engine Active:</span> Your clinical
-          priority is evaluated based on this description. (Medical history will be auto-attached.)
-        </p>
-      </div>
-
-      <div class="flex justify-end items-center gap-2 mt-7">
-        <button type="button" routerLink="/patient-portal/appointments"
-          class="h-10 px-5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer transition-colors">
-          Cancel
-        </button>
-        <button type="button" (click)="submitAppointment()"
-          class="h-10 px-5 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-sm font-semibold cursor-pointer transition-colors">
-          Submit & request appointment
-        </button>
-      </div>
-    </div>
-
-    <div class="space-y-6">
-      <div class="rounded-xl border border-sky-200 dark:border-sky-900 bg-sky-50 dark:bg-sky-950/30 p-6">
-        <div class="flex items-center gap-2">
-          <div class="h-8 w-8 rounded-lg bg-sky-100 dark:bg-sky-900/50 flex items-center justify-center">
-            <lucide-icon [img]="cpuIcon" class="size-4 text-sky-500"></lucide-icon>
-          </div>
-          <h2 class="text-base font-semibold text-slate-900 dark:text-white">AI triage</h2>
+        <div class="flex h-9 w-9 items-center justify-center rounded-full
+                    bg-[#dceef8] dark:bg-slate-700 text-[11px] font-semibold
+                    text-[#60758f] dark:text-slate-300">
+          {{ selectedDoctor?.initials }}
         </div>
-        <p class="text-sm leading-5 text-slate-500 dark:text-slate-400 mt-5">
-          Once submitted, our engine reads your symptoms and assigns an urgency score so critical cases are seen first.
-        </p>
-        <div
-          class="mt-5 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-lg px-3 py-3 flex items-center justify-between">
+
+        <div>
+
           <div class="flex items-center gap-2">
-            <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
-            <span class="text-sm font-medium text-slate-900 dark:text-white">Module active</span>
+
+            <span class="text-[14px] font-semibold
+                         text-[#172235] dark:text-white">
+              {{ selectedDoctor?.name }}
+            </span>
+
+            <span *ngIf="selectedDoctor?.badge"
+                  class="rounded-full border border-[#8fd1ff] dark:border-sky-700
+                         bg-[#e7f5ff] dark:bg-sky-500/10 px-2 py-[2px] text-[9px]
+                         font-semibold text-[#1595cf] dark:text-sky-400">
+              {{ selectedDoctor?.badge }}
+            </span>
+
           </div>
-          <span class="text-xs text-slate-500 dark:text-slate-400">~2.4s</span>
+
         </div>
+
       </div>
 
-      <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
-        <h2 class="text-base font-semibold text-slate-900 dark:text-white">What to expect</h2>
-        <div class="mt-5 space-y-5">
-          <div class="flex gap-3">
-            <div
-              class="h-7 w-7 rounded-full bg-sky-50 dark:bg-sky-900/40 text-sky-500 flex items-center justify-center text-xs font-semibold shrink-0">
-              1</div>
-            <div>
-              <p class="text-sm font-medium text-slate-900 dark:text-white">Select Service & Time</p>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Choose the right department and an available
-                slot.</p>
-            </div>
-          </div>
-          <div class="flex gap-3">
-            <div
-              class="h-7 w-7 rounded-full bg-sky-50 dark:bg-sky-900/40 text-sky-500 flex items-center justify-center text-xs font-semibold shrink-0">
-              2</div>
-            <div>
-              <p class="text-sm font-medium text-slate-900 dark:text-white">Detail your symptoms</p>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Provide details for the AI to analyze your
-                case.</p>
-            </div>
-          </div>
-          <div class="flex gap-3">
-            <div
-              class="h-7 w-7 rounded-full bg-sky-50 dark:bg-sky-900/40 text-sky-500 flex items-center justify-center text-xs font-semibold shrink-0">
-              3</div>
-            <div>
-              <p class="text-sm font-medium text-slate-900 dark:text-white">Get Instant Priority</p>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Receive your confirmation and clinical
-                urgency score.</p>
-            </div>
-          </div>
+      <!-- Dates -->
+      <div class="mt-6">
+
+        <label class="mb-2 block text-[13px] font-medium
+                      text-[#101827] dark:text-slate-200">
+          Pick a date
+        </label>
+
+        <div class="flex gap-2 overflow-x-auto pb-1">
+
+          <button *ngFor="let date of dates"
+                  type="button"
+                  (click)="selectDate(date)"
+                  class="flex h-[86px] min-w-[64px] flex-col items-center
+                         justify-center rounded-[11px] border transition"
+                  [ngClass]="selectedDate?.date === date.date
+                    ? 'border-[#0ea5e9] bg-[#e9f8ff] dark:bg-sky-500/10 text-[#0ea5e9] shadow-[0_0_0_2px_rgba(14,165,233,0.08)]'
+                    : 'border-[#d7e2ed] dark:border-slate-700 bg-white dark:bg-slate-800 text-[#172235] dark:text-slate-200 hover:border-[#9fcfe7]'">
+
+            <span class="text-[10px] font-medium uppercase">{{ date.day }}</span>
+
+            <span class="mt-1 text-[19px] font-bold">{{ date.date }}</span>
+
+            <span class="mt-0.5 text-[10px]"
+                  [ngClass]="selectedDate?.date === date.date
+                    ? 'text-[#1595cf] dark:text-sky-400'
+                    : 'text-[#66809f] dark:text-slate-400'">
+              {{ date.month }}
+            </span>
+
+          </button>
+
         </div>
+
       </div>
-    </div>
-  </div>
+
+      <!-- Time slots -->
+      <div *ngIf="selectedDate" class="mt-6">
+
+        <label class="mb-2 block text-[13px] font-medium
+                      text-[#101827] dark:text-slate-200">
+          Available time
+        </label>
+
+        <div class="grid grid-cols-3 gap-2 sm:grid-cols-4">
+
+          <button *ngFor="let time of timeSlots"
+                  type="button"
+                  (click)="selectTime(time)"
+                  class="h-10 rounded-[8px] border text-[13px] font-medium transition"
+                  [ngClass]="selectedTime === time
+                    ? 'border-[#0ea5e9] bg-[#e7f7ff] dark:bg-sky-500/10 text-[#0284c7] dark:text-sky-400'
+                    : 'border-[#d7e2ed] dark:border-slate-700 bg-white dark:bg-slate-800 text-[#334155] dark:text-slate-200 hover:border-[#9fcfe7]'">
+            {{ time }}
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <div class="mt-7 flex items-center justify-between">
+
+        <button type="button" (click)="goBack()"
+                class="flex h-9 items-center gap-2 rounded-[8px]
+                       border border-[#dce5ef] dark:border-slate-700
+                       bg-white dark:bg-slate-800 px-4 text-[13px]
+                       font-medium text-[#172235] dark:text-slate-200
+                       hover:bg-[#f6f8fb] dark:hover:bg-slate-700">
+          ← Back
+        </button>
+
+        <button type="button" (click)="goToSummary()"
+                [disabled]="!canGoToSummary()"
+                class="flex h-9 items-center gap-2 rounded-[8px]
+                       px-4 text-[13px] font-semibold text-white"
+                [ngClass]="canGoToSummary()
+                  ? 'bg-[#78c9eb] hover:bg-[#5dbbe4] cursor-pointer'
+                  : 'bg-[#9bd5ed] opacity-70 cursor-not-allowed'">
+          Review Summary →
+        </button>
+
+      </div>
+
+    </section>
+
+    <!-- =================================================== -->
+    <!-- STEP 3 : SUMMARY -->
+    <!-- =================================================== -->
+
+    <section *ngIf="currentStep === 3"
+             class="mx-auto max-w-[672px] rounded-[14px]
+                    border border-[#d6e1ee] dark:border-slate-800
+                    bg-white dark:bg-slate-900 p-6">
+
+      <h2 class="text-[18px] font-bold text-[#101827] dark:text-white">
+        Review Appointment
+      </h2>
+
+      <div class="mt-5 space-y-3 rounded-[12px]
+                  bg-[#f8fafd] dark:bg-slate-800 p-4">
+
+        <div class="flex justify-between">
+          <span class="text-[#66809f] dark:text-slate-400">Department</span>
+          <!-- ✅ CORRIGÉ : selectedDepartment?.name -->
+          <span class="font-semibold dark:text-white">{{ selectedDepartment?.name }}</span>
+        </div>
+
+        <div class="flex justify-between">
+          <span class="text-[#66809f] dark:text-slate-400">Doctor</span>
+          <span class="font-semibold dark:text-white">{{ selectedDoctor?.name }}</span>
+        </div>
+
+        <div class="flex justify-between">
+          <span class="text-[#66809f] dark:text-slate-400">Date</span>
+          <span class="font-semibold dark:text-white">
+            {{ selectedDate?.day }} {{ selectedDate?.date }} {{ selectedDate?.month }}
+          </span>
+        </div>
+
+        <div class="flex justify-between">
+          <span class="text-[#66809f] dark:text-slate-400">Time</span>
+          <span class="font-semibold dark:text-white">{{ selectedTime }}</span>
+        </div>
+
+      </div>
+
+      <div class="mt-6 flex justify-start">
+
+        <button type="button" (click)="goBack()"
+                class="flex h-9 items-center gap-2 rounded-[8px]
+                       border border-[#dce5ef] dark:border-slate-700
+                       px-4 text-[13px] font-medium
+                       dark:text-slate-200 dark:hover:bg-slate-800">
+          ← Back
+        </button>
+
+      </div>
+
+    </section>
+
+  </main>
+
 </div>
