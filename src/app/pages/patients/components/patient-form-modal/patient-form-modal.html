@@ -1,0 +1,54 @@
+@if (isOpen) { <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4"
+    (click)="close.emit()">
+    <div class="w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+        (click)="$event.stopPropagation()">
+        <div class="flex items-start justify-between border-b border-slate-200 px-6 py-5 dark:border-slate-800">
+            <div>
+                <h2 class="text-xl font-bold text-slate-900 dark:text-white">{{ mode === 'create' ? 'New patient' : mode
+                    === 'edit' ? 'Edit patient' : 'Patient information' }}</h2>
+                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ mode === 'show' ? 'Patient details are
+                    read-only.' : 'Complete the patient record.' }}</p>
+            </div><button type="button" (click)="close.emit()" title="Close"
+                class="cursor-pointer text-slate-400"><lucide-icon [img]="closeIcon"
+                    class="size-5"></lucide-icon></button>
+        </div>
+        <form [formGroup]="patientForm" (ngSubmit)="submit()" class="grid gap-5 p-6 sm:grid-cols-2"><label
+                class="grid gap-1.5">First name *<input formControlName="firstName" placeholder="John"
+                    class="h-11 rounded-lg border px-3" [ngClass]="{'border-red-500': fieldInvalid('firstName')}" />@if
+                (fieldInvalid('firstName')) { <span class="text-xs text-red-500">Use a valid first name.</span>
+                }</label><label class="grid gap-1.5">Last name *<input formControlName="lastName" placeholder="Doe"
+                    class="h-11 rounded-lg border px-3" [ngClass]="{'border-red-500': fieldInvalid('lastName')}" />@if
+                (fieldInvalid('lastName')) { <span class="text-xs text-red-500">Use a valid last name.</span>
+                }</label><label class="grid gap-1.5">Phone *<input formControlName="phone" type="tel"
+                    placeholder="0612345678" class="h-11 rounded-lg border px-3"
+                    [ngClass]="{'border-red-500': fieldInvalid('phone')}" />@if (fieldInvalid('phone')) { <span
+                    class="text-xs text-red-500">Use a valid Moroccan phone number.</span> }</label><label
+                class="grid gap-1.5">Email <input formControlName="email" type="email" placeholder="name@mail.com"
+                    class="h-11 rounded-lg border px-3" [ngClass]="{'border-red-500': fieldInvalid('email')}" />@if
+                (fieldInvalid('email')) { <span class="text-xs text-red-500">Use a valid email address.</span>
+                }</label><label class="grid gap-1.5">National ID (CIN) *<input formControlName="cin"
+                    placeholder="AB123456" class="h-11 rounded-lg border px-3 uppercase"
+                    [ngClass]="{'border-red-500': fieldInvalid('cin')}" />@if (fieldInvalid('cin')) { <span
+                    class="text-xs text-red-500">CIN is required and must be uppercase.</span> }</label><label
+                class="grid gap-1.5">Date of birth *<input formControlName="dateOfBirth" type="date"
+                    class="h-11 rounded-lg border px-3"
+                    [ngClass]="{'border-red-500': fieldInvalid('dateOfBirth')}" />@if (fieldInvalid('dateOfBirth')) {
+                <span class="text-xs text-red-500">Date of birth is required.</span> }</label><label
+                class="grid gap-1.5">Gender<select formControlName="gender"
+                    class="h-11 w-full cursor-pointer rounded-lg border px-3">
+                    <option value="">Not provided</option>
+                    <option value="MALE">Male</option>
+                    <option value="FEMALE">Female</option>
+                </select></label><label class="grid gap-1.5 sm:col-span-2">Address<textarea formControlName="address"
+                    rows="2" placeholder="Street, city..." class="rounded-lg border px-3 py-2"
+                    [ngClass]="{'border-red-500': fieldInvalid('address')}"></textarea>@if (fieldInvalid('address')) {
+                <span class="text-xs text-red-500">HTML tags are not allowed.</span> }</label>
+            <div class="flex justify-end gap-3 border-t pt-5 sm:col-span-2"><button type="button" (click)="close.emit()"
+                    class="cursor-pointer rounded-lg border px-5 py-2.5" [disabled]="isSaving">{{ mode === 'show' ?
+                    'Close' : 'Cancel' }}</button>@if (mode !== 'show') { <button type="submit"
+                    class="cursor-pointer rounded-lg bg-sky-500 px-5 py-2.5 text-white hover:bg-sky-600"
+                    [disabled]="isSaving">{{ isSaving ? 'Saving...' : mode === 'edit' ? 'Save changes' : 'Register
+                    patient' }}</button> }</div>
+        </form>
+    </div>
+</div> }

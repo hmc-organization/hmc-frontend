@@ -1,0 +1,65 @@
+<div
+    class="min-h-0 flex-1 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <div class="overflow-x-auto" hlmTableContainer>
+        <table hlmTable class="w-full min-w-190 text-left text-sm">
+            <thead hlmTHead
+                class="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-950">
+                <tr>
+                    <th hlmTh class="px-6 py-4">Patient</th>
+                    <th hlmTh class="px-6 py-4">Phone</th>
+                    <th hlmTh class="px-6 py-4">CIN</th>
+                    <th hlmTh class="px-6 py-4">Date of birth</th>
+                    <th hlmTh class="px-6 py-4">Status</th>
+                    <th hlmTh class="px-6 py-4 text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody hlmTBody class="divide-y divide-slate-100 dark:divide-slate-800">
+                @if (isLoading) { <tr>
+                    <td colspan="6" class="px-6 py-12 text-center text-slate-500">Loading patients...</td>
+                </tr> } @else if (patients.length === 0) { <tr>
+                    <td colspan="6" class="px-6 py-12 text-center text-slate-500">No patients found.</td>
+                </tr> } @else { @for (patient of patients; track patient.id) { <tr
+                    class="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                    <td class="px-6 py-4">
+                        <div class="flex items-center gap-3"><span
+                                class="flex size-9 items-center justify-center rounded-lg bg-sky-50 font-semibold text-sky-600 dark:bg-sky-950/50 dark:text-sky-400">{{
+                                initials(patient) }}</span>
+                            <div>
+                                <div class="font-semibold text-slate-900 dark:text-white">{{ patient.firstName }} {{
+                                    patient.lastName }}</div>
+                                <div class="text-xs text-slate-400">{{ patient.email || 'No email provided' }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 text-slate-600 dark:text-slate-300">{{ patient.phone }}</td>
+                    <td class="px-6 py-4 text-slate-600 dark:text-slate-300">{{ patient.cin }}</td>
+                    <td class="px-6 py-4 text-slate-600 dark:text-slate-300">{{ patient.dateOfBirth }}</td>
+                    <td class="px-6 py-4"><span class="rounded-full px-3 py-1 text-xs font-semibold"
+                            [ngClass]="statusClasses(patient.status)">{{ patient.status === 'ACTIVE' ? 'Active' :
+                            'Inactive' }}</span></td>
+                    <td class="px-6 py-4">
+                        <div class="flex items-center justify-center gap-3 text-slate-400 dark:text-slate-500"><button
+                                type="button" (click)="view.emit(patient)" title="Show patient"
+                                aria-label="Show patient"
+                                class="cursor-pointer p-1 hover:text-slate-700 dark:hover:text-slate-200"><lucide-icon
+                                    [img]="viewIcon" class="size-4"></lucide-icon></button><button type="button"
+                                (click)="edit.emit(patient)" title="Edit patient" aria-label="Edit patient"
+                                class="cursor-pointer p-1 hover:text-sky-500"><lucide-icon [img]="editIcon"
+                                    class="size-4"></lucide-icon></button></div>
+                    </td>
+                </tr> } }
+            </tbody>
+        </table>
+    </div>
+    @if (totalPages > 1) { <div
+        class="flex items-center justify-between border-t border-slate-200 px-6 py-3 text-sm dark:border-slate-800">
+        <span class="text-slate-500">Page {{ currentPage + 1 }} of {{ totalPages }}</span>
+        <div class="flex gap-2"><button type="button" (click)="pageChange.emit(currentPage - 1)"
+                [disabled]="currentPage === 0"
+                class="cursor-pointer rounded-md border p-2 disabled:cursor-not-allowed"><lucide-icon
+                    [img]="previousIcon" class="size-4"></lucide-icon></button><button type="button"
+                (click)="pageChange.emit(currentPage + 1)" [disabled]="currentPage >= totalPages - 1"
+                class="cursor-pointer rounded-md border p-2 disabled:cursor-not-allowed"><lucide-icon [img]="nextIcon"
+                    class="size-4"></lucide-icon></button></div>
+    </div> }
+</div>

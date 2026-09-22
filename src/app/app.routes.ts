@@ -192,7 +192,7 @@ export const routes: Routes = [
           roles: ['DOCTOR', 'RECEPTIONIST'],
         },
         loadComponent: () =>
-          import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
+          import('./pages/patients/patient-management').then((m) => m.PatientManagementComponent),
       },
       {
         path: 'triage-queue',

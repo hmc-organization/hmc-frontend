@@ -1,0 +1,28 @@
+<section class="flex h-full min-h-0 flex-col gap-6 p-6 lg:p-8">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Patient Directory</h1>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Register and manage patient records.</p>
+        </div>
+        <button type="button" (click)="openCreateModal()"
+            class="cursor-pointer rounded-lg bg-sky-500 px-5 py-2.5 text-white hover:bg-sky-600">
+            New patient
+        </button>
+    </div>
+
+    <div class="flex items-center justify-between gap-4">
+        <label class="relative block w-full max-w-md">
+            <input [(ngModel)]="searchQuery" (keyup.enter)="onSearch()" type="search"
+                placeholder="Search by name or phone..."
+                class="h-11 w-full rounded-lg border border-slate-200 px-3 dark:border-slate-800 dark:bg-slate-900 dark:text-white" />
+        </label>
+        <span class="hidden text-sm text-slate-500 dark:text-slate-400 sm:block">{{ totalElements }} patients</span>
+    </div>
+
+    <app-patient-table [patients]="patients" [totalPages]="totalPages" [currentPage]="currentPage"
+        [isLoading]="isLoading" (pageChange)="changePage($event)" (view)="openShowModal($event)"
+        (edit)="openEditModal($event)" />
+
+    <app-patient-form-modal [isOpen]="isModalOpen" [mode]="modalMode" [patientData]="selectedPatient"
+        [isSaving]="isSaving" (close)="closeModal()" (submitForm)="submitPatient($event)" />
+</section>
