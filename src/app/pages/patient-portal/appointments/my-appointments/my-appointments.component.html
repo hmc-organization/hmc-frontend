@@ -1,77 +1,309 @@
-<div class="w-full min-h-full bg-slate-50 dark:bg-[#0f172a] p-6 md:p-8 transition-colors duration-300">
-  <div class="flex justify-end mb-6">
-    <a routerLink="/patient/appointments/book"
-      class="inline-flex items-center justify-center gap-2 h-9 px-4 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-sm font-semibold shadow-sm cursor-pointer transition-colors">
-      <lucide-icon [img]="plusIcon" class="size-4"></lucide-icon>
-      New Appointment
-    </a>
-  </div>
+<div class="min-h-screen bg-[#f4f7fb] dark:bg-[#0f172a] text-slate-900 dark:text-slate-100 transition-colors">
 
-  <div
-    class="w-full overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm">
-    <div class="overflow-x-auto">
-      <table class="w-full min-w-225 border-collapse">
-        <thead>
-          <tr class="h-11 bg-slate-50/80 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
-            <th
-              class="px-6 text-left text-[11px] font-semibold tracking-wide uppercase text-slate-500 dark:text-slate-400 w-[19%]">
-              Date & Time</th>
-            <th
-              class="px-6 text-left text-[11px] font-semibold tracking-wide uppercase text-slate-500 dark:text-slate-400 w-[22%]">
-              Department</th>
-            <th
-              class="px-6 text-left text-[11px] font-semibold tracking-wide uppercase text-slate-500 dark:text-slate-400 w-[17%]">
-              Doctor</th>
-            <th
-              class="px-6 text-left text-[11px] font-semibold tracking-wide uppercase text-slate-500 dark:text-slate-400 w-[20%]">
-              Status</th>
-            <th
-              class="px-6 text-right text-[11px] font-semibold tracking-wide uppercase text-slate-500 dark:text-slate-400 w-[22%]">
-              Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (appointment of appointments; track appointment.date + appointment.time) {
-          <tr
-            class="h-17.25 border-b border-slate-200 dark:border-slate-800 last:border-b-0 hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
-            <td class="px-6">
-              <div class="text-sm font-medium text-slate-900 dark:text-white">{{ appointment.date }}</div>
-              <div class="text-xs text-sky-600 dark:text-sky-400 mt-0.5">{{ appointment.time }}</div>
-            </td>
-            <td class="px-6">
-              <span class="text-sm text-slate-900 dark:text-slate-100">{{ appointment.department }}</span>
-            </td>
-            <td class="px-6">
-              <span class="text-sm text-slate-500 dark:text-slate-400">{{ appointment.doctor }}</span>
-            </td>
-            <td class="px-6">
-              @if (appointment.status === 'Pending Payment') {
-              <span
-                class="inline-flex items-center px-3 py-1 rounded-full bg-orange-50 dark:bg-orange-500/10 text-orange-500 text-[11px] font-medium">Pending
-                Payment</span>
-              } @else {
-              <span
-                class="inline-flex items-center px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/10 text-emerald-500 text-[11px] font-medium">Completed</span>
-              }
-            </td>
-            <td class="px-6 text-right">
-              @if (appointment.status === 'Pending Payment') {
-              <button type="button" (click)="payNow(appointment)"
-                class="inline-flex items-center justify-center gap-2 h-8 px-3 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-xs font-semibold shadow-sm cursor-pointer transition-colors">
-                <lucide-icon [img]="creditCardIcon" class="size-3.5"></lucide-icon>
-                Pay Now
-              </button>
-              } @else {
-              <button type="button" (click)="viewDetails(appointment)"
-                class="text-xs text-slate-900 dark:text-slate-200 hover:text-sky-500 cursor-pointer transition-colors">
-                Details
-              </button>
-              }
-            </td>
-          </tr>
-          }
-        </tbody>
-      </table>
+  <main class="px-6 md:px-12 pb-20 pt-8">
+
+    <!-- ================================================= -->
+    <!-- TOOLBAR
+    <!-- ================================================= -->
+
+    <div class="mb-6 flex items-center justify-between">
+
+      <!-- Count -->
+      <div class="flex h-7 items-center rounded-full
+                  border border-sky-200 dark:border-sky-800
+                  bg-sky-50 dark:bg-sky-500/10 px-3
+                  text-[12px] font-semibold
+                  text-sky-600 dark:text-sky-400">
+
+        <span class="mr-1.5 h-2 w-2 rounded-full
+                     border-2 border-sky-300 dark:border-sky-700"></span>
+
+        {{ appointments.length }} appointment{{ appointments.length > 1 ? 's' : '' }}
+
+      </div>
+
+      <!-- New Appointment -->
+      <a routerLink="/patient/appointments/book"
+         class="flex h-9 items-center gap-2
+                rounded-lg bg-sky-500
+                px-4 text-[13px] font-semibold text-white
+                shadow-md shadow-sky-500/20
+                transition hover:bg-sky-600">
+
+        <lucide-icon [img]="plusIcon" class="w-4 h-4"></lucide-icon>
+
+        New Appointment
+
+      </a>
+
     </div>
-  </div>
+
+    <!-- ================================================= -->
+    <!-- LOADING
+    <!-- ================================================= -->
+
+    <div *ngIf="isLoading"
+         class="flex items-center justify-center gap-3
+                rounded-xl border border-slate-200 dark:border-slate-800
+                bg-white dark:bg-slate-900 py-10
+                text-slate-500 dark:text-slate-400">
+
+      <lucide-icon [img]="loaderIcon" class="w-5 h-5 animate-spin"></lucide-icon>
+      <span class="text-[13px]">Chargement des rendez-vous...</span>
+
+    </div>
+
+    <!-- ================================================= -->
+    <!-- ERROR
+    <!-- ================================================= -->
+
+    <div *ngIf="!isLoading && error"
+         class="flex items-center justify-between
+                rounded-xl border border-red-300 dark:border-red-800
+                bg-red-50 dark:bg-red-900/20 px-5 py-4">
+
+      <span class="text-[13px] text-red-600 dark:text-red-400">
+        {{ error }}
+      </span>
+
+      <button type="button"
+              (click)="loadAppointments()"
+              class="text-[12px] font-medium underline hover:no-underline
+                     text-red-600 dark:text-red-400">
+        Retry
+      </button>
+
+    </div>
+
+    <!-- ================================================= -->
+    <!-- EMPTY STATE
+    <!-- ================================================= -->
+
+    <div *ngIf="!isLoading && !error && appointments.length === 0"
+         class="flex flex-col items-center justify-center gap-4
+                rounded-xl border border-dashed border-slate-300 dark:border-slate-700
+                bg-white dark:bg-slate-900 py-16">
+
+      <lucide-icon [img]="calendarIcon" class="w-10 h-10 text-slate-400"></lucide-icon>
+
+      <div class="text-center">
+        <p class="text-[14px] font-semibold text-slate-700 dark:text-slate-200">
+          Aucun rendez-vous
+        </p>
+        <p class="mt-1 text-[12px] text-slate-500 dark:text-slate-400">
+          Vous n'avez pas encore de rendez-vous planifié.
+        </p>
+      </div>
+
+      <a routerLink="/patient/appointments/book"
+         class="mt-2 flex h-9 items-center gap-2
+                rounded-lg bg-sky-500
+                px-4 text-[13px] font-semibold text-white
+                transition hover:bg-sky-600">
+        <lucide-icon [img]="plusIcon" class="w-4 h-4"></lucide-icon>
+        Book your first appointment
+      </a>
+
+    </div>
+
+    <!-- ================================================= -->
+    <!-- TABLE
+    <!-- ================================================= -->
+
+    <section *ngIf="!isLoading && !error && appointments.length > 0"
+             class="overflow-hidden rounded-xl
+                    border border-slate-200 dark:border-slate-800
+                    bg-white dark:bg-slate-900 shadow-sm">
+
+      <div class="overflow-x-auto">
+
+        <table class="w-full min-w-[950px] border-collapse">
+
+          <!-- HEADER -->
+          <thead>
+            <tr class="h-11 border-b border-slate-200 dark:border-slate-800
+                       bg-slate-50/70 dark:bg-slate-900">
+
+              <th class="w-[19%] px-6 text-left
+                         text-[11px] font-semibold tracking-wide
+                         text-slate-500 dark:text-slate-400 uppercase">
+                REF / TYPE
+              </th>
+
+              <th class="w-[15%] px-6 text-left
+                         text-[11px] font-semibold tracking-wide
+                         text-slate-500 dark:text-slate-400 uppercase">
+                DATE &amp; TIME
+              </th>
+
+              <th class="w-[14%] px-6 text-left
+                         text-[11px] font-semibold tracking-wide
+                         text-slate-500 dark:text-slate-400 uppercase">
+                DEPARTMENT
+              </th>
+
+              <th class="w-[14%] px-6 text-left
+                         text-[11px] font-semibold tracking-wide
+                         text-slate-500 dark:text-slate-400 uppercase">
+                DOCTOR
+              </th>
+
+              <th class="w-[23%] px-6 text-left
+                         text-[11px] font-semibold tracking-wide
+                         text-slate-500 dark:text-slate-400 uppercase">
+                STATUS
+              </th>
+
+              <th class="w-[15%] px-6 text-right
+                         text-[11px] font-semibold tracking-wide
+                         text-slate-500 dark:text-slate-400 uppercase">
+                ACTIONS
+              </th>
+
+            </tr>
+          </thead>
+
+          <!-- BODY -->
+          <tbody>
+
+            <tr *ngFor="let appointment of appointments"
+                class="h-[68px] border-b border-slate-200 dark:border-slate-800
+                       last:border-b-0
+                       transition hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+
+              <!-- REF / TYPE -->
+              <td class="px-6 py-2">
+                <div class="mb-1 font-mono text-[12px]
+                            text-slate-500 dark:text-slate-400">
+                  {{ appointment.ref }}
+                </div>
+                <div class="max-w-[250px] truncate text-[13px]
+                            font-medium text-slate-900 dark:text-white">
+                  {{ appointment.type }}
+                </div>
+              </td>
+
+              <!-- DATE & TIME -->
+              <td class="px-6 py-2">
+                <div class="mb-0.5 text-[13px] font-medium
+                            text-slate-900 dark:text-white">
+                  {{ appointment.date }}
+                </div>
+                <div class="flex items-center gap-1 text-[12px]
+                            text-slate-500 dark:text-slate-400">
+                  <lucide-icon [img]="clockIcon" class="w-3 h-3"></lucide-icon>
+                  {{ appointment.time }}
+                </div>
+              </td>
+
+              <!-- DEPARTMENT -->
+              <td class="px-6 py-2 text-[13px] font-medium
+                         text-slate-900 dark:text-white">
+                {{ appointment.department }}
+              </td>
+
+              <!-- DOCTOR -->
+              <td class="px-6 py-2">
+                <span class="text-[13px]"
+                      [class.text-slate-400]="appointment.doctor === '—'"
+                      [class.dark:text-slate-500]="appointment.doctor === '—'"
+                      [class.text-slate-700]="appointment.doctor !== '—'"
+                      [class.dark:text-slate-300]="appointment.doctor !== '—'">
+                  {{ appointment.doctor }}
+                </span>
+              </td>
+
+              <!-- STATUS -->
+              <td class="px-6 py-2">
+
+                <!-- CONFIRMED -->
+                <span *ngIf="appointment.status === 'confirmed'"
+                      class="inline-flex min-h-7 items-center gap-1.5
+                             rounded-full bg-emerald-50 dark:bg-emerald-500/10
+                             px-3 text-[11px] font-semibold
+                             text-emerald-600 dark:text-emerald-400">
+                  <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+                  Confirmed
+                </span>
+
+                <!-- COMPLETED -->
+                <span *ngIf="appointment.status === 'completed'"
+                      class="inline-flex min-h-7 items-center gap-1.5
+                             rounded-full bg-slate-100 dark:bg-slate-800
+                             px-3 text-[11px] font-semibold
+                             text-slate-600 dark:text-slate-300">
+                  <span class="h-2 w-2 rounded-full bg-slate-400"></span>
+                  Completed
+                </span>
+
+                <!-- PENDING -->
+                <span *ngIf="appointment.status === 'pending'"
+                      class="inline-flex min-h-7 items-center gap-1.5
+                             rounded-full border border-sky-200 dark:border-sky-800
+                             bg-sky-50 dark:bg-sky-500/10 px-3
+                             text-[11px] font-semibold
+                             text-sky-600 dark:text-sky-400">
+                  <span class="h-2 w-2 rounded-full
+                               border border-sky-300 dark:border-sky-700"></span>
+                  Pending
+                </span>
+
+                <!-- CANCELLED -->
+                <span *ngIf="appointment.status === 'cancelled'"
+                      class="inline-flex min-h-7 items-center gap-1.5
+                             rounded-full border border-red-300 dark:border-red-800
+                             bg-red-50 dark:bg-red-500/10 px-3
+                             text-[11px] font-semibold
+                             text-red-600 dark:text-red-400">
+                  <span class="h-2 w-2 rounded-full bg-red-500"></span>
+                  Cancelled
+                </span>
+
+              </td>
+
+              <!-- ACTIONS -->
+              <td class="px-6 py-2 text-right">
+
+                <button *ngIf="appointment.status === 'confirmed'"
+                        type="button"
+                        (click)="viewDetails(appointment)"
+                        class="text-[12px] font-semibold
+                               text-sky-600 hover:text-sky-700
+                               dark:text-sky-400 dark:hover:text-sky-300
+                               transition">
+                  Details →
+                </button>
+
+                <button *ngIf="appointment.status === 'completed'"
+                        type="button"
+                        (click)="downloadReceipt(appointment)"
+                        class="inline-flex h-8 items-center gap-1.5
+                               rounded-lg border border-slate-200 dark:border-slate-700
+                               bg-white dark:bg-slate-800 px-3
+                               text-[11px] font-semibold
+                               text-slate-600 dark:text-slate-300
+                               shadow-sm transition
+                               hover:bg-slate-50 dark:hover:bg-slate-700">
+                  Receipt
+                </button>
+
+                <span *ngIf="appointment.status === 'cancelled'"
+                      class="text-[11px] text-slate-400 dark:text-slate-500">
+                  —
+                </span>
+
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </section>
+
+  </main>
+
 </div>
