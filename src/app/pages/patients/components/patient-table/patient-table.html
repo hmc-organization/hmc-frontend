@@ -1,65 +1,88 @@
-<div
-    class="min-h-0 flex-1 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-    <div class="overflow-x-auto" hlmTableContainer>
-        <table hlmTable class="w-full min-w-190 text-left text-sm">
-            <thead hlmTHead
-                class="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-950">
-                <tr>
-                    <th hlmTh class="px-6 py-4">Patient</th>
-                    <th hlmTh class="px-6 py-4">Phone</th>
-                    <th hlmTh class="px-6 py-4">CIN</th>
-                    <th hlmTh class="px-6 py-4">Date of birth</th>
-                    <th hlmTh class="px-6 py-4">Status</th>
-                    <th hlmTh class="px-6 py-4 text-center">Actions</th>
-                </tr>
-            </thead>
-            <tbody hlmTBody class="divide-y divide-slate-100 dark:divide-slate-800">
-                @if (isLoading) { <tr>
-                    <td colspan="6" class="px-6 py-12 text-center text-slate-500">Loading patients...</td>
-                </tr> } @else if (patients.length === 0) { <tr>
-                    <td colspan="6" class="px-6 py-12 text-center text-slate-500">No patients found.</td>
-                </tr> } @else { @for (patient of patients; track patient.id) { <tr
-                    class="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                    <td class="px-6 py-4">
-                        <div class="flex items-center gap-3"><span
-                                class="flex size-9 items-center justify-center rounded-lg bg-sky-50 font-semibold text-sky-600 dark:bg-sky-950/50 dark:text-sky-400">{{
-                                initials(patient) }}</span>
-                            <div>
-                                <div class="font-semibold text-slate-900 dark:text-white">{{ patient.firstName }} {{
-                                    patient.lastName }}</div>
-                                <div class="text-xs text-slate-400">{{ patient.email || 'No email provided' }}</div>
-                            </div>
-                        </div>
-                    </td>
-                    <td class="px-6 py-4 text-slate-600 dark:text-slate-300">{{ patient.phone }}</td>
-                    <td class="px-6 py-4 text-slate-600 dark:text-slate-300">{{ patient.cin }}</td>
-                    <td class="px-6 py-4 text-slate-600 dark:text-slate-300">{{ patient.dateOfBirth }}</td>
-                    <td class="px-6 py-4"><span class="rounded-full px-3 py-1 text-xs font-semibold"
-                            [ngClass]="statusClasses(patient.status)">{{ patient.status === 'ACTIVE' ? 'Active' :
-                            'Inactive' }}</span></td>
-                    <td class="px-6 py-4">
-                        <div class="flex items-center justify-center gap-3 text-slate-400 dark:text-slate-500"><button
-                                type="button" (click)="view.emit(patient)" title="Show patient"
-                                aria-label="Show patient"
-                                class="cursor-pointer p-1 hover:text-slate-700 dark:hover:text-slate-200"><lucide-icon
-                                    [img]="viewIcon" class="size-4"></lucide-icon></button><button type="button"
-                                (click)="edit.emit(patient)" title="Edit patient" aria-label="Edit patient"
-                                class="cursor-pointer p-1 hover:text-sky-500"><lucide-icon [img]="editIcon"
-                                    class="size-4"></lucide-icon></button></div>
-                    </td>
-                </tr> } }
-            </tbody>
-        </table>
-    </div>
-    @if (totalPages > 1) { <div
-        class="flex items-center justify-between border-t border-slate-200 px-6 py-3 text-sm dark:border-slate-800">
-        <span class="text-slate-500">Page {{ currentPage + 1 }} of {{ totalPages }}</span>
-        <div class="flex gap-2"><button type="button" (click)="pageChange.emit(currentPage - 1)"
-                [disabled]="currentPage === 0"
-                class="cursor-pointer rounded-md border p-2 disabled:cursor-not-allowed"><lucide-icon
-                    [img]="previousIcon" class="size-4"></lucide-icon></button><button type="button"
-                (click)="pageChange.emit(currentPage + 1)" [disabled]="currentPage >= totalPages - 1"
-                class="cursor-pointer rounded-md border p-2 disabled:cursor-not-allowed"><lucide-icon [img]="nextIcon"
-                    class="size-4"></lucide-icon></button></div>
-    </div> }
+<div class="min-h-0 flex-1 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900 flex flex-col">
+  <div class="overflow-x-auto flex-1" hlmTableContainer>
+    <table hlmTable class="w-full min-w-[800px] text-left text-sm">
+      <thead hlmTHead class="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-900/50">
+        <tr>
+          <th hlmTh class="px-6 py-4">Patient</th>
+          <th hlmTh class="px-6 py-4">Phone</th>
+          <th hlmTh class="px-6 py-4">CIN</th>
+          <th hlmTh class="px-6 py-4">Date of birth</th>
+          <th hlmTh class="px-6 py-4">Status</th>
+          <th hlmTh class="px-6 py-4 text-center">Actions</th>
+        </tr>
+      </thead>
+      <tbody hlmTBody class="divide-y divide-slate-100 dark:divide-slate-800/60">
+        @if (isLoading) { 
+          <tr>
+            <td colspan="6" class="px-6 py-16 text-center text-slate-500">
+              <div class="flex flex-col items-center justify-center gap-2 animate-pulse">
+                <div class="size-6 rounded-full border-2 border-sky-500 border-t-transparent animate-spin"></div>
+                <p>Loading patients...</p>
+              </div>
+            </td>
+          </tr> 
+        } @else if (patients.length === 0) { 
+          <tr>
+            <td colspan="6" class="px-6 py-16 text-center text-slate-500">
+              <div class="flex flex-col items-center justify-center gap-2">
+                <lucide-icon [img]="emptyIcon" class="size-10 text-slate-300 dark:text-slate-600"></lucide-icon>
+                <p>No patients found.</p>
+              </div>
+            </td>
+          </tr> 
+        } @else { 
+          @for (patient of patients; track patient.id) { 
+            <tr class="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50 group">
+              <td class="px-6 py-4">
+                <div class="flex items-center gap-3">
+                  <span class="flex size-10 items-center justify-center rounded-xl bg-sky-100 font-bold text-sky-600 dark:bg-sky-900/40 dark:text-sky-400 shadow-sm">
+                    {{ initials(patient) }}
+                  </span>
+                  <div>
+                    <div class="font-semibold text-slate-900 dark:text-white">{{ patient.firstName }} {{ patient.lastName }}</div>
+                    <div class="text-xs text-slate-500 dark:text-slate-400">{{ patient.email || 'No email provided' }}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="px-6 py-4 font-medium text-slate-600 dark:text-slate-300">{{ patient.phone }}</td>
+              <td class="px-6 py-4 text-slate-600 dark:text-slate-300 uppercase">{{ patient.cin }}</td>
+              <td class="px-6 py-4 text-slate-600 dark:text-slate-300">{{ patient.dateOfBirth }}</td>
+              <td class="px-6 py-4">
+                <span class="rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider shadow-sm" [ngClass]="statusClasses(patient.status)">
+                  {{ patient.status === 'ACTIVE' ? 'Active' : 'Inactive' }}
+                </span>
+              </td>
+              <td class="px-6 py-4">
+                <div class="flex items-center justify-center gap-2">
+                  <button type="button" (click)="view.emit(patient)" title="View Details"
+                      class="cursor-pointer flex size-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-sky-50 hover:text-sky-500 dark:hover:bg-sky-900/30 dark:hover:text-sky-400">
+                      <lucide-icon [img]="viewIcon" class="size-4.5"></lucide-icon>
+                  </button>
+                  <button type="button" (click)="edit.emit(patient)" title="Edit Patient"
+                      class="cursor-pointer flex size-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-amber-50 hover:text-amber-500 dark:hover:bg-amber-900/30 dark:hover:text-amber-400">
+                      <lucide-icon [img]="editIcon" class="size-4"></lucide-icon>
+                  </button>
+                </div>
+              </td>
+            </tr> 
+          } 
+        }
+      </tbody>
+    </table>
+  </div>
+  @if (totalPages > 1) { 
+    <div class="flex items-center justify-between border-t border-slate-200 bg-slate-50/50 px-6 py-3 text-sm dark:border-slate-800 dark:bg-slate-900/50">
+      <span class="text-slate-500 font-medium">Page {{ currentPage + 1 }} of {{ totalPages }}</span>
+      <div class="flex gap-2">
+        <button type="button" (click)="pageChange.emit(currentPage - 1)" [disabled]="currentPage === 0"
+            class="cursor-pointer flex items-center justify-center rounded-lg border border-slate-200 bg-white p-2 text-slate-600 shadow-sm transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">
+            <lucide-icon [img]="previousIcon" class="size-4"></lucide-icon>
+        </button>
+        <button type="button" (click)="pageChange.emit(currentPage + 1)" [disabled]="currentPage >= totalPages - 1"
+            class="cursor-pointer flex items-center justify-center rounded-lg border border-slate-200 bg-white p-2 text-slate-600 shadow-sm transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">
+            <lucide-icon [img]="nextIcon" class="size-4"></lucide-icon>
+        </button>
+      </div>
+    </div> 
+  }
 </div>

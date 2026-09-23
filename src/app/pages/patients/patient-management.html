@@ -1,28 +1,51 @@
-<section class="flex h-full min-h-0 flex-col gap-6 p-6 lg:p-8">
-    <div class="flex flex-wrap items-center justify-between gap-4">
-        <div>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Patient Directory</h1>
-            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Register and manage patient records.</p>
-        </div>
-        <button type="button" (click)="openCreateModal()"
-            class="cursor-pointer rounded-lg bg-sky-500 px-5 py-2.5 text-white hover:bg-sky-600">
-            New patient
-        </button>
+<section class="flex h-full min-h-0 flex-col gap-6 p-4 sm:p-6 lg:p-8 bg-slate-50/50 dark:bg-[#0f172a]">
+  <!-- Header Section -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+        <lucide-icon [img]="UsersIcon" class="size-6 text-sky-500"></lucide-icon>
+        Patient Directory
+      </h1>
+      <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Register and manage patient records.</p>
     </div>
+    <button type="button" (click)="openCreateModal()"
+        class="flex items-center justify-center gap-2 rounded-lg bg-sky-500 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-all hover:bg-sky-600 focus:ring-2 focus:ring-sky-500/50 cursor-pointer">
+        <lucide-icon [img]="PlusIcon" class="size-4"></lucide-icon>
+        New patient
+    </button>
+  </div>
 
-    <div class="flex items-center justify-between gap-4">
-        <label class="relative block w-full max-w-md">
-            <input [(ngModel)]="searchQuery" (keyup.enter)="onSearch()" type="search"
-                placeholder="Search by name or phone..."
-                class="h-11 w-full rounded-lg border border-slate-200 px-3 dark:border-slate-800 dark:bg-slate-900 dark:text-white" />
-        </label>
-        <span class="hidden text-sm text-slate-500 dark:text-slate-400 sm:block">{{ totalElements }} patients</span>
-    </div>
+  <!-- Search & Filters -->
+  <div class="flex items-center justify-between gap-4">
+    <label class="relative block w-full max-w-md">
+        <lucide-icon [img]="SearchIcon" class="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400"></lucide-icon>
+        <input [(ngModel)]="searchQuery" (keyup.enter)="onSearch()" type="search"
+            placeholder="Search by name, phone or CIN..."
+            class="h-11 w-full rounded-lg border border-slate-200 bg-white pl-10 pr-4 text-sm shadow-sm transition-colors placeholder:text-slate-400 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 dark:border-slate-800 dark:bg-slate-900 dark:text-white dark:focus:border-sky-500" />
+    </label>
+    <span class="hidden rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-3 py-1 text-xs font-medium text-slate-500 dark:text-slate-400 sm:block shadow-sm">
+      {{ totalElements }} patients
+    </span>
+  </div>
 
-    <app-patient-table [patients]="patients" [totalPages]="totalPages" [currentPage]="currentPage"
-        [isLoading]="isLoading" (pageChange)="changePage($event)" (view)="openShowModal($event)"
-        (edit)="openEditModal($event)" />
+  <!-- Table Content -->
+  <app-patient-table 
+    [patients]="patients" 
+    [totalPages]="totalPages" 
+    [currentPage]="currentPage"
+    [isLoading]="isLoading" 
+    (pageChange)="changePage($event)" 
+    (view)="openShowModal($event)"
+    (edit)="openEditModal($event)">
+  </app-patient-table>
 
-    <app-patient-form-modal [isOpen]="isModalOpen" [mode]="modalMode" [patientData]="selectedPatient"
-        [isSaving]="isSaving" (close)="closeModal()" (submitForm)="submitPatient($event)" />
+  <!-- Modal -->
+  <app-patient-form-modal 
+    [isOpen]="isModalOpen" 
+    [mode]="modalMode" 
+    [patientData]="selectedPatient"
+    [isSaving]="isSaving" 
+    (close)="closeModal()" 
+    (submitForm)="submitPatient($event)">
+  </app-patient-form-modal>
 </section>

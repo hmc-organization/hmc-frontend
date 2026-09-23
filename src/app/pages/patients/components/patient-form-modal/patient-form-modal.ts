@@ -1,35 +1,15 @@
-import {
-  Component,
-  EventEmitter,
-  Input,
-  OnChanges,
-  Output,
-  SimpleChanges,
-  inject,
-} from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { LucideAngularModule, X } from 'lucide-angular';
-import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmLabelImports } from '@spartan-ng/helm/label';
-import { HlmSelectImports } from '@spartan-ng/helm/select';
+import { LucideAngularModule, X, UserPlus, User, PenSquare, Save } from 'lucide-angular';
 import { PatientIntakeRequest } from '../../../../core/services/patient/patient';
 import { UserDTO } from '../../../../core/services/user/user.dto';
 
 @Component({
   selector: 'app-patient-form-modal',
   standalone: true,
-  imports: [
-    CommonModule,
-    ReactiveFormsModule,
-    LucideAngularModule,
-    HlmButtonImports,
-    ...HlmInputImports,
-    HlmLabelImports,
-    HlmSelectImports,
-  ],
-  templateUrl: './patient-form-modal.html',
+  imports: [CommonModule, ReactiveFormsModule, LucideAngularModule],
+  templateUrl: './patient-form-modal.html'
 })
 export class PatientFormModalComponent implements OnChanges {
   private formBuilder = inject(FormBuilder);
@@ -43,6 +23,10 @@ export class PatientFormModalComponent implements OnChanges {
   @Output() submitForm = new EventEmitter<PatientIntakeRequest>();
 
   readonly closeIcon = X;
+  readonly iconCreate = UserPlus;
+  readonly iconEdit = PenSquare;
+  readonly iconView = User;
+  readonly iconSave = Save;
 
   patientForm = this.formBuilder.group({
     firstName: [

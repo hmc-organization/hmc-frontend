@@ -5,19 +5,24 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { HeaderService } from '../../core/services/header/header';
 import { PatientIntakeRequest, PatientService } from '../../core/services/patient/patient';
 import { UserDTO } from '../../core/services/user/user.dto';
-import { PatientTableComponent } from './components/patient-table/patient-table.ts';
-import { PatientFormModalComponent } from './components/patient-form-modal/patient-form-modal.ts';
+import { PatientTableComponent } from './components/patient-table/patient-table';
+import { PatientFormModalComponent } from './components/patient-form-modal/patient-form-modal';
+import { LucideAngularModule, Search, Plus, Users } from 'lucide-angular';
 
 @Component({
   selector: 'app-patient-management',
   standalone: true,
-  imports: [CommonModule, FormsModule, PatientTableComponent, PatientFormModalComponent],
-  templateUrl: './patient-management.html',
+  imports: [CommonModule, FormsModule, PatientTableComponent, PatientFormModalComponent, LucideAngularModule],
+  templateUrl: './patient-management.html'
 })
 export class PatientManagementComponent implements OnInit {
   private patientService = inject(PatientService);
   private headerService = inject(HeaderService);
   private cdr = inject(ChangeDetectorRef);
+
+  SearchIcon = Search;
+  PlusIcon = Plus;
+  UsersIcon = Users;
 
   patients: UserDTO[] = [];
   searchQuery = '';

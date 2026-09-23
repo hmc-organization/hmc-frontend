@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { LucideAngularModule, Eye, Pen, ChevronLeft, ChevronRight } from 'lucide-angular';
+import { LucideAngularModule, Eye, Pen, ChevronLeft, ChevronRight, Inbox } from 'lucide-angular';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { UserDTO } from '../../../../core/services/user/user.dto';
@@ -9,7 +9,7 @@ import { UserDTO } from '../../../../core/services/user/user.dto';
   selector: 'app-patient-table',
   standalone: true,
   imports: [CommonModule, LucideAngularModule, HlmTableImports, HlmButtonImports],
-  templateUrl: './patient-table.html',
+  templateUrl: './patient-table.html'
 })
 export class PatientTableComponent {
   @Input() patients: UserDTO[] = [];
@@ -25,6 +25,7 @@ export class PatientTableComponent {
   readonly editIcon = Pen;
   readonly previousIcon = ChevronLeft;
   readonly nextIcon = ChevronRight;
+  readonly emptyIcon = Inbox;
 
   initials(patient: UserDTO) {
     return `${patient.firstName?.[0] || ''}${patient.lastName?.[0] || ''}`.toUpperCase();
@@ -32,7 +33,7 @@ export class PatientTableComponent {
 
   statusClasses(status: string) {
     return status === 'ACTIVE'
-      ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400'
-      : 'bg-red-100 text-red-700 dark:bg-red-500/10 dark:text-red-400';
+      ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30'
+      : 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-400 border border-red-200 dark:border-red-500/30';
   }
 }
