@@ -17,7 +17,6 @@ import { AuthService } from '../../../../core/services/auth/auth';
 @Component({
   selector: 'spartan-nav-user',
   standalone: true,
-
   imports: [
     HlmSidebarImports,
     HlmAvatarImports,
@@ -25,14 +24,11 @@ import { AuthService } from '../../../../core/services/auth/auth';
     RouterLink,
     ...HlmDropdownMenuImports,
   ],
-
   changeDetection: ChangeDetectionStrategy.OnPush,
-
   templateUrl: './nav-user.component.html',
 })
 export class NavUserComponent {
   private readonly _sidebarService = inject(HlmSidebarService);
-
   public authService = inject(AuthService);
 
   readonly chevronsIcon = ChevronsUpDown;
@@ -55,4 +51,16 @@ export class NavUserComponent {
     const liveUser = this.authService.currentUserSignal();
     return this.authService.getInitials(liveUser?.name || this.user().name);
   });
+
+  canSeeNotifications = computed(() => {
+    const user = this.authService.getCurrentUser();
+    if (!user) return false;
+    return ['PATIENT', 'RECEPTIONIST', 'DOCTOR'].includes(user.role);
+  });
+
+  closeSidebarIfNeeded() {
+    if (this._sidebarService.isMobile()) {
+      this._sidebarService.setOpenMobile(false);
+    }
+  }
 }

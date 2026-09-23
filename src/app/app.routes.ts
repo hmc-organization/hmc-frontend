@@ -27,14 +27,12 @@ export const routes: Routes = [
     canActivate: [guestGuard],
     loadComponent: () => import('./pages/auth/login/login.component').then((m) => m.LoginComponent),
   },
-
   {
     path: 'register',
     canActivate: [guestGuard],
     loadComponent: () =>
       import('./pages/auth/register/register.component').then((m) => m.RegisterComponent),
   },
-
   {
     path: 'forgot-password',
     canActivate: [guestGuard],
@@ -43,7 +41,6 @@ export const routes: Routes = [
         (m) => m.ForgotPasswordComponent,
       ),
   },
-
   {
     path: 'reset-password',
     canActivate: [guestGuard],
@@ -65,9 +62,6 @@ export const routes: Routes = [
       ),
 
     children: [
-      // ==========================================
-      // OVERVIEW (Dynamic by Role via canMatch)
-      // ==========================================
       {
         path: '',
         redirectTo: 'overview',
@@ -127,8 +121,7 @@ export const routes: Routes = [
         data: {
           roles: ['IT_MANAGER', 'DIRECTOR'],
         },
-        loadComponent: () =>
-          import('./pages/rooms/rooms').then((m) => m.RoomsComponent),
+        loadComponent: () => import('./pages/rooms/rooms').then((m) => m.RoomsComponent),
       },
       {
         path: 'system-monitoring',
@@ -139,7 +132,6 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
       },
-
       {
         path: 'security-logs',
         canActivate: [roleGuard],
@@ -149,7 +141,6 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
       },
-
       {
         path: 'ai-settings',
         canActivate: [roleGuard],
@@ -172,7 +163,6 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
       },
-
       {
         path: 'statistics',
         canActivate: [roleGuard],
@@ -184,7 +174,7 @@ export const routes: Routes = [
       },
 
       // ==========================================
-      // DOCTOR / RECEPTIONIST
+      // DOCTOR / RECEPTIONIST / CLINICAL
       // ==========================================
       {
         path: 'appointments',
@@ -195,7 +185,6 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
       },
-
       {
         path: 'patients',
         canActivate: [roleGuard],
@@ -239,7 +228,6 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
       },
-
       {
         path: 'workload',
         canActivate: [roleGuard],
@@ -251,16 +239,16 @@ export const routes: Routes = [
       },
 
       // ==========================================
-      // NOTIFICATIONS
+      // NOTIFICATIONS (Doctor & Receptionist)
       // ==========================================
       {
         path: 'notifications',
         canActivate: [roleGuard],
         data: {
-          roles: ['RECEPTIONIST', 'PATIENT'],
+          roles: ['DOCTOR', 'RECEPTIONIST'],
         },
         loadComponent: () =>
-          import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
+          import('./pages/notifications/notifications').then((m) => m.NotificationsComponent),
       },
 
       // ==========================================
@@ -272,11 +260,7 @@ export const routes: Routes = [
         data: {
           roles: ['PATIENT'],
         },
-
         children: [
-          // ==========================================
-          // PATIENT APPOINTMENTS
-          // ==========================================
           {
             path: 'appointments',
             children: [
@@ -287,7 +271,6 @@ export const routes: Routes = [
                     (m) => m.MyAppointmentsComponent,
                   ),
               },
-
               {
                 path: 'book',
                 loadComponent: () =>
@@ -297,10 +280,6 @@ export const routes: Routes = [
               },
             ],
           },
-
-          // ==========================================
-          // PATIENT RECORDS
-          // ==========================================
           {
             path: 'records',
             loadComponent: () =>
@@ -308,10 +287,6 @@ export const routes: Routes = [
                 (m) => m.OverviewComponent,
               ),
           },
-
-          // ==========================================
-          // PATIENT PRESCRIPTIONS
-          // ==========================================
           {
             path: 'prescriptions',
             loadComponent: () =>
@@ -319,10 +294,6 @@ export const routes: Routes = [
                 (m) => m.OverviewComponent,
               ),
           },
-
-          // ==========================================
-          // PATIENT BILLING
-          // ==========================================
           {
             path: 'billing',
             loadComponent: () =>
@@ -330,32 +301,23 @@ export const routes: Routes = [
                 (m) => m.OverviewComponent,
               ),
           },
-
-          // ==========================================
-          // PATIENT NOTIFICATIONS
-          // ==========================================
+          // Patient Notifications Route
           {
             path: 'notifications',
             loadComponent: () =>
-              import('./pages/dashboard/overview/overview.component').then(
-                (m) => m.OverviewComponent,
-              ),
+              import('./pages/notifications/notifications').then((m) => m.NotificationsComponent),
           },
         ],
       },
 
       // ==========================================
-      // SUPPORT
+      // SUPPORT & FEEDBACK
       // ==========================================
       {
         path: 'support',
         loadComponent: () =>
           import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
       },
-
-      // ==========================================
-      // FEEDBACK
-      // ==========================================
       {
         path: 'feedback',
         loadComponent: () =>
