@@ -28,7 +28,7 @@
           @for (subItem of item.items; track subItem.title) {
           <li hlmSidebarMenuSubItem>
             <a hlmSidebarMenuSubButton [routerLink]="subItem.url" routerLinkActive="active-sub"
-              [routerLinkActiveOptions]="{ exact: true }"
+              [routerLinkActiveOptions]="{ exact: true }" (click)="onItemClick()"
               class="relative flex items-center w-full text-slate-400 hover:bg-sidebar-accent/40 dark:hover:bg-slate-800/50 hover:text-slate-200 transition-all rounded-[10px] h-9 px-3 font-sans cursor-pointer [&.active-sub]:bg-sidebar-accent dark:[&.active-sub]:bg-slate-800 [&.active-sub]:text-white [&.active-sub]:font-medium [&.active-sub]:before:absolute [&.active-sub]:before:left-0 [&.active-sub]:before:top-1/2 [&.active-sub]:before:-translate-y-1/2 [&.active-sub]:before:h-[55%] [&.active-sub]:before:w-1 [&.active-sub]:before:bg-sky-500 [&.active-sub]:before:rounded-r-md">
               <span>
                 {{ subItem.title }}
@@ -43,8 +43,8 @@
   } @else {
   <li hlmSidebarMenuItem>
     <a hlmSidebarMenuButton [routerLink]="item.url" routerLinkActive="active"
-      [routerLinkActiveOptions]="{ exact: true }"
-      class="relative flex items-center w-full text-slate-400 hover:bg-sidebar-accent/40 dark:hover:bg-slate-800/50 hover:text-slate-200 transition-all rounded-[10px] h-9 px-3 font-sans cursor-pointer group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:justify-center [&.active]:bg-sidebar-accent dark:[&.active]:bg-slate-800 [&.active]:text-white [&.active]:font-medium [&.active]:before:absolute [&.active]:before:left-0 [&.active]:before:top-1/2 [&.active]:before:-translate-y-1/2 [&.active]:before:h-[55%] [&.active]:before:w-1 [&.active]:before:bg-sky-500 [&.active]:before:rounded-r-md">
+      [routerLinkActiveOptions]="{ exact: true }" (click)="onItemClick()"
+      class="relative flex items-center w-full text-slate-400 hover:bg-sidebar-accent/40 dark:hover:bg-slate-800/50 hover:text-slate-200 transition-all rounded-[10px] h-9 px-3 font-sans cursor-pointer group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:justify-center [&.active]:bg-sidebar-accent dark:[&.active]:bg-slate-800 [&.active]:text-white [&.active]:font-medium [&.active]:before:absolute [&.active]:before:left-0 [&.active]:before:top-1/2 [&.active]:before:-translate-y-1/2 [&.active]:before:h-[55%] [&.active]:before:w-1 [&.active]:before:bg-sky-500 [&.active-sub]:before:rounded-r-md">
       <lucide-icon [img]="item.icon" hlmSidebarMenuIcon class="size-4 transition-colors"></lucide-icon>
       <span class="text-[.80rem] ml-1 group-data-[collapsible=icon]:hidden">
         {{ item.title }}
