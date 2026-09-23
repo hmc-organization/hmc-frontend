@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';   // ✅ AJOUT 1
+import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
@@ -42,7 +42,7 @@ export class BookAppointmentComponent implements OnInit {
 
   private headerService = inject(HeaderService);
   private departmentService = inject(DepartmentService);
-  private cdr = inject(ChangeDetectorRef);   // ✅ AJOUT 2
+  private cdr = inject(ChangeDetectorRef);
 
   // Icons
   readonly sunIcon = Sun;
@@ -184,36 +184,33 @@ export class BookAppointmentComponent implements OnInit {
   }
 
   // ==============================
-  // Charger les départements
+  // ✅ Charger les départements (via /api/appointments/available-departments)
   // ==============================
 
   loadDepartments(): void {
     this.isLoadingDepartments = true;
     this.departmentsError = null;
-    this.cdr.detectChanges();   // ✅ AJOUT 3 : force l'UI à montrer le loader
+    this.cdr.detectChanges();
 
-    this.departmentService
-      .getDepartments(0, 100, '', 'ACTIVE')
-      .subscribe({
-        next: (response) => {
-          this.departments = response.data?.items ?? [];
-          this.isLoadingDepartments = false;
-          this.departmentsError = null;
+    // ✅ Nouvelle méthode : endpoint accessible par PATIENT
+    this.departmentService.getAvailableDepartmentsForBooking().subscribe({
+      next: (data) => {
+        this.departments = data ?? [];
+        this.isLoadingDepartments = false;
+        this.departmentsError = null;
 
-          console.log('✅ Departments loaded:', this.departments);
+        console.log('✅ Departments loaded:', this.departments);
 
-          // ✅ AJOUT 4 : force la mise à jour de l'UI
-          this.cdr.detectChanges();
-        },
-        error: (err) => {
-          console.error('❌ Erreur chargement départements:', err);
-          this.departmentsError = 'Impossible de charger les départements';
-          this.isLoadingDepartments = false;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('❌ Erreur chargement départements:', err);
+        this.departmentsError = `Erreur ${err.status} : ${err.message ?? 'Impossible de charger les départements'}`;
+        this.isLoadingDepartments = false;
 
-          // ✅ AJOUT 5 : force la mise à jour de l'UI
-          this.cdr.detectChanges();
-        },
-      });
+        this.cdr.detectChanges();
+      },
+    });
   }
 
   // ==============================
