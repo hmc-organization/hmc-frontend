@@ -1,392 +1,483 @@
-<div class="w-full min-h-full bg-slate-50 dark:bg-[#0f172a] p-6 md:p-8 transition-colors duration-300">
+<div class="min-h-screen bg-[#f4f7fb] dark:bg-[#0f172a] text-[#0f172a] dark:text-slate-100 transition-colors">
 
-    <!-- ========================= -->
-    <!-- TOP CARDS -->
-    <!-- ========================= -->
+  <main class="mx-auto max-w-[1530px] px-5 py-[14px] md:px-8">
 
-    <div class="grid grid-cols-1 xl:grid-cols-4 gap-5">
+    <!-- LOADING -->
+    <div *ngIf="isLoading"
+         class="flex items-center justify-center gap-3 rounded-xl
+                border border-[#dbe4ed] dark:border-slate-800
+                bg-white dark:bg-slate-900 py-16
+                text-slate-500 dark:text-slate-400">
+      <lucide-icon [img]="loaderIcon" class="w-5 h-5 animate-spin"></lucide-icon>
+      <span class="text-[13px]">Chargement des données...</span>
+    </div>
 
-        <!-- PATIENT CARD -->
-        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+    <!-- ERROR -->
+    <div *ngIf="!isLoading && error"
+         class="flex items-center justify-between rounded-xl
+                border border-red-300 dark:border-red-800
+                bg-red-50 dark:bg-red-900/20 px-5 py-4">
+      <span class="text-[13px] text-red-600 dark:text-red-400">{{ error }}</span>
+      <button type="button" (click)="loadOverview()"
+              class="text-[12px] font-medium underline
+                     text-red-600 dark:text-red-400">
+        Retry
+      </button>
+    </div>
 
-            <div class="flex items-center gap-4">
+    <!-- CONTENT -->
+    <ng-container *ngIf="!isLoading && !error && overview">
 
-                <!-- Avatar -->
-                <div
-                    class="h-16 w-16 rounded-full bg-primary text-white font-bold text-lg overflow-hidden flex items-center justify-center shrink-0 shadow-md">
-                    <span>
-                        {{ initials() }}
-                    </span>
-                </div>
+      <!-- ===================================================== -->
+      <!-- TOP ROW -->
+      <!-- ===================================================== -->
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
 
-                <div>
-                    <h2 class="text-lg font-bold text-slate-900 dark:text-white capitalize">
-                        {{ currentUser().name }}
-                    </h2>
+        <!-- ============= PATIENT CARD ============= -->
+        <section class="rounded-[13px] border border-[#dbe4ed] dark:border-slate-800
+                        bg-white dark:bg-slate-900 px-6 py-6
+                        shadow-[0_1px_2px_rgba(15,23,42,0.02)]">
 
-                    <p class="text-sm text-slate-500 dark:text-slate-400">
-                        CIN: AB123456
-                    </p>
-                </div>
-
+          <div class="flex items-center gap-4">
+            <div class="h-[65px] w-[65px] shrink-0 overflow-hidden
+                        rounded-[18px] border border-[#d6e1eb] dark:border-slate-700
+                        bg-gradient-to-br from-[#7895aa] to-[#d2a58f]
+                        flex items-center justify-center
+                        text-[20px] font-bold text-white">
+              {{ getInitials() }}
             </div>
 
-            <div class="border-t border-slate-200 dark:border-slate-800 my-5"></div>
+            <div>
+              <h2 class="text-[19px] font-bold text-[#101827] dark:text-white">
+                {{ getFullName() }}
+              </h2>
 
-            <div class="grid grid-cols-2 gap-4">
-
-                <div>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">
-                        Date of Birth
-                    </p>
-
-                    <p class="text-sm font-medium text-slate-900 dark:text-white mt-1">
-                        Jan 15, 1982
-                    </p>
-                </div>
-
-                <div>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">
-                        Age
-                    </p>
-
-                    <p class="text-sm font-medium text-slate-900 dark:text-white mt-1">
-                        44 Years
-                    </p>
-                </div>
-
+              <div class="mt-1 flex items-center gap-1.5 text-[13px]
+                          text-[#617b98] dark:text-slate-400">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.7">
+                  <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                  <path d="m3 7 9 6 9-6"></path>
+                </svg>
+                {{ overview.profile.email }}
+              </div>
             </div>
+          </div>
+
+          <div class="my-[15px] border-t border-[#e1e7ee] dark:border-slate-800"></div>
+
+          <!-- Info grid -->
+          <div class="grid grid-cols-1 gap-y-3 sm:grid-cols-2 sm:gap-x-8">
+
+            <!-- CIN -->
+            <div class="flex items-center gap-2.5">
+              <div class="flex h-[32px] w-[32px] shrink-0 items-center justify-center
+                          rounded-[8px] bg-[#eef6fc] dark:bg-sky-500/10
+                          text-[#0ba4e8] dark:text-sky-400">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.7">
+                  <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                  <circle cx="8" cy="12" r="2"></circle>
+                  <path d="M13 10h5M13 14h5"></path>
+                </svg>
+              </div>
+              <div>
+                <p class="text-[10px] font-medium uppercase
+                          text-[#5d7592] dark:text-slate-400">National ID (CIN)</p>
+                <p class="text-[13px] font-semibold text-[#172235] dark:text-white">
+                  {{ overview.profile.cin || '—' }}
+                </p>
+              </div>
+            </div>
+
+            <!-- DOB -->
+            <div class="flex items-center gap-2.5">
+              <div class="flex h-[32px] w-[32px] shrink-0 items-center justify-center
+                          rounded-[8px] bg-[#eef6fc] dark:bg-sky-500/10
+                          text-[#0ba4e8] dark:text-sky-400">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.7">
+                  <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+                  <path d="M16 3v4M8 3v4M3 10h18"></path>
+                </svg>
+              </div>
+              <div>
+                <p class="text-[10px] font-medium uppercase
+                          text-[#5d7592] dark:text-slate-400">Date of Birth</p>
+                <p class="text-[13px] font-semibold text-[#172235] dark:text-white">
+                  {{ formatDate(overview.profile.dateOfBirth) }}
+                </p>
+              </div>
+            </div>
+
+            <!-- Age -->
+            <div class="flex items-center gap-2.5">
+              <div class="flex h-[32px] w-[32px] shrink-0 items-center justify-center
+                          rounded-[8px] bg-[#eef6fc] dark:bg-sky-500/10
+                          text-[#0ba4e8] dark:text-sky-400">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.7">
+                  <path d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z"></path>
+                  <path d="M8 12h8"></path>
+                </svg>
+              </div>
+              <div>
+                <p class="text-[10px] font-medium uppercase
+                          text-[#5d7592] dark:text-slate-400">Age</p>
+                <p class="text-[13px] font-semibold text-[#172235] dark:text-white">
+                  {{ overview.profile.age || '—' }} Years
+                </p>
+              </div>
+            </div>
+
+            <!-- Gender (remplace Blood Type) -->
+            <div class="flex items-center gap-2.5">
+              <div class="flex h-[32px] w-[32px] shrink-0 items-center justify-center
+                          rounded-[8px] bg-[#eef6fc] dark:bg-sky-500/10
+                          text-[#0ba4e8] dark:text-sky-400">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.7">
+                  <circle cx="12" cy="12" r="4"></circle>
+                  <path d="M12 8V2M12 22v-6M4 12H2M22 12h-2"></path>
+                </svg>
+              </div>
+              <div>
+                <p class="text-[10px] font-medium uppercase
+                          text-[#5d7592] dark:text-slate-400">Gender</p>
+                <p class="text-[13px] font-semibold text-[#172235] dark:text-white">
+                  {{ overview.profile.gender || '—' }}
+                </p>
+              </div>
+            </div>
+
+            <!-- Phone -->
+            <div class="flex items-center gap-2.5">
+              <div class="flex h-[32px] w-[32px] shrink-0 items-center justify-center
+                          rounded-[8px] bg-[#eef6fc] dark:bg-sky-500/10
+                          text-[#0ba4e8] dark:text-sky-400">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.7">
+                  <path d="M6.5 3h3l1.5 4-2 1.5a15 15 0 0 0 6.5 6.5l1.5-2 4 1.5v3c0 1-1 2-2 2C11.5 19.5 4.5 12.5 4.5 5 4.5 4 5.5 3 6.5 3Z"></path>
+                </svg>
+              </div>
+              <div>
+                <p class="text-[10px] font-medium uppercase
+                          text-[#5d7592] dark:text-slate-400">Phone</p>
+                <p class="text-[13px] font-semibold text-[#172235] dark:text-white">
+                  {{ overview.profile.phone || '—' }}
+                </p>
+              </div>
+            </div>
+
+            <!-- City (address) -->
+            <div class="flex items-center gap-2.5">
+              <div class="flex h-[32px] w-[32px] shrink-0 items-center justify-center
+                          rounded-[8px] bg-[#eef6fc] dark:bg-sky-500/10
+                          text-[#0ba4e8] dark:text-sky-400">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.7">
+                  <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"></path>
+                  <circle cx="12" cy="10" r="2.5"></circle>
+                </svg>
+              </div>
+              <div>
+                <p class="text-[10px] font-medium uppercase
+                          text-[#5d7592] dark:text-slate-400">Address</p>
+                <p class="text-[13px] font-semibold text-[#172235] dark:text-white">
+                  {{ overview.profile.address || '—' }}
+                </p>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Buttons -->
+          <div class="mt-[15px] flex gap-2.5">
+            <a routerLink="/patient/appointments/book"
+               class="flex h-[33px] flex-1 items-center justify-center gap-2
+                      rounded-[8px] bg-[#12a8e5]
+                      text-[12px] font-semibold text-white
+                      shadow-[0_2px_4px_rgba(14,165,233,0.18)]
+                      transition hover:bg-[#079bd8]">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+                <path d="M16 3v4M8 3v4M3 10h18"></path>
+              </svg>
+              Book Appointment
+            </a>
 
             <button type="button"
-                class="mt-5 w-full h-9 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer">
-                <lucide-icon [img]="calendarIcon" class="size-4"></lucide-icon>
-
-                Book Appointment
+                    class="flex h-[33px] w-[104px] items-center justify-center gap-2
+                           rounded-[8px] border border-[#d6e1eb] dark:border-slate-700
+                           bg-white dark:bg-slate-800 text-[12px] font-medium
+                           text-[#111827] dark:text-slate-200
+                           hover:bg-[#f8fafc] dark:hover:bg-slate-700">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="1.7">
+                <path d="M3 7h7l2 2h9v10H3V7Z"></path>
+                <path d="M3 7V5h7l2 2"></path>
+              </svg>
+              Records
             </button>
+          </div>
 
-        </div>
+        </section>
 
+        <!-- ============= NEXT APPOINTMENT ============= -->
+        <section *ngIf="overview.nextAppointment"
+                 class="relative overflow-hidden rounded-[13px]
+                        bg-gradient-to-br from-[#12a8e7] to-[#1688ed]
+                        px-6 py-6 text-white">
 
-        <!-- NEXT APPOINTMENT -->
-        <div class="rounded-xl p-6 shadow-sm text-white bg-sky-500 relative overflow-hidden">
+          <div class="pointer-events-none absolute inset-0 opacity-[0.13]"
+               style="background-image: radial-gradient(rgba(255,255,255,.55) 1px, transparent 1px); background-size: 18px 18px;">
+          </div>
 
-            <!-- subtle background pattern -->
-            <div class="absolute inset-0 opacity-10" style="
-          background-image: radial-gradient(circle, white 1px, transparent 1px);
-          background-size: 18px 18px;
-        "></div>
-
-            <div class="relative z-10 h-full flex flex-col">
-
-                <div class="flex items-center gap-2 text-sm font-medium">
-                    <lucide-icon [img]="clockIcon" class="size-4"></lucide-icon>
-
-                    Next appointment
-                </div>
-
-                <div class="mt-3">
-
-                    <h2 class="text-2xl font-bold">
-                        Tomorrow · 10:00 AM
-                    </h2>
-
-                    <p class="text-sm text-sky-100 mt-1">
-                        Dr. Sarah Jenkins — Cardiology
-                    </p>
-
-                </div>
-
-                <div class="mt-auto">
-
-                    <span
-                        class="inline-flex items-center gap-2 bg-white/20 rounded-full px-3 py-1 text-xs font-semibold">
-                        <span class="h-2 w-2 rounded-full bg-white"></span>
-                        Confirmed
-                    </span>
-
-                </div>
-
+          <div class="relative z-10">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2 text-[14px] font-medium">
+                <lucide-icon [img]="calendarIcon" class="w-4 h-4"></lucide-icon>
+                Next appointment
+              </div>
+              <span class="flex items-center gap-2 rounded-full
+                           bg-white/15 px-3 py-1 text-[11px] font-semibold">
+                <span class="h-2 w-2 rounded-full bg-white"></span>
+                {{ overview.nextAppointment.status }}
+              </span>
             </div>
 
-        </div>
+            <div class="mt-6">
+              <h2 class="text-[31px] font-bold leading-none">
+                {{ getRelativeDay(overview.nextAppointment.appointmentDate) }}
+              </h2>
+              <p class="mt-2 text-[18px] font-semibold">
+                {{ formatTime(overview.nextAppointment.appointmentTime) }}
+              </p>
+            </div>
 
+            <div class="mt-7 flex items-center gap-3 rounded-[13px]
+                        bg-white/10 px-3 py-2.5">
+              <div class="flex h-[48px] w-[48px] shrink-0 items-center justify-center
+                          overflow-hidden rounded-full border-2 border-white/50 bg-[#d9a68c]">
+                <span class="text-[12px] font-bold text-white">
+                  {{ getDoctorInitials(overview.nextAppointment.doctorName) }}
+                </span>
+              </div>
+              <div>
+                <p class="text-[14px] font-bold">
+                  Dr. {{ overview.nextAppointment.doctorName }}
+                </p>
+                <p class="mt-0.5 flex items-center gap-1 text-[12px] text-white/90">
+                  <lucide-icon [img]="activityIcon" class="w-3 h-3"></lucide-icon>
+                  {{ overview.nextAppointment.departmentName }}
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- No appointment -->
+        <section *ngIf="!overview.nextAppointment"
+                 class="relative overflow-hidden rounded-[13px]
+                        bg-gradient-to-br from-[#94a3b8] to-[#64748b]
+                        px-6 py-6 text-white">
+          <div class="relative z-10 flex flex-col items-center justify-center gap-3 py-10">
+            <lucide-icon [img]="calendarIcon" class="w-10 h-10 opacity-70"></lucide-icon>
+            <p class="text-[16px] font-semibold">Aucun rendez-vous à venir</p>
+            <a routerLink="/patient/appointments/book"
+               class="mt-2 rounded-lg bg-white/20 px-4 py-2 text-[13px]
+                      font-semibold hover:bg-white/30 transition">
+              Book Appointment →
+            </a>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- ===================================================== -->
+      <!-- SECOND ROW -->
+      <!-- ===================================================== -->
+      <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
 
         <!-- AI TRIAGE -->
-        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
-
-            <div class="flex items-start justify-between">
-
-                <p class="text-[11px] font-semibold tracking-wide text-slate-500 dark:text-slate-400">
-                    RECENT AI TRIAGE
-                </p>
-
-                <div class="h-9 w-9 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 flex items-center justify-center">
-                    <lucide-icon [img]="activityIcon" class="size-5 text-emerald-500"></lucide-icon>
-                </div>
-
+        <section *ngIf="overview.lastTriage"
+                 class="rounded-[13px] border border-[#dbe4ed] dark:border-slate-800
+                        bg-white dark:bg-slate-900 px-5 py-5">
+          <div class="flex items-start gap-4">
+            <div class="flex h-[48px] w-[48px] shrink-0 items-center justify-center
+                        rounded-[12px] bg-[#ddf7ef] dark:bg-emerald-500/10
+                        text-[#10b981]">
+              <lucide-icon [img]="activityIcon" class="w-6 h-6"></lucide-icon>
             </div>
-
-            <div class="mt-5">
-
-                <h2 class="text-2xl font-bold text-slate-900 dark:text-white">
-                    Low Risk
-                </h2>
-
-                <p class="text-sm text-slate-500 dark:text-slate-400 mt-2">
-                    Cleared · Oct 12
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between">
+                <p class="text-[11px] font-semibold uppercase
+                          text-[#5c7593] dark:text-slate-400">
+                  Recent AI Triage
                 </p>
-
+                <span class="rounded-full px-3 py-1 text-[11px] font-semibold"
+                      [ngClass]="getRiskBadgeClass(overview.lastTriage.riskLevel)">
+                  {{ overview.lastTriage.riskLevel }} Risk
+                </span>
+              </div>
+              <h3 class="mt-1 text-[24px] font-bold text-[#111827] dark:text-white">
+                {{ overview.lastTriage.status }}
+              </h3>
             </div>
+          </div>
 
-        </div>
-
+          <div class="mt-4">
+            <div class="h-[8px] overflow-hidden rounded-full
+                        bg-[#e9f0f6] dark:bg-slate-800">
+              <div class="h-full rounded-full bg-[#10b981]"
+                   [style.width.%]="overview.lastTriage.score"></div>
+            </div>
+            <div class="mt-1 flex items-center gap-1.5 text-[11px]
+                        text-[#607894] dark:text-slate-400">
+              Score {{ overview.lastTriage.score }}/100
+              <span *ngIf="overview.lastTriage.assessedAt">
+                · assessed {{ formatDate(overview.lastTriage.assessedAt) }}
+              </span>
+            </div>
+          </div>
+        </section>
 
         <!-- BALANCE -->
-        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
-
-            <div class="flex items-start justify-between">
-
-                <p class="text-[11px] font-semibold tracking-wide text-slate-500 dark:text-slate-400">
-                    OUTSTANDING BALANCE
-                </p>
-
-                <div class="h-9 w-9 rounded-lg bg-sky-50 dark:bg-sky-500/10 flex items-center justify-center">
-                    <lucide-icon [img]="walletIcon" class="size-5 text-sky-500"></lucide-icon>
-                </div>
-
+        <section class="rounded-[13px] border border-[#dbe4ed] dark:border-slate-800
+                        bg-white dark:bg-slate-900 px-5 py-5">
+          <div class="flex items-start gap-4">
+            <div class="flex h-[48px] w-[48px] shrink-0 items-center justify-center
+                        rounded-[12px] bg-[#def4ff] dark:bg-sky-500/10
+                        text-[#08a3e5]">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="1.7">
+                <rect x="4" y="6" width="16" height="13" rx="2"></rect>
+                <path d="M7 6V4h10l2 2"></path>
+                <path d="M15 12h5v4h-5a2 2 0 1 1 0-4Z"></path>
+              </svg>
             </div>
-
-            <div class="mt-5">
-
-                <h2 class="text-2xl font-bold text-slate-900 dark:text-white">
-                    $0.00
-                </h2>
-
-                <p class="text-sm text-slate-500 dark:text-slate-400 mt-2">
-                    All invoices settled
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between">
+                <p class="text-[11px] font-semibold uppercase
+                          text-[#5c7593] dark:text-slate-400">
+                  Outstanding Balance
                 </p>
-
+                <span class="flex items-center gap-1.5 rounded-full px-3 py-1
+                             text-[11px] font-semibold"
+                      [ngClass]="overview.balanceSettled
+                        ? 'bg-[#dff8ef] text-[#00a77d] dark:bg-emerald-500/10 dark:text-emerald-400'
+                        : 'bg-red-50 text-red-500 dark:bg-red-500/10 dark:text-red-400'">
+                  {{ overview.balanceSettled ? '✓ Settled' : '⚠ Unpaid' }}
+                </span>
+              </div>
+              <h3 class="mt-1 text-[25px] font-bold
+                         text-[#111827] dark:text-white">
+                ${{ (overview.outstandingBalance ?? 0).toFixed(2) }}
+              </h3>
             </div>
+          </div>
+        </section>
 
-        </div>
+      </div>
 
-    </div>
+      <!-- ===================================================== -->
+      <!-- THIRD ROW -->
+      <!-- ===================================================== -->
+      <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
 
-
-    <!-- ========================= -->
-    <!-- LOWER SECTION -->
-    <!-- ========================= -->
-
-    <div class="grid grid-cols-1 xl:grid-cols-[1.55fr_1fr] gap-5 mt-5">
-
-
-        <!-- ========================= -->
         <!-- VISITS CHART -->
-        <!-- ========================= -->
-
-        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
-
-            <h2 class="text-base font-semibold text-slate-900 dark:text-white">
-                Visits this year
+        <section class="rounded-[13px] border border-[#dbe4ed] dark:border-slate-800
+                        bg-white dark:bg-slate-900 p-6">
+          <div class="flex items-center justify-between">
+            <h2 class="flex items-center gap-2 text-[16px] font-semibold
+                       text-[#111827] dark:text-white">
+              <lucide-icon [img]="activityIcon" class="w-[18px] h-[18px] text-[#08a7e8]"></lucide-icon>
+              Visits this year
             </h2>
+            <span class="rounded-full border border-[#dce6ef] dark:border-slate-700
+                         bg-[#f8fafc] dark:bg-slate-800 px-3 py-1
+                         text-[11px] font-medium
+                         text-[#607894] dark:text-slate-400">
+              {{ overview.visitsThisYear ?? 0 }} total
+            </span>
+          </div>
 
-            <div class="mt-5 h-56 relative">
-
-                <!-- Y axis -->
-                <div class="absolute left-0 top-0 bottom-5 flex flex-col justify-between text-xs text-slate-400">
-                    <span>4</span>
-                    <span>3</span>
-                    <span>2</span>
-                    <span>1</span>
-                    <span>0</span>
-                </div>
-
-                <!-- Chart -->
-                <div class="absolute left-8 right-2 top-0 bottom-5">
-
-                    <!-- horizontal lines -->
-                    <div class="absolute inset-x-0 top-0 border-t border-dashed border-slate-200 dark:border-slate-800">
-                    </div>
-
-                    <div
-                        class="absolute inset-x-0 top-1/4 border-t border-dashed border-slate-200 dark:border-slate-800">
-                    </div>
-
-                    <div
-                        class="absolute inset-x-0 top-2/4 border-t border-dashed border-slate-200 dark:border-slate-800">
-                    </div>
-
-                    <div
-                        class="absolute inset-x-0 top-3/4 border-t border-dashed border-slate-200 dark:border-slate-800">
-                    </div>
-
-                    <div
-                        class="absolute inset-x-0 bottom-0 border-t border-dashed border-slate-200 dark:border-slate-800">
-                    </div>
-
-
-                    <!-- SVG GRAPH -->
-                    <svg class="absolute inset-0 w-full h-full overflow-visible" viewBox="0 0 800 220"
-                        preserveAspectRatio="none">
-
-                        <!-- gradient -->
-                        <defs>
-                            <linearGradient id="visitGradient" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.25" />
-                                <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0" />
-                            </linearGradient>
-                        </defs>
-
-                        <!-- Area -->
-                        <path d="
-                M 0 165
-                C 70 190, 105 215, 160 210
-                C 220 205, 255 130, 320 125
-                C 375 120, 420 165, 480 165
-                C 545 165, 580 85, 645 65
-                C 700 50, 745 75, 800 105
-                L 800 220
-                L 0 220
-                Z
-              " fill="url(#visitGradient)" />
-
-                        <!-- Line -->
-                        <path d="
-                M 0 165
-                C 70 190, 105 215, 160 210
-                C 220 205, 255 130, 320 125
-                C 375 120, 420 165, 480 165
-                C 545 165, 580 85, 645 65
-                C 700 50, 745 75, 800 105
-              " fill="none" stroke="#0ea5e9" stroke-width="3" stroke-linecap="round" />
-
-                    </svg>
-
-                    <!-- X axis -->
-                    <div class="absolute -bottom-6 inset-x-0 flex justify-between text-xs text-slate-400">
-                        <span>May</span>
-                        <span>Jun</span>
-                        <span>Jul</span>
-                        <span>Aug</span>
-                        <span>Sep</span>
-                        <span>Oct</span>
-                    </div>
-
-                </div>
-
+          <!-- Simple bar chart -->
+          <div class="mt-6 flex items-end justify-between gap-2 h-[180px]">
+            <div *ngFor="let m of overview.visitsLast12Months"
+                 class="flex flex-col items-center gap-2 flex-1">
+              <div class="w-full rounded-t-md bg-gradient-to-t from-[#9eddf7] to-[#079fe5] transition-all"
+                   [style.height.%]="m.count > 0 ? (m.count / 4) * 100 : 3"
+                   [style.min-height.px]="4">
+              </div>
+              <span class="text-[10px] text-[#607894] dark:text-slate-400">
+                {{ m.month }}
+              </span>
             </div>
+          </div>
+        </section>
 
-        </div>
+<!-- RECENT ACTIVITY -->
+<section class="rounded-[13px] border border-[#dbe4ed] dark:border-slate-800
+                bg-white dark:bg-slate-900 p-6">
+  <div class="flex items-center justify-between">
+    <h2 class="flex items-center gap-2 text-[16px] font-semibold
+               text-[#111827] dark:text-white">
+      <lucide-icon [img]="activityIcon" class="w-[19px] h-[19px] text-[#08a7e8]"></lucide-icon>
+      Recent activity
+    </h2>
+  </div>
 
+  <!-- Empty -->
+  <div *ngIf="!overview.recentActivity || overview.recentActivity.length === 0"
+       class="mt-6 text-center text-[13px]
+              text-[#6b819b] dark:text-slate-400 py-8">
+    Aucune activité récente
+  </div>
 
-        <!-- ========================= -->
-        <!-- RECENT ACTIVITY -->
-        <!-- ========================= -->
+  <!-- Items (RDV) -->
+  <div *ngFor="let appt of overview.recentActivity; let last = last"
+       class="flex items-center gap-3 py-3"
+       [class.border-b]="!last"
+       [class.border-[#dce5ed]]="!last"
+       [class.dark:border-slate-800]="!last">
 
-        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
-
-            <div class="flex items-center justify-between">
-
-                <h2 class="text-base font-semibold text-slate-900 dark:text-white">
-                    Recent activity
-                </h2>
-
-                <button type="button"
-                    class="text-xs text-slate-700 dark:text-slate-300 flex items-center gap-1 hover:text-sky-500 transition-colors cursor-pointer">
-                    All
-
-                    <lucide-icon [img]="chevronRightIcon" class="size-3"></lucide-icon>
-                </button>
-
-            </div>
-
-
-            <div class="mt-5">
-
-                <!-- Activity 1 -->
-                <div class="flex items-center gap-3 py-3 border-b border-slate-200 dark:border-slate-800">
-
-                    <div
-                        class="h-9 w-9 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0">
-                        <lucide-icon [img]="stethoscopeIcon" class="size-4 text-slate-500"></lucide-icon>
-                    </div>
-
-                    <div class="min-w-0 flex-1">
-
-                        <p class="text-sm font-medium text-slate-900 dark:text-white">
-                            Consultation — Dr. Smith
-                        </p>
-
-                        <p class="text-xs text-slate-500 dark:text-slate-400">
-                            Routine checkup
-                        </p>
-
-                    </div>
-
-                    <span class="text-xs text-slate-500">
-                        Oct 12
-                    </span>
-
-                </div>
-
-
-                <!-- Activity 2 -->
-                <div class="flex items-center gap-3 py-3 border-b border-slate-200 dark:border-slate-800">
-
-                    <div
-                        class="h-9 w-9 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0">
-                        <lucide-icon [img]="fileIcon" class="size-4 text-slate-500"></lucide-icon>
-                    </div>
-
-                    <div class="min-w-0 flex-1">
-
-                        <p class="text-sm font-medium text-slate-900 dark:text-white">
-                            Lab results uploaded
-                        </p>
-
-                        <p class="text-xs text-slate-500 dark:text-slate-400">
-                            Blood panel · Normal
-                        </p>
-
-                    </div>
-
-                    <span class="text-xs text-slate-500">
-                        Oct 12
-                    </span>
-
-                </div>
-
-
-                <!-- Activity 3 -->
-                <div class="flex items-center gap-3 py-3">
-
-                    <div
-                        class="h-9 w-9 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0">
-                        <lucide-icon [img]="calendarCheckIcon" class="size-4 text-slate-500"></lucide-icon>
-                    </div>
-
-                    <div class="min-w-0 flex-1">
-
-                        <p class="text-sm font-medium text-slate-900 dark:text-white">
-                            Appointment scheduled
-                        </p>
-
-                        <p class="text-xs text-slate-500 dark:text-slate-400">
-                            Cardiology follow-up
-                        </p>
-
-                    </div>
-
-                    <span class="text-xs text-slate-500">
-                        Oct 09
-                    </span>
-
-                </div>
-
-            </div>
-
-        </div>
-
+    <!-- Icon -->
+    <div class="flex h-[40px] w-[40px] shrink-0 items-center justify-center
+                rounded-[12px] bg-[#def5ff] dark:bg-sky-500/10
+                text-[#08a6e8] dark:text-sky-400">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+           stroke="currentColor" stroke-width="1.7">
+        <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+        <path d="M16 3v4M8 3v4M3 10h18"></path>
+      </svg>
     </div>
+
+    <!-- Info -->
+    <div class="min-w-0 flex-1">
+      <p class="text-[14px] font-medium text-[#172235] dark:text-white">
+        {{ appt.reference }} — {{ appt.departmentName }}
+      </p>
+      <p class="mt-0.5 text-[12px] text-[#6b819b] dark:text-slate-400">
+        Dr. {{ appt.doctorName }}
+        <span *ngIf="appt.reason"> · {{ appt.reason }}</span>
+      </p>
+    </div>
+
+    <!-- Date -->
+    <span class="text-[11px] text-[#4f6986] dark:text-slate-400">
+      {{ formatDate(appt.appointmentDate) }}
+    </span>
+
+  </div>
+
+</section>
+
+      </div>
+
+    </ng-container>
+
+  </main>
 
 </div>

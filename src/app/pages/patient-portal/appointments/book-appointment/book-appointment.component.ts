@@ -1,6 +1,7 @@
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 
 import {
   LucideAngularModule,
@@ -13,23 +14,19 @@ import {
 } from 'lucide-angular';
 
 import { HeaderService } from '../../../../core/services/header/header';
-import { DepartmentService } from '../../../../core/services/department/department';
+import {
+  DepartmentService,
+  AvailableDoctorDTO,
+  AvailableSlotDTO,
+  CreateAppointmentRequest,
+} from '../../../../core/services/department/department';
 import { DepartmentDTO } from '../../../../core/services/department/department.dto';
-
-interface Doctor {
-  id: number;
-  initials: string;
-  name: string;
-  specialty: string;
-  experience?: string;
-  badge?: string;
-  badgeClass?: string;
-}
 
 interface AppointmentDate {
   day: string;
   date: number;
   month: string;
+  iso: string;
 }
 
 @Component({
@@ -40,11 +37,19 @@ interface AppointmentDate {
 })
 export class BookAppointmentComponent implements OnInit {
 
+  // ==============================
+  // Services
+  // ==============================
+
   private headerService = inject(HeaderService);
   private departmentService = inject(DepartmentService);
   private cdr = inject(ChangeDetectorRef);
+  private router = inject(Router);
 
+  // ==============================
   // Icons
+  // ==============================
+
   readonly sunIcon = Sun;
   readonly moonIcon = Moon;
   readonly calendarIcon = CalendarDays;
@@ -57,69 +62,59 @@ export class BookAppointmentComponent implements OnInit {
   // ==============================
 
   currentStep = 0;
-
   selectedAppointmentType: 'scheduled' | 'urgent' | null = null;
 
   selectedDepartment: DepartmentDTO | null = null;
-  selectedDoctor: Doctor | null = null;
+  selectedDoctor: AvailableDoctorDTO | null = null;
 
   selectedDate: AppointmentDate | null = null;
   selectedTime = '';
 
+  reason = 'Scheduled consultation';   // ✅ AJOUTÉ - requis par le backend
+
   // ==============================
-  // Departments (depuis le backend)
+  // Departments & Doctors
   // ==============================
 
   departments: DepartmentDTO[] = [];
-  isLoadingDepartments = false;
   departmentsError: string | null = null;
 
+  doctors: AvailableDoctorDTO[] = [];
+  doctorsError: string | null = null;
+
   // ==============================
-  // Doctors (statique pour l'instant)
+  // Slots
   // ==============================
 
-  doctors: Doctor[] = [
-    {
-      id: 1,
-      initials: 'SJ',
-      name: 'Dr. Sarah Jenkins',
-      specialty: 'Interventional cardiology',
-      experience: '18 yrs',
-      badge: 'CHIEF DE SERVICE',
-      badgeClass: 'blue',
-    },
-    {
-      id: 2,
-      initials: 'AS',
-      name: 'Dr. Alan Smith',
-      specialty: 'Heart-failure clinic',
-      experience: '12 yrs',
-      badge: 'PROF. AGREGE',
-      badgeClass: 'blue',
-    },
-    {
-      id: 3,
-      initials: 'EC',
-      name: 'Dr. Elena Costa',
-      specialty: 'General cardiology',
-      badge: 'RESIDENT',
-      badgeClass: 'orange',
-    },
-  ];
+  dates: AppointmentDate[] = [];
+  timeSlots: AvailableSlotDTO[] = [];
+  isLoadingSlots = false;
+  slotsError: string | null = null;
 
-  dates: AppointmentDate[] = [
-    { day: 'MON', date: 12, month: 'Oct' },
-    { day: 'TUE', date: 13, month: 'Oct' },
-    { day: 'WED', date: 14, month: 'Oct' },
-    { day: 'THU', date: 15, month: 'Oct' },
-    { day: 'FRI', date: 16, month: 'Oct' },
-    { day: 'MON', date: 19, month: 'Oct' },
-    { day: 'TUE', date: 20, month: 'Oct' },
-  ];
+  // ==============================
+  // Modal de confirmation
+  // ==============================
 
-  timeSlots = [
-    '08:30', '09:00', '09:30', '10:00', '10:30', '11:00',
-    '11:30', '14:00', '14:30', '15:00', '15:30', '16:00',
+  showConfirmationModal = false;
+  isConfirming = false;
+
+  appointmentReference = '';
+
+  confirmedAppointment: {
+    doctor: string;
+    specialty: string;
+    date: string;
+    time: string;
+    location: string;
+  } | null = null;
+
+  // ==============================
+  // ✅ Créneaux EXACTS du backend (WORKING_SLOTS)
+  // ==============================
+
+  private readonly ALL_TIME_SLOTS: string[] = [
+    '09:00', '09:30', '10:00', '10:30', '11:00', '11:30',
+    '14:00', '14:30', '15:00', '15:30', '16:00', '16:30',
   ];
 
   // ==============================
@@ -136,38 +131,89 @@ export class BookAppointmentComponent implements OnInit {
   }
 
   // ==============================
-  // Getter
+  // Helpers
   // ==============================
 
-  get availableDoctors(): Doctor[] {
-    if (!this.selectedDepartment) return [];
+  getDoctorInitials(doctor: AvailableDoctorDTO | null): string {
+    if (!doctor) return 'DR';
+    const first = doctor.firstName?.[0] ?? '';
+    const last = doctor.lastName?.[0] ?? '';
+    return (first + last).toUpperCase() || 'DR';
+  }
 
-    const deptName = this.selectedDepartment.name?.toLowerCase() ?? '';
+  getDoctorFullName(doctor: AvailableDoctorDTO | null): string {
+    if (!doctor) return '';
+    return `Dr. ${doctor.firstName ?? ''} ${doctor.lastName ?? ''}`.trim();
+  }
 
-    if (deptName === 'cardiology') {
-      return this.doctors;
+  getSlotClasses(slot: AvailableSlotDTO): string {
+    if (!slot.available) {
+      return 'border-[#e5eaf0] dark:border-slate-800 bg-[#f4f7fb] dark:bg-slate-900 text-[#c5cfdb] dark:text-slate-600 cursor-not-allowed line-through';
+    }
+    if (this.selectedTime === slot.time) {
+      return 'border-[#0ea5e9] bg-[#e7f7ff] dark:bg-sky-500/10 text-[#0284c7] dark:text-sky-400 cursor-pointer';
+    }
+    return 'border-[#d7e2ed] dark:border-slate-700 bg-white dark:bg-slate-800 text-[#334155] dark:text-slate-200 hover:border-[#9fcfe7] cursor-pointer';
+  }
+
+  // ==============================
+  // Générer les 7 prochains jours (hors week-end)
+  // ==============================
+
+  private generateDates(): void {
+    const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+    const months = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    ];
+
+    const today = new Date();
+    const result: AppointmentDate[] = [];
+    let added = 0;
+    let offset = 0;
+
+    while (added < 7) {
+      const d = new Date(today);
+      d.setDate(today.getDate() + offset);
+      offset++;
+
+      // ✅ Sauter samedi (6) et dimanche (0)
+      if (d.getDay() === 0 || d.getDay() === 6) continue;
+
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      const iso = `${year}-${month}-${day}`;
+
+      result.push({
+        day: days[d.getDay()],
+        date: d.getDate(),
+        month: months[d.getMonth()],
+        iso,
+      });
+
+      added++;
     }
 
-    return [
-      {
-        id: 10,
-        initials: 'DR',
-        name: 'Dr. Daniel Roberts',
-        specialty: `${this.selectedDepartment.name} specialist`,
-        experience: '10 yrs',
-        badge: 'SPECIALIST',
-        badgeClass: 'blue',
-      },
-      {
-        id: 11,
-        initials: 'LM',
-        name: 'Dr. Laura Martin',
-        specialty: `General ${this.selectedDepartment.name}`,
-        experience: '8 yrs',
-        badge: 'SPECIALIST',
-        badgeClass: 'blue',
-      },
-    ];
+    this.dates = result;
+  }
+
+  // ==============================
+  // Fusionner les créneaux backend avec tous les créneaux possibles
+  // ==============================
+
+  private mergeSlotsWithAll(backendSlots: AvailableSlotDTO[]): AvailableSlotDTO[] {
+    const availabilityMap = new Map<string, boolean>();
+
+    for (const s of backendSlots) {
+      const key = s.time.substring(0, 5);   // "09:00:00" → "09:00"
+      availabilityMap.set(key, s.available);
+    }
+
+    return this.ALL_TIME_SLOTS.map(time => ({
+      time,
+      available: availabilityMap.get(time) ?? false,
+    }));
   }
 
   // ==============================
@@ -180,34 +226,77 @@ export class BookAppointmentComponent implements OnInit {
       'AI evaluates your symptoms to prioritize care'
     );
 
+    this.generateDates();
     this.loadDepartments();
   }
 
   // ==============================
-  // ✅ Charger les départements (via /api/appointments/available-departments)
+  // Charger les départements
   // ==============================
 
   loadDepartments(): void {
-    this.isLoadingDepartments = true;
     this.departmentsError = null;
     this.cdr.detectChanges();
 
-    // ✅ Nouvelle méthode : endpoint accessible par PATIENT
     this.departmentService.getAvailableDepartmentsForBooking().subscribe({
       next: (data) => {
         this.departments = data ?? [];
-        this.isLoadingDepartments = false;
-        this.departmentsError = null;
-
         console.log('✅ Departments loaded:', this.departments);
-
         this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('❌ Erreur chargement départements:', err);
-        this.departmentsError = `Erreur ${err.status} : ${err.message ?? 'Impossible de charger les départements'}`;
-        this.isLoadingDepartments = false;
+        this.departmentsError = `Erreur ${err.status}`;
+        this.cdr.detectChanges();
+      },
+    });
+  }
 
+  // ==============================
+  // Charger les doctors
+  // ==============================
+
+  loadDoctorsForDepartment(departmentId: number): void {
+    this.doctorsError = null;
+    this.doctors = [];
+    this.cdr.detectChanges();
+
+    this.departmentService.getAvailableDoctorsByDepartment(departmentId).subscribe({
+      next: (data) => {
+        this.doctors = data ?? [];
+        console.log('✅ Doctors loaded:', this.doctors);
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('❌ Erreur chargement doctors:', err);
+        this.doctorsError = `Erreur ${err.status}`;
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  // ==============================
+  // Charger les créneaux
+  // ==============================
+
+  loadAvailableSlots(doctorId: number, dateIso: string): void {
+    this.isLoadingSlots = true;
+    this.slotsError = null;
+    this.timeSlots = [];
+    this.selectedTime = '';
+    this.cdr.detectChanges();
+
+    this.departmentService.getAvailableSlots(doctorId, dateIso).subscribe({
+      next: (data) => {
+        this.timeSlots = this.mergeSlotsWithAll(data ?? []);
+        this.isLoadingSlots = false;
+        console.log('✅ Slots loaded (merged):', this.timeSlots);
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('❌ Erreur chargement slots:', err);
+        this.slotsError = `Erreur ${err.status}`;
+        this.isLoadingSlots = false;
         this.cdr.detectChanges();
       },
     });
@@ -226,7 +315,11 @@ export class BookAppointmentComponent implements OnInit {
       this.selectedDoctor = null;
       this.selectedDate = null;
       this.selectedTime = '';
+      this.doctors = [];
+      this.timeSlots = [];
     }
+
+    this.cdr.detectChanges();
   }
 
   onDepartmentChange(dept: DepartmentDTO): void {
@@ -234,12 +327,23 @@ export class BookAppointmentComponent implements OnInit {
     this.selectedDoctor = null;
     this.selectedDate = null;
     this.selectedTime = '';
+    this.timeSlots = [];
+
+    if (dept?.id) {
+      this.loadDoctorsForDepartment(dept.id);
+    } else {
+      this.doctors = [];
+    }
+
+    this.cdr.detectChanges();
   }
 
-  selectDoctor(doctor: Doctor): void {
+  selectDoctor(doctor: AvailableDoctorDTO): void {
     this.selectedDoctor = doctor;
     this.selectedDate = null;
     this.selectedTime = '';
+    this.timeSlots = [];
+    this.cdr.detectChanges();
   }
 
   canGoToDateTime(): boolean {
@@ -249,29 +353,125 @@ export class BookAppointmentComponent implements OnInit {
   goToDateTime(): void {
     if (!this.canGoToDateTime()) return;
     this.currentStep = 2;
+    this.cdr.detectChanges();
   }
 
   selectDate(date: AppointmentDate): void {
     this.selectedDate = date;
     this.selectedTime = '';
+    this.timeSlots = [];
+
+    if (this.selectedDoctor?.id) {
+      this.loadAvailableSlots(this.selectedDoctor.id, date.iso);
+    }
+
+    this.cdr.detectChanges();
   }
 
-  selectTime(time: string): void {
-    this.selectedTime = time;
+  selectTime(slot: AvailableSlotDTO): void {
+    if (!slot.available) return;
+    this.selectedTime = slot.time;
+    this.cdr.detectChanges();
   }
 
   goToSummary(): void {
     if (!this.selectedDate || !this.selectedTime) return;
     this.currentStep = 3;
+    this.cdr.detectChanges();
   }
 
   goBack(): void {
     if (this.currentStep === 1) this.currentStep = 0;
     else if (this.currentStep === 2) this.currentStep = 1;
     else if (this.currentStep === 3) this.currentStep = 2;
+
+    this.cdr.detectChanges();
   }
 
   canGoToSummary(): boolean {
     return !!this.selectedDate && !!this.selectedTime;
+  }
+
+  // ==============================
+  // ✅ Confirmer le rendez-vous — VERSION FINALE
+  // ==============================
+
+  confirmBooking(): void {
+    // Vérification des sélections
+    if (!this.selectedDepartment ||
+        !this.selectedDoctor ||
+        !this.selectedDate ||
+        !this.selectedTime) {
+      return;
+    }
+
+    this.isConfirming = true;
+    this.cdr.detectChanges();
+
+    // ✅ Format LocalTime : "14:00" → "14:00:00"
+    const timeShort = this.selectedTime.substring(0, 5);   // "14:00"
+    const timeFull = `${timeShort}:00`;                    // "14:00:00"
+
+    const payload: CreateAppointmentRequest = {
+      departmentId: this.selectedDepartment.id,
+      doctorId: this.selectedDoctor.id,
+      appointmentDate: this.selectedDate.iso,               // "2026-09-28"
+      appointmentTime: timeFull,                            // "14:00:00"
+      reason: this.reason.trim() || 'Scheduled consultation', // ✅ REQUIS
+    };
+
+    console.log('📤 Sending appointment payload:', JSON.stringify(payload, null, 2));
+
+    this.departmentService.createAppointment(payload).subscribe({
+      next: (response) => {
+        console.log('✅ Appointment created:', response);
+
+        this.appointmentReference = response?.reference ?? 'APT-' + Date.now();
+
+        this.confirmedAppointment = {
+          doctor: this.getDoctorFullName(this.selectedDoctor),
+          specialty: this.selectedDepartment?.name ?? '',
+          date: `${this.selectedDate!.day} ${this.selectedDate!.date} ${this.selectedDate!.month}`,
+          time: timeShort,
+          location: 'HMC — Main Building',
+        };
+
+        this.isConfirming = false;
+        this.showConfirmationModal = true;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('❌ Erreur création RDV:', err);
+
+        // ✅ Afficher le VRAI message d'erreur du backend
+        const backendMessage =
+          err?.error?.message ||
+          err?.error?.error ||
+          (typeof err?.error === 'string' ? err.error : null) ||
+          err?.message ||
+          'Erreur inconnue';
+
+        console.error('❌ Message backend:', backendMessage);
+
+        this.isConfirming = false;
+        this.cdr.detectChanges();
+
+        alert(`❌ Erreur ${err.status} : ${backendMessage}`);
+      },
+    });
+  }
+
+  // ==============================
+  // Modal actions
+  // ==============================
+
+  closeModal(): void {
+    this.showConfirmationModal = false;
+    this.cdr.detectChanges();
+  }
+
+  viewAppointment(): void {
+    this.showConfirmationModal = false;
+    this.router.navigate(['/patient/appointments']);
   }
 }
