@@ -410,9 +410,12 @@
           <div class="mt-6 flex items-end justify-between gap-2 h-[180px]">
             <div *ngFor="let m of overview.visitsLast12Months"
                  class="flex flex-col items-center gap-2 flex-1">
-              <div class="w-full rounded-t-md bg-gradient-to-t from-[#9eddf7] to-[#079fe5] transition-all"
-                   [style.height.%]="m.count > 0 ? (m.count / 4) * 100 : 3"
-                   [style.min-height.px]="4">
+              <div class="flex h-[140px] w-full items-end">
+                <div class="w-full rounded-t-md bg-gradient-to-t from-[#9eddf7] to-[#079fe5] transition-all"
+                     [style.height.%]="m.count > 0 ? (m.count / maxMonthlyVisits) * 100 : 3"
+                     [style.min-height.px]="4"
+                     [title]="m.count + ' visit' + (m.count > 1 ? 's' : '')">
+                </div>
               </div>
               <span class="text-[10px] text-[#607894] dark:text-slate-400">
                 {{ m.month }}
