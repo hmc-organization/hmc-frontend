@@ -64,6 +64,8 @@ export class BookAppointmentComponent implements OnInit {
   currentStep = 0;
   selectedAppointmentType: 'scheduled' | 'urgent' | null = null;
 
+  readonly currentYear = new Date().getFullYear();
+
   selectedDepartment: DepartmentDTO | null = null;
   selectedDoctor: AvailableDoctorDTO | null = null;
 
@@ -157,7 +159,7 @@ export class BookAppointmentComponent implements OnInit {
   }
 
   // ==============================
-  // Générer les 7 prochains jours (hors week-end)
+  // Générer les 15 prochains jours ouvrés, à partir de demain (hors week-end)
   // ==============================
 
   private generateDates(): void {
@@ -170,9 +172,9 @@ export class BookAppointmentComponent implements OnInit {
     const today = new Date();
     const result: AppointmentDate[] = [];
     let added = 0;
-    let offset = 0;
+    let offset = 1; // commence à demain, jamais aujourd'hui
 
-    while (added < 7) {
+    while (added < 15) {
       const d = new Date(today);
       d.setDate(today.getDate() + offset);
       offset++;
@@ -438,6 +440,10 @@ export class BookAppointmentComponent implements OnInit {
 
         this.isConfirming = false;
         this.showConfirmationModal = true;
+
+        // ✅ Empêche un re-submit du même créneau via le bouton "Back"
+        this.resetBookingSelection();
+
         this.cdr.detectChanges();
       },
       error: (err) => {
@@ -473,5 +479,23 @@ export class BookAppointmentComponent implements OnInit {
   viewAppointment(): void {
     this.showConfirmationModal = false;
     this.router.navigate(['/patient/appointments']);
+  }
+
+  // ==============================
+  // ✅ Reset après une réservation réussie
+  // ==============================
+  // Le créneau vient d'être réservé côté backend : on vide la sélection
+  // et on revient à l'étape 0 pour éviter qu'un "Back" derrière le modal
+  // ne renvoie le même département/date/heure (=> 409 au second clic).
+  private resetBookingSelection(): void {
+    this.currentStep = 0;
+    this.selectedAppointmentType = null;
+    this.selectedDepartment = null;
+    this.selectedDoctor = null;
+    this.selectedDate = null;
+    this.selectedTime = '';
+    this.reason = 'Scheduled consultation';
+    this.dates = [];
+    this.timeSlots = [];
   }
 }

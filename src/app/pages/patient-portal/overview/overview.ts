@@ -66,6 +66,12 @@ export class OverviewComponent implements OnInit {
   // Helpers
   // ==============================
 
+  get maxMonthlyVisits(): number {
+    const counts = this.overview?.visitsLast12Months?.map(m => m.count) ?? [];
+    const max = counts.length ? Math.max(...counts) : 0;
+    return max > 0 ? max : 1;
+  }
+
   getInitials(): string {
     const p = this.overview?.profile;
     if (!p) return 'JD';
