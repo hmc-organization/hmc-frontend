@@ -64,6 +64,8 @@ export class BookAppointmentComponent implements OnInit {
   currentStep = 0;
   selectedAppointmentType: 'scheduled' | 'urgent' | null = null;
 
+  readonly currentYear = new Date().getFullYear();
+
   selectedDepartment: DepartmentDTO | null = null;
   selectedDoctor: AvailableDoctorDTO | null = null;
 

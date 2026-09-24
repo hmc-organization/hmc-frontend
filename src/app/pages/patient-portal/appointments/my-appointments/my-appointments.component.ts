@@ -70,6 +70,25 @@ export class MyAppointmentsComponent implements OnInit {
   error: string | null = null;
 
   // ==============================
+  // Details popup
+  // ==============================
+
+  showDetailsModal = false;
+  selectedAppointment: AppointmentView | null = null;
+
+  // ==============================
+  // Counts (confirmed vs non-confirmed)
+  // ==============================
+
+  get confirmedCount(): number {
+    return this.appointments.filter(a => a.status === 'confirmed').length;
+  }
+
+  get nonConfirmedCount(): number {
+    return this.appointments.filter(a => a.status !== 'confirmed').length;
+  }
+
+  // ==============================
   // Lifecycle
   // ==============================
 
@@ -193,7 +212,15 @@ export class MyAppointmentsComponent implements OnInit {
   }
 
   viewDetails(appointment: AppointmentView): void {
-    console.log('Details:', appointment);
+    this.selectedAppointment = appointment;
+    this.showDetailsModal = true;
+    this.cdr.detectChanges();
+  }
+
+  closeDetailsModal(): void {
+    this.showDetailsModal = false;
+    this.selectedAppointment = null;
+    this.cdr.detectChanges();
   }
 
   downloadReceipt(appointment: AppointmentView): void {

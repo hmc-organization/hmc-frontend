@@ -44,7 +44,10 @@
                         bg-gradient-to-br from-[#7895aa] to-[#d2a58f]
                         flex items-center justify-center
                         text-[20px] font-bold text-white">
-              {{ getInitials() }}
+              <img *ngIf="overview?.profile?.profileImageUrl"
+                   [src]="overview!.profile!.profileImageUrl"
+                   class="h-full w-full object-cover" alt="Profile" />
+              <span *ngIf="!overview?.profile?.profileImageUrl">{{ getInitials() }}</span>
             </div>
 
             <div>
