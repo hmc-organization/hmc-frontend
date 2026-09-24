@@ -20,10 +20,7 @@
       <section class="mx-auto mt-[26px] grid max-w-[720px] grid-cols-1 gap-4 sm:grid-cols-2">
 
         <!-- Scheduled -->
-        <button
-          type="button"
-          (click)="selectAppointment('scheduled')"
-          class="group relative flex h-full min-h-[240px] cursor-pointer
+        <button type="button" (click)="selectAppointment('scheduled')" class="group relative flex h-full min-h-[240px] cursor-pointer
                  flex-col rounded-[16px]
                  border border-[#d6e1ee] dark:border-slate-800
                  bg-white dark:bg-slate-900 p-7 text-left
@@ -40,8 +37,7 @@
 
           <div class="flex h-[54px] w-[54px] items-center justify-center rounded-[12px]
                       bg-[#dff7f0] dark:bg-emerald-500/10 text-[#12b981]">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none"
-                 stroke="currentColor" stroke-width="1.8">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
               <rect x="3" y="5" width="18" height="16" rx="2"></rect>
               <path d="M16 3v4M8 3v4M3 10h18"></path>
               <path d="M8 14h2M14 14h2M8 17h2M14 17h2"></path>
@@ -65,10 +61,7 @@
         </button>
 
         <!-- Urgent -->
-        <button
-          type="button"
-          (click)="selectAppointment('urgent')"
-          class="group relative flex h-full min-h-[240px] cursor-pointer
+        <button type="button" (click)="selectAppointment('urgent')" class="group relative flex h-full min-h-[240px] cursor-pointer
                  flex-col rounded-[16px]
                  border border-[#d6e1ee] dark:border-slate-800
                  bg-white dark:bg-slate-900 p-7 text-left
@@ -115,34 +108,30 @@
     <!-- STEP INDICATOR -->
     <!-- =================================================== -->
 
-    <div *ngIf="currentStep >= 1"
-         class="mx-auto mb-[22px] flex max-w-[680px] flex-col items-center">
+    <div *ngIf="currentStep >= 1" class="mx-auto mb-[22px] flex max-w-[680px] flex-col items-center">
 
       <div class="flex items-center">
 
-        <div class="flex h-8 w-8 items-center justify-center rounded-full border-2"
-             [ngClass]="currentStep >= 1
+        <div class="flex h-8 w-8 items-center justify-center rounded-full border-2" [ngClass]="currentStep >= 1
                ? 'border-[#0ea5e9] bg-[#e0f5ff] dark:bg-sky-500/10 text-[#0ea5e9]'
                : 'border-[#dce5ef] dark:border-slate-700 text-[#66809f] dark:text-slate-400'">
           <span *ngIf="currentStep <= 1">1</span>
           <span *ngIf="currentStep > 1">✓</span>
         </div>
 
-        <div class="h-[2px] w-10"
-             [ngClass]="currentStep >= 2 ? 'bg-[#0ea5e9]' : 'bg-[#dce5ef] dark:bg-slate-700'"></div>
+        <div class="h-[2px] w-10" [ngClass]="currentStep >= 2 ? 'bg-[#0ea5e9]' : 'bg-[#dce5ef] dark:bg-slate-700'">
+        </div>
 
-        <div class="flex h-8 w-8 items-center justify-center rounded-full border-2"
-             [ngClass]="currentStep >= 2
+        <div class="flex h-8 w-8 items-center justify-center rounded-full border-2" [ngClass]="currentStep >= 2
                ? 'border-[#0ea5e9] bg-[#e0f5ff] dark:bg-sky-500/10 text-[#0ea5e9]'
                : 'border-[#dce5ef] dark:border-slate-700 text-[#66809f] dark:text-slate-400'">
           2
         </div>
 
-        <div class="h-[2px] w-10"
-             [ngClass]="currentStep >= 3 ? 'bg-[#0ea5e9]' : 'bg-[#dce5ef] dark:bg-slate-700'"></div>
+        <div class="h-[2px] w-10" [ngClass]="currentStep >= 3 ? 'bg-[#0ea5e9]' : 'bg-[#dce5ef] dark:bg-slate-700'">
+        </div>
 
-        <div class="flex h-8 w-8 items-center justify-center rounded-full border-2"
-             [ngClass]="currentStep >= 3
+        <div class="flex h-8 w-8 items-center justify-center rounded-full border-2" [ngClass]="currentStep >= 3
                ? 'border-[#0ea5e9] bg-[#e0f5ff] dark:bg-sky-500/10 text-[#0ea5e9]'
                : 'border-[#dce5ef] dark:border-slate-700 text-[#66809f] dark:text-slate-400'">
           3
@@ -163,8 +152,7 @@
     <!-- STEP 1 : DEPARTMENT & DOCTOR -->
     <!-- =================================================== -->
 
-    <section *ngIf="currentStep === 1"
-             class="mx-auto max-w-[672px] rounded-[14px]
+    <section *ngIf="currentStep === 1" class="mx-auto max-w-[672px] rounded-[14px]
                     border border-[#d6e1ee] dark:border-slate-800
                     bg-white dark:bg-slate-900 p-6
                     shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
@@ -191,22 +179,18 @@
           Department / Service
         </label>
 
-        <div *ngIf="departmentsError"
-             class="flex items-center justify-between h-[41px] px-4 rounded-[9px]
+        <div *ngIf="departmentsError" class="flex items-center justify-between h-[41px] px-4 rounded-[9px]
                     border border-red-300 dark:border-red-800
                     bg-red-50 dark:bg-red-900/20 text-[13px]
                     text-red-600 dark:text-red-400">
           <span>{{ departmentsError }}</span>
           <button type="button" (click)="loadDepartments()"
-                  class="cursor-pointer text-[12px] font-medium underline hover:no-underline">
+            class="cursor-pointer text-[12px] font-medium underline hover:no-underline">
             Retry
           </button>
         </div>
 
-        <select
-          *ngIf="!departmentsError"
-          [ngModel]="selectedDepartment"
-          (ngModelChange)="onDepartmentChange($event)"
+        <select *ngIf="!departmentsError" [ngModel]="selectedDepartment" (ngModelChange)="onDepartmentChange($event)"
           class="h-[41px] w-full rounded-[9px]
                  border border-[#d7e2ed] dark:border-slate-700
                  bg-white dark:bg-slate-800
@@ -220,7 +204,7 @@
         </select>
 
         <div *ngIf="!departmentsError && departments.length === 0"
-             class="mt-2 text-[12px] text-[#66809f] dark:text-slate-400">
+          class="mt-2 text-[12px] text-[#66809f] dark:text-slate-400">
           Aucun département disponible
         </div>
 
@@ -238,27 +222,22 @@
           </span>
         </div>
 
-        <div *ngIf="doctorsError"
-             class="flex items-center justify-between h-[41px] px-4 rounded-[9px]
+        <div *ngIf="doctorsError" class="flex items-center justify-between h-[41px] px-4 rounded-[9px]
                     border border-red-300 dark:border-red-800
                     bg-red-50 dark:bg-red-900/20 text-[13px]
                     text-red-600 dark:text-red-400">
           <span>{{ doctorsError }}</span>
           <button type="button" (click)="loadDoctorsForDepartment(selectedDepartment.id)"
-                  class="cursor-pointer text-[12px] font-medium underline hover:no-underline">
+            class="cursor-pointer text-[12px] font-medium underline hover:no-underline">
             Retry
           </button>
         </div>
 
         <div *ngIf="!doctorsError && doctors.length > 0"
-             class="overflow-hidden rounded-[12px] border border-[#d7e2ed] dark:border-slate-700">
+          class="overflow-hidden rounded-[12px] border border-[#d7e2ed] dark:border-slate-700">
 
-          <button *ngFor="let doctor of doctors; let last = last"
-                  type="button"
-                  (click)="selectDoctor(doctor)"
-                  class="flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left transition
-                         hover:bg-[#f6faff] dark:hover:bg-slate-800/60"
-                  [ngClass]="{
+          <button *ngFor="let doctor of doctors; let last = last" type="button" (click)="selectDoctor(doctor)" class="flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left transition
+                         hover:bg-[#f6faff] dark:hover:bg-slate-800/60" [ngClass]="{
                     'bg-[#edf8ff] dark:bg-sky-500/10': selectedDoctor?.id === doctor.id,
                     'border-b border-[#e3eaf2] dark:border-slate-700': !last
                   }">
@@ -274,9 +253,7 @@
                 <span class="text-[14px] font-semibold text-[#172235] dark:text-white">
                   {{ getDoctorFullName(doctor) }}
                 </span>
-                <span *ngIf="doctor.grade"
-                      class="rounded-full border px-2 py-[2px] text-[9px] font-semibold"
-                      [ngClass]="doctor.grade === 'INTERNE'
+                <span *ngIf="doctor.grade" class="rounded-full border px-2 py-[2px] text-[9px] font-semibold" [ngClass]="doctor.grade === 'INTERNE'
                         ? 'border-[#f5c26b] bg-[#fff6df] dark:bg-orange-500/10 text-[#f59e0b]'
                         : 'border-[#8fd1ff] bg-[#e7f5ff] dark:bg-sky-500/10 text-[#1595cf]'">
                   {{ doctor.grade }}
@@ -287,8 +264,7 @@
               </p>
             </div>
 
-            <div *ngIf="selectedDoctor?.id === doctor.id"
-                 class="flex h-6 w-6 items-center justify-center rounded-full
+            <div *ngIf="selectedDoctor?.id === doctor.id" class="flex h-6 w-6 items-center justify-center rounded-full
                         bg-[#0ea5e9] text-white">
               ✓
             </div>
@@ -296,8 +272,7 @@
           </button>
         </div>
 
-        <div *ngIf="!doctorsError && doctors.length === 0"
-             class="flex items-center justify-center h-[60px] rounded-[9px]
+        <div *ngIf="!doctorsError && doctors.length === 0" class="flex items-center justify-center h-[60px] rounded-[9px]
                     border border-dashed border-[#d7e2ed] dark:border-slate-700
                     text-[13px] text-[#66809f] dark:text-slate-400">
           Aucun médecin disponible pour ce département
@@ -306,8 +281,7 @@
       </div>
 
       <div class="mt-7 flex items-center justify-between">
-        <button type="button" (click)="goBack()"
-                class="flex h-9 cursor-pointer items-center gap-2 rounded-[8px]
+        <button type="button" (click)="goBack()" class="flex h-9 cursor-pointer items-center gap-2 rounded-[8px]
                        border border-[#dce5ef] dark:border-slate-700
                        bg-white dark:bg-slate-800 px-4 text-[13px]
                        font-medium text-[#172235] dark:text-slate-200
@@ -315,11 +289,8 @@
           ← Back
         </button>
 
-        <button type="button" (click)="goToDateTime()"
-                [disabled]="!canGoToDateTime()"
-                class="flex h-9 items-center gap-2 rounded-[8px]
-                       px-4 text-[13px] font-semibold text-white transition"
-                [ngClass]="canGoToDateTime()
+        <button type="button" (click)="goToDateTime()" [disabled]="!canGoToDateTime()" class="flex h-9 items-center gap-2 rounded-[8px]
+                       px-4 text-[13px] font-semibold text-white transition" [ngClass]="canGoToDateTime()
                   ? 'bg-sky-500 hover:bg-sky-600 cursor-pointer'
                   : 'bg-slate-300 dark:bg-slate-700 opacity-70 cursor-not-allowed'">
           Date &amp; Time →
@@ -332,8 +303,7 @@
     <!-- STEP 2 : DATE & TIME -->
     <!-- =================================================== -->
 
-    <section *ngIf="currentStep === 2"
-             class="mx-auto max-w-[672px] rounded-[14px]
+    <section *ngIf="currentStep === 2" class="mx-auto max-w-[672px] rounded-[14px]
                     border border-[#d6e1ee] dark:border-slate-800
                     bg-white dark:bg-slate-900 p-6
                     shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
@@ -365,8 +335,7 @@
           <span class="text-[14px] font-semibold text-[#172235] dark:text-white">
             {{ getDoctorFullName(selectedDoctor) }}
           </span>
-          <span *ngIf="selectedDoctor?.grade"
-                class="rounded-full border border-[#8fd1ff] dark:border-sky-700
+          <span *ngIf="selectedDoctor?.grade" class="rounded-full border border-[#8fd1ff] dark:border-sky-700
                        bg-[#e7f5ff] dark:bg-sky-500/10 px-2 py-[2px] text-[9px]
                        font-semibold text-[#1595cf] dark:text-sky-400">
             {{ selectedDoctor?.grade }}
@@ -381,18 +350,14 @@
         </label>
 
         <div class="flex gap-2 overflow-x-auto pb-1">
-          <button *ngFor="let date of dates"
-                  type="button"
-                  (click)="selectDate(date)"
-                  class="flex h-[86px] min-w-[64px] cursor-pointer flex-col items-center
+          <button *ngFor="let date of dates" type="button" (click)="selectDate(date)" class="flex h-[86px] min-w-[64px] cursor-pointer flex-col items-center
                          justify-center rounded-[11px] border transition"
-                  [ngClass]="selectedDate?.iso === date.iso
+            [ngClass]="selectedDate?.iso === date.iso
                     ? 'border-[#0ea5e9] bg-[#e9f8ff] dark:bg-sky-500/10 text-[#0ea5e9] shadow-[0_0_0_2px_rgba(14,165,233,0.08)]'
                     : 'border-[#d7e2ed] dark:border-slate-700 bg-white dark:bg-slate-800 text-[#172235] dark:text-slate-200 hover:border-[#9fcfe7]'">
             <span class="text-[10px] font-medium uppercase">{{ date.day }}</span>
             <span class="mt-1 text-[19px] font-bold">{{ date.date }}</span>
-            <span class="mt-0.5 text-[10px]"
-                  [ngClass]="selectedDate?.iso === date.iso
+            <span class="mt-0.5 text-[10px]" [ngClass]="selectedDate?.iso === date.iso
                     ? 'text-[#1595cf] dark:text-sky-400'
                     : 'text-[#66809f] dark:text-slate-400'">
               {{ date.month }}
@@ -408,32 +373,25 @@
           Available time
         </label>
 
-        <div *ngIf="slotsError"
-             class="flex items-center justify-between h-[41px] px-4 rounded-[9px]
+        <div *ngIf="slotsError" class="flex items-center justify-between h-[41px] px-4 rounded-[9px]
                     border border-red-300 dark:border-red-800
                     bg-red-50 dark:bg-red-900/20 text-[13px]
                     text-red-600 dark:text-red-400">
           <span>{{ slotsError }}</span>
-          <button type="button"
-                  (click)="loadAvailableSlots(selectedDoctor!.id, selectedDate!.iso)"
-                  class="cursor-pointer text-[12px] font-medium underline hover:no-underline">
+          <button type="button" (click)="loadAvailableSlots(selectedDoctor!.id, selectedDate!.iso)"
+            class="cursor-pointer text-[12px] font-medium underline hover:no-underline">
             Retry
           </button>
         </div>
 
-        <div *ngIf="!slotsError && timeSlots.length > 0"
-             class="grid grid-cols-3 gap-2 sm:grid-cols-4">
-          <button *ngFor="let slot of timeSlots"
-                  type="button"
-                  (click)="selectTime(slot)"
-                  [disabled]="!slot.available"
-                  [class]="'h-10 rounded-[8px] border text-[13px] font-medium transition ' + getSlotClasses(slot)">
+        <div *ngIf="!slotsError && timeSlots.length > 0" class="grid grid-cols-3 gap-2 sm:grid-cols-4">
+          <button *ngFor="let slot of timeSlots" type="button" (click)="selectTime(slot)" [disabled]="!slot.available"
+            [class]="'h-10 rounded-[8px] border text-[13px] font-medium transition ' + getSlotClasses(slot)">
             {{ slot.time }}
           </button>
         </div>
 
-        <div *ngIf="!slotsError && timeSlots.length === 0"
-             class="flex items-center justify-center h-[60px] rounded-[9px]
+        <div *ngIf="!slotsError && timeSlots.length === 0" class="flex items-center justify-center h-[60px] rounded-[9px]
                     border border-dashed border-[#d7e2ed] dark:border-slate-700
                     text-[13px] text-[#66809f] dark:text-slate-400">
           Aucun créneau disponible pour cette date
@@ -441,8 +399,7 @@
       </div>
 
       <div class="mt-7 flex items-center justify-between">
-        <button type="button" (click)="goBack()"
-                class="flex h-9 cursor-pointer items-center gap-2 rounded-[8px]
+        <button type="button" (click)="goBack()" class="flex h-9 cursor-pointer items-center gap-2 rounded-[8px]
                        border border-[#dce5ef] dark:border-slate-700
                        bg-white dark:bg-slate-800 px-4 text-[13px]
                        font-medium text-[#172235] dark:text-slate-200
@@ -450,11 +407,8 @@
           ← Back
         </button>
 
-        <button type="button" (click)="goToSummary()"
-                [disabled]="!canGoToSummary()"
-                class="flex h-9 items-center gap-2 rounded-[8px]
-                       px-4 text-[13px] font-semibold text-white transition"
-                [ngClass]="canGoToSummary()
+        <button type="button" (click)="goToSummary()" [disabled]="!canGoToSummary()" class="flex h-9 items-center gap-2 rounded-[8px]
+                       px-4 text-[13px] font-semibold text-white transition" [ngClass]="canGoToSummary()
                   ? 'bg-sky-500 hover:bg-sky-600 cursor-pointer'
                   : 'bg-slate-300 dark:bg-slate-700 opacity-70 cursor-not-allowed'">
           Review Summary →
@@ -467,8 +421,7 @@
     <!-- STEP 3 : SUMMARY -->
     <!-- =================================================== -->
 
-    <section *ngIf="currentStep === 3"
-             class="mx-auto max-w-[672px] rounded-[14px]
+    <section *ngIf="currentStep === 3" class="mx-auto max-w-[672px] rounded-[14px]
                     border border-[#d6e1ee] dark:border-slate-800
                     bg-white dark:bg-slate-900 p-6
                     shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
@@ -477,9 +430,8 @@
 
         <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px]
                     bg-[#dff7f0] dark:bg-emerald-500/10 text-[#10b981]">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="1.8"
-               stroke-linecap="round" stroke-linejoin="round">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
             <rect x="5" y="3" width="14" height="18" rx="2"></rect>
             <path d="M9 3v4h6V3"></path>
             <path d="M9 12h6"></path>
@@ -517,8 +469,8 @@
               {{ getDoctorFullName(selectedDoctor) }}
             </span>
             <span *ngIf="selectedDoctor?.grade"
-                  class="rounded-full border px-2 py-[3px] text-[9px] font-semibold uppercase"
-                  [ngClass]="selectedDoctor?.grade === 'INTERNE'
+              class="rounded-full border px-2 py-[3px] text-[9px] font-semibold uppercase"
+              [ngClass]="selectedDoctor?.grade === 'INTERNE'
                     ? 'border-[#d8e4ef] bg-[#f1f5f9] text-[#60758f] dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300'
                     : 'border-[#8fd1ff] bg-[#e7f5ff] text-[#1595cf] dark:border-sky-700 dark:bg-sky-500/10 dark:text-sky-400'">
               <span class="mr-1 text-[8px]">⚕</span>{{ selectedDoctor?.grade }}
@@ -550,9 +502,8 @@
                   dark:bg-emerald-500/5 px-4 py-4">
         <div class="flex items-start gap-3">
           <div class="flex h-7 w-7 shrink-0 items-center justify-center text-[#10b981]">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-                 stroke="currentColor" stroke-width="1.8"
-                 stroke-linecap="round" stroke-linejoin="round">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round">
               <rect x="4" y="5" width="16" height="14" rx="2"></rect>
               <path d="M8 9h8"></path>
               <path d="M8 13h2"></path>
@@ -575,8 +526,7 @@
       <!-- Actions -->
       <div class="mt-6 flex items-center justify-between">
 
-        <button type="button" (click)="goBack()"
-                class="flex h-9 cursor-pointer items-center gap-2 rounded-[8px]
+        <button type="button" (click)="goBack()" class="flex h-9 cursor-pointer items-center gap-2 rounded-[8px]
                        border border-[#dce5ef] dark:border-slate-700
                        bg-white dark:bg-slate-800 px-4 text-[13px]
                        font-medium text-[#172235] dark:text-slate-200
@@ -585,29 +535,20 @@
           <span>Back</span>
         </button>
 
-        <button type="button"
-                (click)="confirmBooking()"
-                [disabled]="isConfirming"
-                class="flex h-9 items-center gap-2 rounded-[8px]
+        <button type="button" (click)="confirmBooking()" [disabled]="isConfirming" class="flex h-9 items-center gap-2 rounded-[8px]
                        bg-[#10b981] px-4 text-[13px] font-semibold text-white
                        shadow-[0_2px_5px_rgba(16,185,129,0.20)]
                        transition hover:bg-[#0eaa76]
                        hover:shadow-[0_4px_10px_rgba(16,185,129,0.25)]
                        cursor-pointer disabled:cursor-not-allowed disabled:opacity-70">
 
-          <svg *ngIf="isConfirming"
-               class="h-[15px] w-[15px] animate-spin"
-               viewBox="0 0 24 24" fill="none">
-            <circle cx="12" cy="12" r="9" stroke="currentColor"
-                    stroke-width="2" class="opacity-30"></circle>
-            <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor"
-                  stroke-width="2" stroke-linecap="round"></path>
+          <svg *ngIf="isConfirming" class="h-[15px] w-[15px] animate-spin" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" class="opacity-30"></circle>
+            <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
           </svg>
 
-          <svg *ngIf="!isConfirming"
-               width="15" height="15" viewBox="0 0 24 24"
-               fill="none" stroke="currentColor" stroke-width="2"
-               stroke-linecap="round" stroke-linejoin="round">
+          <svg *ngIf="!isConfirming" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="4" width="18" height="18" rx="2"></rect>
             <path d="M16 2v4"></path>
             <path d="M8 2v4"></path>
@@ -629,8 +570,7 @@
   <!-- ✅ MODAL DE CONFIRMATION -->
   <!-- =================================================== -->
 
-  <div *ngIf="showConfirmationModal && confirmedAppointment"
-       class="fixed inset-0 z-50 flex items-center justify-center
+  <div *ngIf="showConfirmationModal && confirmedAppointment" class="fixed inset-0 z-50 flex items-center justify-center
               bg-slate-900/60 backdrop-blur-[3px] px-4">
 
     <div class="w-full max-w-[410px] overflow-hidden rounded-xl
@@ -640,8 +580,7 @@
       <div class="relative bg-gradient-to-b from-emerald-50 to-white
                   dark:from-emerald-950 dark:to-slate-900 px-6 pt-7 pb-5 text-center">
 
-        <button type="button" (click)="closeModal()"
-                class="absolute right-3 top-3 flex h-7 w-7 cursor-pointer items-center
+        <button type="button" (click)="closeModal()" class="absolute right-3 top-3 flex h-7 w-7 cursor-pointer items-center
                        justify-center rounded-full text-gray-400
                        transition hover:bg-gray-100 hover:text-gray-600
                        dark:hover:bg-slate-800">
@@ -652,11 +591,9 @@
                     rounded-full bg-emerald-100 dark:bg-emerald-900">
           <div class="flex h-8 w-8 items-center justify-center rounded-full
                       bg-emerald-400 text-white">
-            <svg xmlns="http://www.w3.org/2000/svg"
-                 class="h-5 w-5" viewBox="0 0 24 24"
-                 fill="none" stroke="currentColor" stroke-width="3">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                    d="m5 12 4 4L19 6" />
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="3">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6" />
             </svg>
           </div>
         </div>
@@ -731,12 +668,9 @@
           <div class="mt-0.5 flex h-3.5 w-3.5 shrink-0 items-center
                       justify-center rounded border border-gray-300
                       dark:border-slate-600 bg-white dark:bg-slate-900">
-            <svg xmlns="http://www.w3.org/2000/svg"
-                 class="h-2.5 w-2.5 text-gray-400"
-                 viewBox="0 0 24 24" fill="none"
-                 stroke="currentColor" stroke-width="3">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                    d="m5 12 4 4L19 6" />
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-2.5 w-2.5 text-gray-400" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="3">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6" />
             </svg>
           </div>
           <p class="text-[10px] leading-4 text-gray-500 dark:text-slate-400">
@@ -747,17 +681,14 @@
 
       <!-- BUTTON -->
       <div class="px-5 pb-5">
-        <button type="button" (click)="viewAppointment()"
-                class="flex w-full cursor-pointer items-center justify-center gap-2
+        <button type="button" (click)="viewAppointment()" class="flex w-full cursor-pointer items-center justify-center gap-2
                        rounded-md bg-sky-500 py-2.5 text-xs font-semibold
                        text-white shadow-sm transition
                        hover:bg-sky-600 active:scale-[0.99]">
           View My Appointment
-          <svg xmlns="http://www.w3.org/2000/svg"
-               class="h-3.5 w-3.5" viewBox="0 0 24 24"
-               fill="none" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M9 5l7 7-7 7" />
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
           </svg>
         </button>
       </div>

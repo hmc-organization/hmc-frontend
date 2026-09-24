@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HeaderService } from '../../core/services/header/header';
-import { PatientIntakeRequest, PatientService } from '../../core/services/patient/patient';
+import { PatientRegistrationRequest, PatientService } from '../../core/services/patient/patient';
 import { UserDTO } from '../../core/services/user/user.dto';
 import { PatientTableComponent } from './components/patient-table/patient-table';
 import { PatientFormModalComponent } from './components/patient-form-modal/patient-form-modal';
@@ -12,8 +12,14 @@ import { LucideAngularModule, Search, Plus, Users } from 'lucide-angular';
 @Component({
   selector: 'app-patient-management',
   standalone: true,
-  imports: [CommonModule, FormsModule, PatientTableComponent, PatientFormModalComponent, LucideAngularModule],
-  templateUrl: './patient-management.html'
+  imports: [
+    CommonModule,
+    FormsModule,
+    PatientTableComponent,
+    PatientFormModalComponent,
+    LucideAngularModule,
+  ],
+  templateUrl: './patient-management.html',
 })
 export class PatientManagementComponent implements OnInit {
   private patientService = inject(PatientService);
@@ -99,7 +105,7 @@ export class PatientManagementComponent implements OnInit {
     }
   }
 
-  submitPatient(patient: PatientIntakeRequest) {
+  submitPatient(patient: PatientRegistrationRequest) {
     this.isSaving = true;
     const request =
       this.modalMode === 'edit' && this.selectedPatient

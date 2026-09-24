@@ -1,15 +1,23 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  Output,
+  SimpleChanges,
+  inject,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { LucideAngularModule, X, UserPlus, User, PenSquare, Save } from 'lucide-angular';
-import { PatientIntakeRequest } from '../../../../core/services/patient/patient';
+import { PatientRegistrationRequest } from '../../../../core/services/patient/patient';
 import { UserDTO } from '../../../../core/services/user/user.dto';
 
 @Component({
   selector: 'app-patient-form-modal',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, LucideAngularModule],
-  templateUrl: './patient-form-modal.html'
+  templateUrl: './patient-form-modal.html',
 })
 export class PatientFormModalComponent implements OnChanges {
   private formBuilder = inject(FormBuilder);
@@ -20,7 +28,7 @@ export class PatientFormModalComponent implements OnChanges {
   @Input() isSaving = false;
 
   @Output() close = new EventEmitter<void>();
-  @Output() submitForm = new EventEmitter<PatientIntakeRequest>();
+  @Output() submitForm = new EventEmitter<PatientRegistrationRequest>();
 
   readonly closeIcon = X;
   readonly iconCreate = UserPlus;
@@ -42,7 +50,7 @@ export class PatientFormModalComponent implements OnChanges {
       '',
       [Validators.email, Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)],
     ],
-    cin: ['', [Validators.required, Validators.pattern(/^[A-Z0-9]{5,10}$/)]],
+    cin: ['', [Validators.required, Validators.pattern(/^[A-Za-z]+[0-9]{1,15}$/)]],
     dateOfBirth: ['', Validators.required],
     gender: [''],
     address: ['', Validators.pattern(/^[^<>]*$/)],
@@ -55,9 +63,10 @@ export class PatientFormModalComponent implements OnChanges {
   }
 
   private initializeForm() {
+    this.patientForm.reset({ gender: '' });
+    this.patientForm.enable();
+
     if (this.mode === 'create') {
-      this.patientForm.reset({ gender: '' });
-      this.patientForm.enable();
       return;
     }
 
@@ -72,7 +81,20 @@ export class PatientFormModalComponent implements OnChanges {
       gender: patient?.gender || '',
       address: patient?.address || '',
     });
-    this.mode === 'show' ? this.patientForm.disable() : this.patientForm.enable();
+
+    if (this.mode === 'show') {
+      this.patientForm.disable();
+      return;
+    }
+
+    if (this.mode === 'edit') {
+      this.patientForm.controls.phone.disable();
+      this.patientForm.controls.cin.disable();
+
+      if (patient?.email && patient.email.trim() !== '') {
+        this.patientForm.controls.email.disable();
+      }
+    }
   }
 
   fieldInvalid(field: string) {
@@ -95,11 +117,11 @@ export class PatientFormModalComponent implements OnChanges {
       firstName: value.firstName!.trim(),
       lastName: value.lastName!.trim(),
       phone: value.phone!.trim(),
-      email: value.email?.trim() || undefined,
-      cin: value.cin!.trim(),
+      email: value.email && value.email.trim() !== '' ? value.email.trim() : undefined,
+      cin: value.cin!.trim().toUpperCase(),
       dateOfBirth: value.dateOfBirth!,
-      gender: value.gender ? (value.gender as 'MALE' | 'FEMALE') : undefined,
-      address: value.address?.trim() || undefined,
+      gender: value.gender && value.gender !== '' ? (value.gender as 'MALE' | 'FEMALE') : undefined,
+      address: value.address && value.address.trim() !== '' ? value.address.trim() : undefined,
     });
   }
 }
