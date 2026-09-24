@@ -5,7 +5,7 @@ import { environment } from '../../../../environments/environment.development';
 import { AuthService } from '../auth/auth';
 import { UserDTO } from '../user/user.dto';
 
-export interface PatientIntakeRequest {
+export interface PatientRegistrationRequest {
   firstName: string;
   lastName: string;
   phone: string;
@@ -20,7 +20,7 @@ export interface PatientIntakeRequest {
 export class PatientService {
   private http = inject(HttpClient);
   private authService = inject(AuthService);
-  private apiUrl = `${environment.apiUrl}/users/patients`;
+  private apiUrl = `${environment.apiUrl}/patients`;
 
   private getHeaders() {
     return new HttpHeaders({ Authorization: `Bearer ${this.authService.getToken()}` });
@@ -34,13 +34,13 @@ export class PatientService {
     return this.http.get<any>(this.apiUrl, { headers: this.getHeaders(), params });
   }
 
-  createPatient(patient: PatientIntakeRequest): Observable<{ data: UserDTO }> {
+  createPatient(patient: PatientRegistrationRequest): Observable<{ data: UserDTO }> {
     return this.http.post<{ data: UserDTO }>(this.apiUrl, patient, {
       headers: this.getHeaders(),
     });
   }
 
-  updatePatient(id: number, patient: PatientIntakeRequest): Observable<{ data: UserDTO }> {
+  updatePatient(id: number, patient: PatientRegistrationRequest): Observable<{ data: UserDTO }> {
     return this.http.put<{ data: UserDTO }>(`${this.apiUrl}/${id}`, patient, {
       headers: this.getHeaders(),
     });
