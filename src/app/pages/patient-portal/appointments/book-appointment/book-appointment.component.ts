@@ -8,10 +8,13 @@ import {
   Sun,
   Moon,
   CalendarDays,
-  AlertTriangle,
+  TriangleAlert,
   ArrowRight,
-  Loader2,
+  ChevronLeft,
+  ChevronRight,
+  LoaderCircle,
 } from 'lucide-angular';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 
 import { HeaderService } from '../../../../core/services/header/header';
 import {
@@ -32,11 +35,10 @@ interface AppointmentDate {
 @Component({
   selector: 'app-book-appointment',
   standalone: true,
-  imports: [CommonModule, FormsModule, LucideAngularModule],
+  imports: [CommonModule, FormsModule, LucideAngularModule, HlmSkeletonImports],
   templateUrl: './book-appointment.component.html',
 })
 export class BookAppointmentComponent implements OnInit {
-
   // ==============================
   // Services
   // ==============================
@@ -53,9 +55,11 @@ export class BookAppointmentComponent implements OnInit {
   readonly sunIcon = Sun;
   readonly moonIcon = Moon;
   readonly calendarIcon = CalendarDays;
-  readonly alertIcon = AlertTriangle;
+  readonly alertIcon = TriangleAlert;
   readonly arrowRightIcon = ArrowRight;
-  readonly loaderIcon = Loader2;
+  readonly previousIcon = ChevronLeft;
+  readonly nextIcon = ChevronRight;
+  readonly loaderIcon = LoaderCircle;
 
   // ==============================
   // State
@@ -72,7 +76,7 @@ export class BookAppointmentComponent implements OnInit {
   selectedDate: AppointmentDate | null = null;
   selectedTime = '';
 
-  reason = 'Scheduled consultation';   // ✅ AJOUTÉ - requis par le backend
+  reason = 'Scheduled consultation'; // ✅ AJOUTÉ - requis par le backend
 
   // ==============================
   // Departments & Doctors
@@ -83,12 +87,14 @@ export class BookAppointmentComponent implements OnInit {
 
   doctors: AvailableDoctorDTO[] = [];
   doctorsError: string | null = null;
+  isLoadingDoctors = false;
 
   // ==============================
   // Slots
   // ==============================
 
   dates: AppointmentDate[] = [];
+  dateWindowStart = 0;
   timeSlots: AvailableSlotDTO[] = [];
   isLoadingSlots = false;
   slotsError: string | null = null;
@@ -115,8 +121,18 @@ export class BookAppointmentComponent implements OnInit {
   // ==============================
 
   private readonly ALL_TIME_SLOTS: string[] = [
-    '09:00', '09:30', '10:00', '10:30', '11:00', '11:30',
-    '14:00', '14:30', '15:00', '15:30', '16:00', '16:30',
+    '09:00',
+    '09:30',
+    '10:00',
+    '10:30',
+    '11:00',
+    '11:30',
+    '14:00',
+    '14:30',
+    '15:00',
+    '15:30',
+    '16:00',
+    '16:30',
   ];
 
   // ==============================
@@ -158,6 +174,10 @@ export class BookAppointmentComponent implements OnInit {
     return 'border-[#d7e2ed] dark:border-slate-700 bg-white dark:bg-slate-800 text-[#334155] dark:text-slate-200 hover:border-[#9fcfe7] cursor-pointer';
   }
 
+  get hasAvailableSlots(): boolean {
+    return this.timeSlots.some((slot) => slot.available);
+  }
+
   // ==============================
   // Générer les 15 prochains jours ouvrés, à partir de demain (hors week-end)
   // ==============================
@@ -165,8 +185,18 @@ export class BookAppointmentComponent implements OnInit {
   private generateDates(): void {
     const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
 
     const today = new Date();
@@ -200,6 +230,26 @@ export class BookAppointmentComponent implements OnInit {
     this.dates = result;
   }
 
+  get visibleDates(): AppointmentDate[] {
+    return this.dates.slice(this.dateWindowStart, this.dateWindowStart + 7);
+  }
+
+  get canMoveDateWindowBack(): boolean {
+    return this.dateWindowStart > 0;
+  }
+
+  get canMoveDateWindowForward(): boolean {
+    return this.dateWindowStart + 7 < this.dates.length;
+  }
+
+  moveDateWindow(direction: -1 | 1): void {
+    const lastWindowStart = Math.max(0, this.dates.length - 7);
+    this.dateWindowStart = Math.min(
+      lastWindowStart,
+      Math.max(0, this.dateWindowStart + direction * 7),
+    );
+  }
+
   // ==============================
   // Fusionner les créneaux backend avec tous les créneaux possibles
   // ==============================
@@ -208,11 +258,11 @@ export class BookAppointmentComponent implements OnInit {
     const availabilityMap = new Map<string, boolean>();
 
     for (const s of backendSlots) {
-      const key = s.time.substring(0, 5);   // "09:00:00" → "09:00"
+      const key = s.time.substring(0, 5); // "09:00:00" → "09:00"
       availabilityMap.set(key, s.available);
     }
 
-    return this.ALL_TIME_SLOTS.map(time => ({
+    return this.ALL_TIME_SLOTS.map((time) => ({
       time,
       available: availabilityMap.get(time) ?? false,
     }));
@@ -225,7 +275,7 @@ export class BookAppointmentComponent implements OnInit {
   ngOnInit(): void {
     this.headerService.setHeader(
       'Book Appointment',
-      'AI evaluates your symptoms to prioritize care'
+      'AI evaluates your symptoms to prioritize care',
     );
 
     this.generateDates();
@@ -261,17 +311,20 @@ export class BookAppointmentComponent implements OnInit {
   loadDoctorsForDepartment(departmentId: number): void {
     this.doctorsError = null;
     this.doctors = [];
+    this.isLoadingDoctors = true;
     this.cdr.detectChanges();
 
     this.departmentService.getAvailableDoctorsByDepartment(departmentId).subscribe({
       next: (data) => {
         this.doctors = data ?? [];
+        this.isLoadingDoctors = false;
         console.log('✅ Doctors loaded:', this.doctors);
         this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('❌ Erreur chargement doctors:', err);
         this.doctorsError = `Erreur ${err.status}`;
+        this.isLoadingDoctors = false;
         this.cdr.detectChanges();
       },
     });
@@ -290,7 +343,7 @@ export class BookAppointmentComponent implements OnInit {
 
     this.departmentService.getAvailableSlots(doctorId, dateIso).subscribe({
       next: (data) => {
-        this.timeSlots = this.mergeSlotsWithAll(data ?? []);
+        this.timeSlots = this.mergeSlotsWithAll(Array.isArray(data) ? data : []);
         this.isLoadingSlots = false;
         console.log('✅ Slots loaded (merged):', this.timeSlots);
         this.cdr.detectChanges();
@@ -318,7 +371,9 @@ export class BookAppointmentComponent implements OnInit {
       this.selectedDate = null;
       this.selectedTime = '';
       this.doctors = [];
+      this.isLoadingDoctors = false;
       this.timeSlots = [];
+      this.dateWindowStart = 0;
     }
 
     this.cdr.detectChanges();
@@ -335,6 +390,7 @@ export class BookAppointmentComponent implements OnInit {
       this.loadDoctorsForDepartment(dept.id);
     } else {
       this.doctors = [];
+      this.isLoadingDoctors = false;
     }
 
     this.cdr.detectChanges();
@@ -354,6 +410,7 @@ export class BookAppointmentComponent implements OnInit {
 
   goToDateTime(): void {
     if (!this.canGoToDateTime()) return;
+    this.dateWindowStart = 0;
     this.currentStep = 2;
     this.cdr.detectChanges();
   }
@@ -400,10 +457,12 @@ export class BookAppointmentComponent implements OnInit {
 
   confirmBooking(): void {
     // Vérification des sélections
-    if (!this.selectedDepartment ||
-        !this.selectedDoctor ||
-        !this.selectedDate ||
-        !this.selectedTime) {
+    if (
+      !this.selectedDepartment ||
+      !this.selectedDoctor ||
+      !this.selectedDate ||
+      !this.selectedTime
+    ) {
       return;
     }
 
@@ -411,14 +470,14 @@ export class BookAppointmentComponent implements OnInit {
     this.cdr.detectChanges();
 
     // ✅ Format LocalTime : "14:00" → "14:00:00"
-    const timeShort = this.selectedTime.substring(0, 5);   // "14:00"
-    const timeFull = `${timeShort}:00`;                    // "14:00:00"
+    const timeShort = this.selectedTime.substring(0, 5); // "14:00"
+    const timeFull = `${timeShort}:00`; // "14:00:00"
 
     const payload: CreateAppointmentRequest = {
       departmentId: this.selectedDepartment.id,
       doctorId: this.selectedDoctor.id,
-      appointmentDate: this.selectedDate.iso,               // "2026-09-28"
-      appointmentTime: timeFull,                            // "14:00:00"
+      appointmentDate: this.selectedDate.iso, // "2026-09-28"
+      appointmentTime: timeFull, // "14:00:00"
       reason: this.reason.trim() || 'Scheduled consultation', // ✅ REQUIS
     };
 

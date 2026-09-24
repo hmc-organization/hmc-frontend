@@ -6,7 +6,7 @@ import {
   LucideAngularModule,
   Plus,
   CreditCard,
-  Loader2,
+  LoaderCircle,
   CalendarDays,
   Clock,
 } from 'lucide-angular';
@@ -16,6 +16,7 @@ import {
   DepartmentService,
   AppointmentResponseDTO,
 } from '../../../../core/services/department/department';
+import { MyAppointmentsPageSkeletonComponent } from './components/my-appointments-page-skeleton/my-appointments-page-skeleton';
 
 // ✅ Interface pour l'affichage (mappé depuis le backend)
 interface AppointmentView {
@@ -34,15 +35,10 @@ interface AppointmentView {
 @Component({
   selector: 'app-my-appointments',
   standalone: true,
-  imports: [
-    CommonModule,
-    RouterLink,
-    LucideAngularModule,
-  ],
+  imports: [CommonModule, RouterLink, LucideAngularModule, MyAppointmentsPageSkeletonComponent],
   templateUrl: './my-appointments.component.html',
 })
 export class MyAppointmentsComponent implements OnInit {
-
   // ==============================
   // Services
   // ==============================
@@ -57,7 +53,7 @@ export class MyAppointmentsComponent implements OnInit {
 
   readonly plusIcon = Plus;
   readonly creditCardIcon = CreditCard;
-  readonly loaderIcon = Loader2;
+  readonly loaderIcon = LoaderCircle;
   readonly calendarIcon = CalendarDays;
   readonly clockIcon = Clock;
 
@@ -66,7 +62,7 @@ export class MyAppointmentsComponent implements OnInit {
   // ==============================
 
   appointments: AppointmentView[] = [];
-  isLoading = false;
+  isLoading = true;
   error: string | null = null;
 
   // ==============================
@@ -81,11 +77,11 @@ export class MyAppointmentsComponent implements OnInit {
   // ==============================
 
   get confirmedCount(): number {
-    return this.appointments.filter(a => a.status === 'confirmed').length;
+    return this.appointments.filter((a) => a.status === 'confirmed').length;
   }
 
   get nonConfirmedCount(): number {
-    return this.appointments.filter(a => a.status !== 'confirmed').length;
+    return this.appointments.filter((a) => a.status !== 'confirmed').length;
   }
 
   // ==============================
@@ -93,10 +89,7 @@ export class MyAppointmentsComponent implements OnInit {
   // ==============================
 
   ngOnInit(): void {
-    this.headerService.setHeader(
-      'My Appointments',
-      'Manage your scheduled visits and history'
-    );
+    this.headerService.setHeader('My Appointments', 'Manage your scheduled visits and history');
 
     this.loadAppointments();
   }
@@ -114,7 +107,7 @@ export class MyAppointmentsComponent implements OnInit {
       next: (data) => {
         console.log('✅ Appointments loaded:', data);
 
-        this.appointments = (data ?? []).map(a => this.mapToView(a));
+        this.appointments = (data ?? []).map((a) => this.mapToView(a));
         this.isLoading = false;
         this.cdr.detectChanges();
       },
@@ -162,8 +155,18 @@ export class MyAppointmentsComponent implements OnInit {
     try {
       const d = new Date(iso);
       const months = [
-        'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+        'Jan',
+        'Feb',
+        'Mar',
+        'Apr',
+        'May',
+        'Jun',
+        'Jul',
+        'Aug',
+        'Sep',
+        'Oct',
+        'Nov',
+        'Dec',
       ];
       return `${months[d.getMonth()]} ${String(d.getDate()).padStart(2, '0')}, ${d.getFullYear()}`;
     } catch {
@@ -175,7 +178,7 @@ export class MyAppointmentsComponent implements OnInit {
     if (!time) return '—';
 
     // Backend : "14:00:00" → Frontend : "02:00 PM"
-    const short = time.substring(0, 5);        // "14:00"
+    const short = time.substring(0, 5); // "14:00"
     const [hStr, mStr] = short.split(':');
     let h = parseInt(hStr, 10);
     const period = h >= 12 ? 'PM' : 'AM';
@@ -185,7 +188,7 @@ export class MyAppointmentsComponent implements OnInit {
   }
 
   private mapStatus(
-    backendStatus: string
+    backendStatus: string,
   ): 'pending' | 'emergency' | 'confirmed' | 'completed' | 'cancelled' {
     switch (backendStatus?.toUpperCase()) {
       case 'CONFIRMED':

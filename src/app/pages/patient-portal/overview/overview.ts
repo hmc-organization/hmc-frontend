@@ -2,12 +2,7 @@ import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 
-import {
-  LucideAngularModule,
-  Loader2,
-  Calendar,
-  Activity,
-} from 'lucide-angular';
+import { LucideAngularModule, Loader2, Calendar, Activity } from 'lucide-angular';
 
 import { AuthService } from '../../../core/services/auth/auth';
 import { HeaderService } from '../../../core/services/header/header';
@@ -15,15 +10,15 @@ import {
   DepartmentService,
   PatientOverviewDTO,
 } from '../../../core/services/department/department';
+import { OverviewPageSkeletonComponent } from './components/overview-page-skeleton/overview-page-skeleton';
 
 @Component({
   selector: 'app-overview',
   standalone: true,
-  imports: [CommonModule, RouterLink, LucideAngularModule],
+  imports: [CommonModule, RouterLink, LucideAngularModule, OverviewPageSkeletonComponent],
   templateUrl: './overview.html',
 })
 export class OverviewComponent implements OnInit {
-
   // ==============================
   // Services
   // ==============================
@@ -46,7 +41,7 @@ export class OverviewComponent implements OnInit {
   // ==============================
 
   overview: PatientOverviewDTO | null = null;
-  isLoading = false;
+  isLoading = true;
   error: string | null = null;
 
   // ==============================
@@ -67,9 +62,13 @@ export class OverviewComponent implements OnInit {
   // ==============================
 
   get maxMonthlyVisits(): number {
-    const counts = this.overview?.visitsLast12Months?.map(m => m.count) ?? [];
-    const max = counts.length ? Math.max(...counts) : 0;
-    return max > 0 ? max : 1;
+    const counts = this.overview?.visitsLast12Months?.map((m) => m.count) ?? [];
+    return Math.max(1, ...counts);
+  }
+
+  getVisitBarHeight(count: number): number {
+    if (count <= 0) return 4;
+    return Math.max(8, (count / this.maxMonthlyVisits) * 100);
   }
 
   getInitials(): string {
@@ -90,8 +89,20 @@ export class OverviewComponent implements OnInit {
     if (!iso) return '—';
     try {
       const d = new Date(iso);
-      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-                      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const months = [
+        'Jan',
+        'Feb',
+        'Mar',
+        'Apr',
+        'May',
+        'Jun',
+        'Jul',
+        'Aug',
+        'Sep',
+        'Oct',
+        'Nov',
+        'Dec',
+      ];
       return `${months[d.getMonth()]} ${String(d.getDate()).padStart(2, '0')}, ${d.getFullYear()}`;
     } catch {
       return iso;
@@ -152,10 +163,14 @@ export class OverviewComponent implements OnInit {
 
   getActivityIconClass(type?: string): string {
     switch (type?.toUpperCase()) {
-      case 'CONSULTATION': return 'bg-[#def5ff] text-[#08a6e8] dark:bg-sky-500/10 dark:text-sky-400';
-      case 'LAB_RESULT':   return 'bg-[#ddf7ef] text-[#11b88b] dark:bg-emerald-500/10 dark:text-emerald-400';
-      case 'APPOINTMENT':  return 'bg-[#fff2d9] text-[#f5a623] dark:bg-orange-500/10 dark:text-orange-400';
-      default:             return 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400';
+      case 'CONSULTATION':
+        return 'bg-[#def5ff] text-[#08a6e8] dark:bg-sky-500/10 dark:text-sky-400';
+      case 'LAB_RESULT':
+        return 'bg-[#ddf7ef] text-[#11b88b] dark:bg-emerald-500/10 dark:text-emerald-400';
+      case 'APPOINTMENT':
+        return 'bg-[#fff2d9] text-[#f5a623] dark:bg-orange-500/10 dark:text-orange-400';
+      default:
+        return 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400';
     }
   }
 
@@ -164,10 +179,7 @@ export class OverviewComponent implements OnInit {
   // ==============================
 
   ngOnInit(): void {
-    this.headerService.setHeader(
-      'Overview',
-      'Overview of your care & upcoming visits'
-    );
+    this.headerService.setHeader('Overview', 'Overview of your care & upcoming visits');
 
     this.loadOverview();
   }

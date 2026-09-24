@@ -7,7 +7,9 @@ import { DepartmentService } from '../../core/services/department/department';
 import { DepartmentDTO, DepartmentStatsDTO } from '../../core/services/department/department.dto';
 import { DepartmentTableComponent } from './components/department-table/department-table';
 import { DepartmentFormModalComponent } from './components/department-form-modal/department-form-modal';
+import { DepartmentPageSkeletonComponent } from './components/department-page-skeleton/department-page-skeleton';
 import { toast } from '@spartan-ng/brain/sonner';
+import { forkJoin } from 'rxjs';
 
 @Component({
   selector: 'app-departments',
@@ -18,6 +20,7 @@ import { toast } from '@spartan-ng/brain/sonner';
     LucideAngularModule,
     DepartmentTableComponent,
     DepartmentFormModalComponent,
+    DepartmentPageSkeletonComponent,
   ],
   templateUrl: './departments.html',
 })
@@ -50,8 +53,7 @@ export class DepartmentsComponent implements OnInit {
       'Hospital Departments',
       'Manage services, availability and status',
     );
-    this.loadDepartments();
-    this.loadStats();
+    this.loadPageData();
   }
 
   loadStats() {
@@ -67,26 +69,36 @@ export class DepartmentsComponent implements OnInit {
   }
 
   loadDepartments() {
+    this.loadPageData();
+  }
+
+  loadPageData() {
     this.isLoading = true;
     this.cdr.detectChanges();
 
-    this.departmentService
-      .getDepartments(this.currentPage, this.pageSize, this.searchQuery)
-      .subscribe({
-        next: (res) => {
-          this.departments = res.data.items;
-          this.totalElements = res.data.totalElements;
-          this.totalPages = res.data.totalPages;
-          this.isLoading = false;
-          this.cdr.detectChanges();
-        },
-        error: (err) => {
-          console.error('Error loading departments:', err);
-          toast.error('Failed to load departments.');
-          this.isLoading = false;
-          this.cdr.detectChanges();
-        },
-      });
+    forkJoin({
+      departments: this.departmentService.getDepartments(
+        this.currentPage,
+        this.pageSize,
+        this.searchQuery,
+      ),
+      stats: this.departmentService.getDepartmentStats(),
+    }).subscribe({
+      next: ({ departments, stats }) => {
+        this.departments = departments.data.items;
+        this.totalElements = departments.data.totalElements;
+        this.totalPages = departments.data.totalPages;
+        this.stats = stats.data;
+        this.isLoading = false;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('Error loading departments page:', err);
+        toast.error('Failed to load departments.');
+        this.isLoading = false;
+        this.cdr.detectChanges();
+      },
+    });
   }
 
   onSearch() {
@@ -130,8 +142,7 @@ export class DepartmentsComponent implements OnInit {
         next: () => {
           this.closeModal();
           toast.success('Department created successfully!');
-          this.loadDepartments();
-          this.loadStats();
+          this.loadPageData();
         },
         error: (err) => {
           console.error(err);
@@ -145,8 +156,7 @@ export class DepartmentsComponent implements OnInit {
         next: () => {
           this.closeModal();
           toast.success('Department updated successfully!');
-          this.loadDepartments();
-          this.loadStats();
+          this.loadPageData();
         },
         error: (err) => {
           console.error(err);
@@ -165,8 +175,7 @@ export class DepartmentsComponent implements OnInit {
     this.departmentService.deleteDepartment(dept.id).subscribe({
       next: () => {
         toast.success(`Department "${dept.name}" deleted successfully.`);
-        this.loadDepartments();
-        this.loadStats();
+        this.loadPageData();
       },
       error: (err) => {
         console.error(err);

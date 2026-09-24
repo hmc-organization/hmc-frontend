@@ -1,0 +1,49 @@
+<div class="w-full animate-pulse" aria-label="Loading rooms" role="status">
+    <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        @for (card of [1, 2, 3, 4, 5]; track card) {
+        <div
+            class="flex min-h-20.5 items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50/80 p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <hlm-skeleton class="size-9 rounded-xl dark:bg-slate-800" />
+            <div class="flex min-w-0 flex-1 flex-col gap-2">
+                <hlm-skeleton class="h-6 w-12 dark:bg-slate-800" />
+                <hlm-skeleton class="h-3 w-24 dark:bg-slate-800" />
+            </div>
+        </div>
+        }
+    </div>
+
+    <div class="mb-6 flex flex-col items-center justify-between gap-3 sm:flex-row">
+        <div class="flex w-full flex-col gap-3 sm:flex-row">
+            <hlm-skeleton class="h-10 w-full rounded-md sm:w-80 dark:bg-slate-800" />
+            <hlm-skeleton class="h-10 w-full rounded-md sm:w-52 dark:bg-slate-800" />
+            <hlm-skeleton class="h-10 w-full rounded-md sm:w-44 dark:bg-slate-800" />
+        </div>
+        <hlm-skeleton class="h-10 w-full rounded-lg sm:w-36 dark:bg-slate-800" />
+    </div>
+
+    <div
+        class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div
+            class="flex h-12 items-center gap-5 border-b border-slate-200 bg-slate-50/50 px-6 dark:border-slate-800 dark:bg-slate-800/50">
+            @for (heading of [1, 2, 3, 4, 5, 6, 7, 8]; track heading) {
+            <hlm-skeleton class="h-3 flex-1 max-w-28 dark:bg-slate-800" />
+            }
+        </div>
+        @for (row of [1, 2, 3, 4, 5, 6]; track row) {
+        <div class="flex h-16 items-center gap-5 border-b border-slate-100 px-6 last:border-0 dark:border-slate-800/50">
+            @for (cell of [1, 2, 3, 4, 5, 6, 7, 8]; track cell) {
+            <hlm-skeleton class="h-4 flex-1 max-w-36 dark:bg-slate-800" />
+            }
+        </div>
+        }
+        <div
+            class="flex h-14 items-center justify-between border-t border-slate-200 bg-slate-50/50 px-6 dark:border-slate-800 dark:bg-slate-800/50">
+            <hlm-skeleton class="h-3 w-28 dark:bg-slate-800" />
+            <hlm-skeleton class="h-3 w-36 dark:bg-slate-800" />
+            <div class="flex gap-2">
+                <hlm-skeleton class="size-8 rounded-md dark:bg-slate-800" />
+                <hlm-skeleton class="size-8 rounded-md dark:bg-slate-800" />
+            </div>
+        </div>
+    </div>
+</div>
