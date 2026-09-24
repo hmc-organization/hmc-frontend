@@ -1,53 +1,71 @@
 <div class="h-full flex flex-col">
     <div class="w-full">
-        <div class="grid grid-cols-5 gap-4 mb-6">
-            <div class="flex min-h-[82px] items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50/80 p-3 shadow-sm">
-                <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-100 text-sky-600">
+        <div class="grid grid-cols-1 gap-4 mb-6 sm:grid-cols-2 lg:grid-cols-5">
+            <div
+                class="flex min-h-20.5 items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50/80 p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div
+                    class="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-100 text-sky-600 dark:bg-sky-500/10 dark:text-sky-400">
                     <lucide-icon [img]="TotalRoomsIcon" class="size-4"></lucide-icon>
                 </div>
                 <div class="min-w-0">
-                    <div class="text-[1.7rem] font-bold leading-none tracking-[-0.04em] text-slate-800 font-sans">{{ stats?.totalRooms ?? 0 }}</div>
-                    <div class="mt-1 text-[0.95rem] font-medium text-slate-600 font-sans">Total Rooms</div>
+                    <div class="text-2xl font-bold leading-none text-slate-800 dark:text-slate-100 font-sans">{{
+                        stats?.totalRooms ?? 0 }}</div>
+                    <div class="mt-1 text-xs font-medium text-slate-600 dark:text-slate-400 font-sans">Total Rooms</div>
                 </div>
             </div>
 
-            <div class="flex min-h-[82px] items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50/80 p-3 shadow-sm">
-                <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-100 text-amber-500">
+            <div
+                class="flex min-h-20.5 items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50/80 p-3 shadow-sm dark:border-amber-900/30 dark:bg-amber-950/20">
+                <div
+                    class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-100 text-amber-500 dark:bg-amber-900/50 dark:text-amber-400">
                     <lucide-icon [img]="UrgencyIcon" class="size-4"></lucide-icon>
                 </div>
                 <div class="min-w-0">
-                    <div class="text-[1.7rem] font-bold leading-none tracking-[-0.04em] text-amber-500 font-sans">{{ stats?.urgencyRooms ?? 0 }}</div>
-                    <div class="mt-1 text-[0.95rem] font-medium text-slate-600 font-sans">Urgency Rooms</div>
+                    <div class="text-2xl font-bold leading-none text-amber-500 dark:text-amber-400 font-sans">{{
+                        stats?.urgencyRooms ?? 0 }}</div>
+                    <div class="mt-1 text-xs font-medium text-slate-600 dark:text-slate-400 font-sans">Urgency Rooms
+                    </div>
                 </div>
             </div>
 
-            <div class="flex min-h-[82px] items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50/80 p-3 shadow-sm">
-                <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-100 text-sky-600">
+            <div
+                class="flex min-h-20.5 items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50/80 p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div
+                    class="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-100 text-sky-600 dark:bg-sky-500/10 dark:text-sky-400">
                     <lucide-icon [img]="ConsultationIcon" class="size-4"></lucide-icon>
                 </div>
                 <div class="min-w-0">
-                    <div class="text-[1.7rem] font-bold leading-none tracking-[-0.04em] text-slate-800 font-sans">{{ stats?.consultationRooms ?? 0 }}</div>
-                    <div class="mt-1 text-[0.95rem] font-medium text-slate-600 font-sans">Consultation Rooms</div>
+                    <div class="text-2xl font-bold leading-none text-slate-800 dark:text-slate-100 font-sans">{{
+                        stats?.consultationRooms ?? 0 }}</div>
+                    <div class="mt-1 text-xs font-medium text-slate-600 dark:text-slate-400 font-sans">Consultation
+                        Rooms</div>
                 </div>
             </div>
 
-            <div class="flex min-h-[82px] items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50/80 p-3 shadow-sm">
-                <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
+            <div
+                class="flex min-h-20.5 items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50/80 p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div
+                    class="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                     <lucide-icon [img]="TotalBedsIcon" class="size-4"></lucide-icon>
                 </div>
                 <div class="min-w-0">
-                    <div class="text-[1.7rem] font-bold leading-none tracking-[-0.04em] text-slate-800 font-sans">{{ stats?.totalBeds ?? 0 }}</div>
-                    <div class="mt-1 text-[0.95rem] font-medium text-slate-600 font-sans">Total Beds</div>
+                    <div class="text-2xl font-bold leading-none text-slate-800 dark:text-slate-100 font-sans">{{
+                        stats?.totalBeds ?? 0 }}</div>
+                    <div class="mt-1 text-xs font-medium text-slate-600 dark:text-slate-400 font-sans">Total Beds</div>
                 </div>
             </div>
 
-            <div class="flex min-h-[82px] items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/80 p-3 shadow-sm">
-                <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600">
+            <div
+                class="flex min-h-20.5 items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/80 p-3 shadow-sm dark:border-emerald-900/30 dark:bg-emerald-950/20">
+                <div
+                    class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600 dark:bg-emerald-900/50 dark:text-emerald-400">
                     <lucide-icon [img]="AvailableBedsIcon" class="size-4"></lucide-icon>
                 </div>
                 <div class="min-w-0">
-                    <div class="text-[1.7rem] font-bold leading-none tracking-[-0.04em] text-emerald-600 font-sans">{{ stats?.availableBeds ?? 0 }}</div>
-                    <div class="mt-1 text-[0.95rem] font-medium text-slate-600 font-sans">Available Beds</div>
+                    <div class="text-2xl font-bold leading-none text-emerald-600 dark:text-emerald-400 font-sans">{{
+                        stats?.availableBeds ?? 0 }}</div>
+                    <div class="mt-1 text-xs font-medium text-slate-600 dark:text-slate-400 font-sans">Available Beds
+                    </div>
                 </div>
             </div>
         </div>
@@ -89,8 +107,7 @@
             </hlm-select>
 
             <hlm-select class="w-full sm:w-44" [ngModel]="selectedType"
-                (ngModelChange)="selectedTypeChange.emit($event); onFilterChange()"
-                [itemToString]="typeItemToString">
+                (ngModelChange)="selectedTypeChange.emit($event); onFilterChange()" [itemToString]="typeItemToString">
                 <hlm-select-trigger
                     class="w-full h-10 py-0 text-slate-600 dark:text-slate-300 px-3 cursor-pointer flex items-center justify-between border-slate-200 dark:border-slate-800 dark:bg-slate-900">
                     <hlm-select-value placeholder="All Types" />
@@ -166,10 +183,12 @@
                             <div class="flex items-center gap-2">
                                 <div class="flex h-7 w-7 items-center justify-center rounded-lg"
                                     [ngClass]="room.roomType === 'CONSULTATION' ? 'bg-sky-100 text-sky-600' : 'bg-amber-100 text-amber-500'">
-                                    <lucide-icon [img]="room.roomType === 'CONSULTATION' ? ConsultationIcon : UrgencyIcon"
+                                    <lucide-icon
+                                        [img]="room.roomType === 'CONSULTATION' ? ConsultationIcon : UrgencyIcon"
                                         class="size-3.5"></lucide-icon>
                                 </div>
-                                <span class="font-mono text-xs font-medium text-slate-500 dark:text-slate-400">{{ room.roomCode }}</span>
+                                <span class="font-mono text-xs font-medium text-slate-500 dark:text-slate-400">{{
+                                    room.roomCode }}</span>
                             </div>
                         </td>
                         <td hlmTd class="px-6 py-4 font-semibold text-slate-700 dark:text-slate-200">
@@ -179,7 +198,8 @@
                             {{ room.departmentName }}
                         </td>
                         <td hlmTd class="px-6 py-4">
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wide border"
+                            <span
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wide border"
                                 [ngClass]="room.roomType === 'CONSULTATION'
                                     ? 'bg-sky-50 text-sky-600 border-sky-200 dark:bg-sky-500/10 dark:border-sky-500/20'
                                     : 'bg-amber-50 text-amber-600 border-amber-200 dark:bg-amber-500/10 dark:border-amber-500/20'">
@@ -191,11 +211,13 @@
                         <td hlmTd class="px-6 py-4">
                             @if (room.headDoctorId) {
                             <div class="flex items-center gap-2">
-                                <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sky-100 text-sky-600 text-xs font-bold">
+                                <div
+                                    class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sky-100 text-sky-600 text-xs font-bold">
                                     {{ getInitial(room.headDoctorName) }}
                                 </div>
                                 <div class="min-w-0">
-                                    <div class="text-sm font-medium text-slate-700 dark:text-slate-200 truncate">{{ room.headDoctorName }}</div>
+                                    <div class="text-sm font-medium text-slate-700 dark:text-slate-200 truncate">{{
+                                        room.headDoctorName }}</div>
                                     @if (getDoctorGrade(room.headDoctorId); as grade) {
                                     <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded text-[10px] font-semibold"
                                         [ngClass]="getGradeBadgeClass(grade)">
@@ -216,7 +238,8 @@
                             } @else {
                             <button type="button" (click)="onBedsClick(room)"
                                 class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer">
-                                {{ getBedsCount(room) }} / {{ room.capacite }} {{ room.capacite === 1 ? 'lit' : 'lits' }}
+                                {{ getBedsCount(room) }} / {{ room.capacite }} {{ room.capacite === 1 ? 'lit' : 'lits'
+                                }}
                                 <lucide-icon [img]="NextIcon" class="size-3"></lucide-icon>
                             </button>
                             }
@@ -250,7 +273,8 @@
                                             <h2 hlmAlertDialogTitle class="dark:text-white">Delete Room ?</h2>
                                             <p hlmAlertDialogDescription class="dark:text-slate-400">
                                                 Are you sure you want to delete <span
-                                                    class="font-bold text-slate-800 dark:text-white">{{ getDisplayName(room)
+                                                    class="font-bold text-slate-800 dark:text-white">{{
+                                                    getDisplayName(room)
                                                     }}</span> ?
                                                 This action cannot be undone.
                                             </p>

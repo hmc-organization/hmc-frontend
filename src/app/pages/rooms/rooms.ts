@@ -17,7 +17,9 @@ import { UserDTO } from '../../core/services/user/user.dto';
 import { RoomTableComponent } from './components/room-table/room-table';
 import { RoomFormModalComponent } from './components/room-form-modal/room-form-modal';
 import { BedManagementModalComponent } from './components/bed-management-modal/bed-management-modal';
+import { RoomPageSkeletonComponent } from './components/room-page-skeleton/room-page-skeleton';
 import { toast } from '@spartan-ng/brain/sonner';
+import { forkJoin } from 'rxjs';
 
 @Component({
   selector: 'app-rooms',
@@ -28,6 +30,7 @@ import { toast } from '@spartan-ng/brain/sonner';
     RoomTableComponent,
     RoomFormModalComponent,
     BedManagementModalComponent,
+    RoomPageSkeletonComponent,
   ],
   templateUrl: './rooms.html',
 })
@@ -69,11 +72,7 @@ export class RoomsComponent implements OnInit {
       'Rooms Management',
       'Live infrastructure view — consultation rooms, urgency rooms & beds',
     );
-    this.loadDepartments();
-    this.loadDoctors();
-    this.loadUrgencyRoomNames();
-    this.loadRooms();
-    this.loadStats();
+    this.loadPageData();
   }
 
   loadDepartments() {
@@ -114,19 +113,33 @@ export class RoomsComponent implements OnInit {
   // This also keeps `allRooms` complete for the create-room name suggestion,
   // regardless of what's currently filtered in the table.
   loadRooms() {
+    this.loadPageData();
+  }
+
+  loadPageData() {
     this.isLoading = true;
     this.cdr.detectChanges();
 
-    this.roomService.getRooms().subscribe({
-      next: (res) => {
-        this.allRooms = res.data;
+    forkJoin({
+      rooms: this.roomService.getRooms(),
+      departments: this.departmentService.getDepartments(0, 100),
+      doctors: this.userService.getUsers(0, 200, '', 'DOCTOR'),
+      urgencyRoomNames: this.roomService.getUrgencyRoomNames(),
+      stats: this.roomService.getRoomStats(),
+    }).subscribe({
+      next: ({ rooms, departments, doctors, urgencyRoomNames, stats }) => {
+        this.allRooms = rooms.data;
+        this.departments = departments.data.items;
+        this.doctors = doctors.data?.items ?? [];
+        this.urgencyRoomNames = urgencyRoomNames.data ?? [];
+        this.stats = stats.data;
         this.applyClientFilters();
         this.isLoading = false;
         this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error('Error loading rooms:', err);
-        toast.error('Failed to load rooms.');
+        console.error('Error loading rooms page:', err);
+        toast.error('Failed to load rooms data.');
         this.isLoading = false;
         this.cdr.detectChanges();
       },
@@ -219,8 +232,7 @@ export class RoomsComponent implements OnInit {
   closeBedsModal() {
     this.isBedsModalOpen = false;
     this.roomForBeds = null;
-    this.loadStats();
-    this.loadRooms();
+    this.loadPageData();
     this.cdr.detectChanges();
   }
 
@@ -233,8 +245,7 @@ export class RoomsComponent implements OnInit {
         next: () => {
           this.closeModal();
           toast.success('Room created successfully!');
-          this.loadRooms();
-          this.loadStats();
+          this.loadPageData();
         },
         error: (err) => {
           console.error(err);
@@ -248,8 +259,7 @@ export class RoomsComponent implements OnInit {
         next: () => {
           this.closeModal();
           toast.success('Room updated successfully!');
-          this.loadRooms();
-          this.loadStats();
+          this.loadPageData();
         },
         error: (err) => {
           console.error(err);
@@ -268,8 +278,7 @@ export class RoomsComponent implements OnInit {
     this.roomService.deleteRoom(room.id).subscribe({
       next: () => {
         toast.success(`Room "${getRoomDisplayName(room)}" deleted successfully.`);
-        this.loadRooms();
-        this.loadStats();
+        this.loadPageData();
       },
       error: (err) => {
         console.error(err);
