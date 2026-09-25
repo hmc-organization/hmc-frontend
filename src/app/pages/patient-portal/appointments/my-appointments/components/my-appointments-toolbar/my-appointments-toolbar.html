@@ -1,0 +1,30 @@
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <!-- Counts -->
+    <div class="flex flex-wrap items-center gap-2">
+        <!-- Total -->
+        <div
+            class="flex h-7 items-center rounded-full border border-primary/20 bg-primary/10 px-3 text-[12px] font-semibold text-primary">
+            <span class="mr-1.5 h-2 w-2 rounded-full border-2 border-primary/40"></span>
+            {{ totalCount }} appointment{{ totalCount > 1 ? 's' : '' }}
+        </div>
+        <!-- Confirmed (Secondary = Emerald f l-Theme dyalk) -->
+        <div
+            class="flex h-7 items-center rounded-full border border-secondary/20 bg-secondary/10 px-3 text-[12px] font-semibold text-secondary">
+            <span class="mr-1.5 h-2 w-2 rounded-full bg-secondary"></span>
+            {{ confirmedCount }} confirmed
+        </div>
+        <!-- Non-Confirmed (Muted) -->
+        <div
+            class="flex h-7 items-center rounded-full border border-border bg-muted px-3 text-[12px] font-semibold text-muted-foreground">
+            <span class="mr-1.5 h-2 w-2 rounded-full bg-slate-400"></span>
+            {{ nonConfirmedCount }} non-confirmed
+        </div>
+    </div>
+
+    <!-- New Appointment -->
+    <a routerLink="/patient/appointments/book"
+        class="flex h-9 cursor-pointer items-center gap-2 rounded-lg bg-primary px-4 text-[13px] font-semibold text-primary-foreground shadow-md transition hover:opacity-90">
+        <lucide-icon [img]="plusIcon" class="w-4 h-4"></lucide-icon>
+        New Appointment
+    </a>
+</div>

@@ -1,0 +1,263 @@
+<div class="min-h-screen bg-[#f4f7fb] dark:bg-[#0f172a] text-[#0f172a] dark:text-slate-100 transition-colors">
+
+  <main class="px-5 pb-16 pt-8 md:px-8">
+
+    <section class="mx-auto max-w-250">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl
+                    bg-sky-100 dark:bg-sky-500/10 text-sky-500">
+          <lucide-icon [img]="pillIcon" class="w-5 h-5"></lucide-icon>
+        </div>
+        <div>
+          <h1 class="text-[20px] font-bold text-[#101827] dark:text-white">
+            Prescriptions
+          </h1>
+          <p class="text-[13px] text-[#66809f] dark:text-slate-400">
+            View and download your medical prescriptions
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <app-prescriptions-skeleton *ngIf="isLoading" />
+
+    <div *ngIf="!isLoading && error" class="mx-auto mt-8 flex max-w-250 items-center justify-between
+                rounded-xl border border-red-300 dark:border-red-800
+                bg-red-50 dark:bg-red-900/20 px-5 py-4">
+      <span class="text-[13px] text-red-600 dark:text-red-400">{{ error }}</span>
+      <button type="button" (click)="loadPrescriptions()"
+        class="cursor-pointer text-[12px] font-medium underline text-red-600 dark:text-red-400 hover:no-underline">
+        Retry
+      </button>
+    </div>
+    <ng-container *ngIf="!isLoading && !error">
+
+      <section class="mx-auto mt-8 max-w-250">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+
+          <div class="relative flex-1 max-w-100">
+            <lucide-icon [img]="searchIcon" class="absolute left-1.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400">
+            </lucide-icon>
+            <input type="text" [(ngModel)]="searchTerm" (ngModelChange)="onSearchChange()"
+              placeholder="Search medication, doctor..." class="w-full h-10 pl-10 pr-4 rounded-lg
+                     border border-[#d7e2ed] dark:border-slate-700
+                     bg-white dark:bg-slate-800
+                     text-[13px] text-[#172235] dark:text-slate-200
+                     outline-none
+                     focus:border-sky-400 focus:ring-2 focus:ring-sky-100 dark:focus:ring-sky-950" />
+          </div>
+
+          <div class="flex items-center gap-1 rounded-lg
+                      border border-[#d7e2ed] dark:border-slate-700
+                      bg-white dark:bg-slate-800 p-1">
+            <button type="button" (click)="setFilter('all')"
+              class="cursor-pointer px-3 py-1.5 rounded-md text-[12px] font-medium transition-colors" [ngClass]="activeFilter === 'all'
+                      ? 'bg-sky-500 text-white'
+                      : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'">
+              All
+            </button>
+            <button type="button" (click)="setFilter('active')"
+              class="cursor-pointer px-3 py-1.5 rounded-md text-[12px] font-medium transition-colors" [ngClass]="activeFilter === 'active'
+                      ? 'bg-emerald-500 text-white'
+                      : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'">
+              Active
+            </button>
+            <button type="button" (click)="setFilter('completed')"
+              class="cursor-pointer px-3 py-1.5 rounded-md text-[12px] font-medium transition-colors" [ngClass]="activeFilter === 'completed'
+                      ? 'bg-sky-500 text-white'
+                      : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'">
+              Completed
+            </button>
+            <button type="button" (click)="setFilter('expired')"
+              class="cursor-pointer px-3 py-1.5 rounded-md text-[12px] font-medium transition-colors" [ngClass]="activeFilter === 'expired'
+                      ? 'bg-red-500 text-white'
+                      : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'">
+              Expired
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div *ngIf="filteredPrescriptions.length === 0" class="mx-auto mt-6 flex max-w-250 flex-col items-center justify-center gap-4
+                  rounded-xl border border-dashed border-slate-300 dark:border-slate-700
+                  bg-white dark:bg-slate-900 py-16">
+        <lucide-icon [img]="pillIcon" class="w-12 h-12 text-slate-400"></lucide-icon>
+        <div class="text-center">
+          <p class="text-[14px] font-semibold text-slate-700 dark:text-slate-200">
+            No prescriptions found
+          </p>
+          <p class="mt-1 text-[12px] text-slate-500 dark:text-slate-400">
+            {{ searchTerm ? 'Try a different search term' : 'You have no prescriptions yet' }}
+          </p>
+        </div>
+      </div>
+
+      <section class="mx-auto mt-6 max-w-250 space-y-3">
+        <article *ngFor="let rx of filteredPrescriptions" class="group rounded-xl border border-[#dbe4ed] dark:border-slate-800
+                         bg-white dark:bg-slate-900 p-5
+                         transition-all hover:shadow-md hover:border-sky-300 dark:hover:border-sky-700">
+          <div class="flex items-start justify-between gap-4">
+
+            <div class="flex items-start gap-4 flex-1 min-w-0">
+              <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl
+                          bg-sky-50 dark:bg-sky-500/10 text-sky-500">
+                <lucide-icon [img]="pillIcon" class="w-6 h-6"></lucide-icon>
+              </div>
+
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  <h3 class="text-[15px] font-semibold text-[#101827] dark:text-white truncate">
+                    {{ rx.medication }}
+                  </h3>
+                  <span class="inline-flex items-center gap-1 rounded-full border
+                               px-2 py-0.5 text-[10px] font-semibold uppercase"
+                    [ngClass]="getStatusClasses(rx.status)">
+                    <lucide-icon [img]="getStatusIcon(rx.status)" class="w-3 h-3"></lucide-icon>
+                    {{ getStatusLabel(rx.status) }}
+                  </span>
+                </div>
+                <p class="font-mono text-[11px] text-slate-500 dark:text-slate-400 mb-2">
+                  {{ rx.reference }}
+                </p>
+
+                <div class="grid grid-cols-1 gap-2 sm:grid-cols-3 mt-3">
+                  <div class="flex items-center gap-2 text-[12px] text-slate-600 dark:text-slate-300">
+                    <lucide-icon [img]="fileIcon" class="w-3.5 h-3.5 text-slate-400"></lucide-icon>
+                    <span>{{ rx.dosage }} · {{ rx.frequency }}</span>
+                  </div>
+                  <div class="flex items-center gap-2 text-[12px] text-slate-600 dark:text-slate-300">
+                    <lucide-icon [img]="clockIcon" class="w-3.5 h-3.5 text-slate-400"></lucide-icon>
+                    <span>{{ rx.duration }}</span>
+                  </div>
+                  <div class="flex items-center gap-2 text-[12px] text-slate-600 dark:text-slate-300">
+                    <lucide-icon [img]="calendarIcon" class="w-3.5 h-3.5 text-slate-400"></lucide-icon>
+                    <span>{{ rx.date }}</span>
+                  </div>
+                </div>
+
+                <div class="mt-3 flex items-center gap-2 text-[12px] text-slate-600 dark:text-slate-300">
+                  <lucide-icon [img]="userIcon" class="w-3.5 h-3.5 text-slate-400"></lucide-icon>
+                  <span>Prescribed by <strong>{{ rx.doctor }}</strong> · {{ rx.doctorSpecialty }}</span>
+                </div>
+
+                <div *ngIf="rx.notes" class="mt-3 rounded-lg bg-amber-50 dark:bg-amber-500/10
+                             border border-amber-200 dark:border-amber-800
+                             px-3 py-2 text-[12px] text-amber-700 dark:text-amber-400">
+                  <strong>Note:</strong> {{ rx.notes }}
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" (click)="viewDetails(rx)" class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg
+                             border border-slate-200 dark:border-slate-700
+                             bg-white dark:bg-slate-800
+                             text-slate-600 dark:text-slate-300
+                             hover:bg-slate-50 dark:hover:bg-slate-700
+                             transition" title="View details">
+                <lucide-icon [img]="eyeIcon" class="w-4 h-4"></lucide-icon>
+              </button>
+
+              <button type="button" (click)="downloadPDF(rx)" [disabled]="downloadingIds.has(rx.id)" class="flex h-9 cursor-pointer items-center gap-2 rounded-lg
+                             bg-sky-500 hover:bg-sky-600
+                             px-3 text-[12px] font-semibold text-white
+                             shadow-sm transition disabled:opacity-70 disabled:cursor-not-allowed"
+                title="Download PDF">
+                <lucide-icon *ngIf="!downloadingIds.has(rx.id)" [img]="downloadIcon" class="w-3.5 h-3.5"></lucide-icon>
+                <lucide-icon *ngIf="downloadingIds.has(rx.id)" [img]="loaderIcon"
+                  class="w-3.5 h-3.5 animate-spin"></lucide-icon>
+                <span class="hidden sm:inline">{{ downloadingIds.has(rx.id) ? 'Downloading...' : 'PDF' }}</span>
+              </button>
+            </div>
+
+          </div>
+        </article>
+      </section>
+
+      <div class="mx-auto mt-6 max-w-250 text-center">
+        <p class="text-[12px] text-slate-500 dark:text-slate-400">
+          Showing {{ filteredPrescriptions.length }} of {{ prescriptions.length }} prescriptions
+        </p>
+      </div>
+
+    </ng-container>
+
+  </main>
+
+
+  <div *ngIf="showDetailsModal && selectedPrescription"
+    class="fixed inset-0 z-100 flex items-center justify-center bg-slate-900/60 backdrop-blur-[3px] px-4">
+
+    <div
+      class="w-full max-w-125 overflow-hidden rounded-[16px] bg-white dark:bg-slate-900 shadow-xl border border-slate-200 dark:border-slate-700">
+
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 px-6 py-4">
+        <h2 class="text-[16px] font-bold text-[#101827] dark:text-white">Prescription Details</h2>
+        <button (click)="closeDetailsModal()"
+          class="cursor-pointer text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 dark:bg-sky-500/10 text-sky-500">
+            <lucide-icon [img]="pillIcon" class="w-5 h-5"></lucide-icon>
+          </div>
+          <div>
+            <h3 class="text-[15px] font-semibold text-[#101827] dark:text-white">{{ selectedPrescription.medication }}
+            </h3>
+            <p class="text-[12px] text-slate-500 font-mono">{{ selectedPrescription.reference }}</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 mt-4">
+          <div class="rounded-lg bg-slate-50 dark:bg-slate-800 p-3">
+            <p class="text-[11px] text-slate-500 uppercase font-semibold">Dosage</p>
+            <p class="text-[13px] text-slate-800 dark:text-slate-200 font-medium">{{ selectedPrescription.dosage }}</p>
+          </div>
+          <div class="rounded-lg bg-slate-50 dark:bg-slate-800 p-3">
+            <p class="text-[11px] text-slate-500 uppercase font-semibold">Frequency</p>
+            <p class="text-[13px] text-slate-800 dark:text-slate-200 font-medium">{{ selectedPrescription.frequency }}
+            </p>
+          </div>
+          <div class="rounded-lg bg-slate-50 dark:bg-slate-800 p-3">
+            <p class="text-[11px] text-slate-500 uppercase font-semibold">Duration</p>
+            <p class="text-[13px] text-slate-800 dark:text-slate-200 font-medium">{{ selectedPrescription.duration }}
+            </p>
+          </div>
+          <div class="rounded-lg bg-slate-50 dark:bg-slate-800 p-3">
+            <p class="text-[11px] text-slate-500 uppercase font-semibold">Date</p>
+            <p class="text-[13px] text-slate-800 dark:text-slate-200 font-medium">{{ selectedPrescription.date }}</p>
+          </div>
+        </div>
+
+        <div *ngIf="selectedPrescription.notes"
+          class="rounded-lg bg-amber-50 dark:bg-amber-500/10 border border-amber-200 p-3 text-[12px] text-amber-700">
+          <strong>Notes:</strong> {{ selectedPrescription.notes }}
+        </div>
+      </div>
+
+      <div class="border-t border-slate-200 dark:border-slate-700 px-6 py-4 flex justify-end gap-3">
+        <button (click)="closeDetailsModal()"
+          class="cursor-pointer px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[13px] font-medium hover:bg-slate-200 dark:hover:bg-slate-700">
+          Close
+        </button>
+
+        <button (click)="downloadPDF(selectedPrescription)" [disabled]="downloadingIds.has(selectedPrescription.id)"
+          class="cursor-pointer px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-[13px] font-semibold shadow-sm flex items-center gap-2 transition disabled:opacity-70 disabled:cursor-not-allowed">
+          <lucide-icon *ngIf="!downloadingIds.has(selectedPrescription.id)" [img]="downloadIcon"
+            class="w-4 h-4"></lucide-icon>
+          <lucide-icon *ngIf="downloadingIds.has(selectedPrescription.id)" [img]="loaderIcon"
+            class="w-4 h-4 animate-spin"></lucide-icon>
+          {{ downloadingIds.has(selectedPrescription.id) ? 'Downloading...' : 'Download PDF' }}
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+</div>

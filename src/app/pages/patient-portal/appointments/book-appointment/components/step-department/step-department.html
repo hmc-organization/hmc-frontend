@@ -1,0 +1,81 @@
+<section
+    class="mx-auto max-w-2xl rounded-[14px] border border-[#d6e1ee] dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+    <div class="flex items-start gap-3">
+        <div
+            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-[#dff7f0] dark:bg-emerald-500/10 text-hmc-standard">
+            🏥</div>
+        <div>
+            <h2 class="text-[16px] font-bold text-[#101827] dark:text-white">Department &amp; Doctor</h2>
+            <p class="text-[13px] text-[#66809f] dark:text-slate-400">Select a department, then choose the doctor you'd
+                like to see.</p>
+        </div>
+    </div>
+
+    <div class="mt-7">
+        <label class="mb-1.5 block text-[13px] font-medium text-[#101827] dark:text-slate-200">Department /
+            Service</label>
+        <div *ngIf="departmentsError"
+            class="flex items-center justify-between h-10.25 px-4 rounded-[9px] border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-900/20 text-[13px] text-red-600 dark:text-red-400">
+            <span>{{ departmentsError }}</span>
+            <button type="button" (click)="retryDepartments.emit()"
+                class="cursor-pointer text-[12px] font-medium underline hover:no-underline">Retry</button>
+        </div>
+        <select *ngIf="!departmentsError" [ngModel]="selectedDepartment" (ngModelChange)="onDeptChange($event)"
+            class="h-10.25 w-full rounded-[9px] cursor-pointer border border-[#d7e2ed] dark:border-slate-700 bg-white dark:bg-slate-800 px-4 text-[14px] text-[#172235] dark:text-slate-200 outline-none focus:border-[#0ea5e9] focus:ring-2 focus:ring-[#0ea5e9]/10">
+            <option [ngValue]="null">Select department...</option>
+            <option *ngFor="let department of departments" [ngValue]="department">{{ department.name }}</option>
+        </select>
+    </div>
+
+    <div *ngIf="selectedDepartment" class="mt-5">
+        <div class="mb-2 flex items-center justify-between">
+            <h3 class="text-[13px] font-medium text-[#101827] dark:text-slate-200">Available Doctors</h3>
+            <span class="text-[12px] text-[#66809f] dark:text-slate-400">{{ doctors.length }} in {{
+                selectedDepartment.name }}</span>
+        </div>
+
+        <div *ngIf="doctorsError"
+            class="flex items-center justify-between h-10.25 px-4 rounded-[9px] border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-900/20 text-[13px] text-red-600 dark:text-red-400">
+            <span>{{ doctorsError }}</span>
+            <button type="button" (click)="retryDoctors.emit()"
+                class="cursor-pointer text-[12px] font-medium underline hover:no-underline">Retry</button>
+        </div>
+
+        <div *ngIf="!doctorsError && doctors.length > 0"
+            class="overflow-hidden rounded-[12px] border border-[#d7e2ed] dark:border-slate-700">
+            <button *ngFor="let doctor of doctors; let last = last" type="button" (click)="doctorSelect.emit(doctor)"
+                class="flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left transition hover:bg-[#f6faff] dark:hover:bg-slate-800/60"
+                [ngClass]="{'bg-[#edf8ff] dark:bg-sky-500/10': selectedDoctor?.id === doctor.id, 'border-b border-[#e3eaf2] dark:border-slate-700': !last}">
+                <div
+                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#edf3f8] dark:bg-slate-800 text-[11px] font-semibold text-[#60758f] dark:text-slate-300">
+                    {{ getDoctorInitials(doctor) }}</div>
+                <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-[14px] font-semibold text-[#172235] dark:text-white">{{
+                            getDoctorFullName(doctor) }}</span>
+                        <span *ngIf="doctor.grade" class="rounded-full border px-2 py-0.5 text-[9px] font-semibold"
+                            [ngClass]="doctor.grade === 'INTERNE' ? 'border-[#f5c26b] bg-[#fff6df] dark:bg-orange-500/10 text-hmc-urgent' : 'border-[#8fd1ff] bg-[#e7f5ff] dark:bg-sky-500/10 text-[#1595cf]'">{{
+                            doctor.grade }}</span>
+                    </div>
+                    <p class="mt-0.5 text-[12px] text-[#66809f] dark:text-slate-400">{{ doctor.specialty ||
+                        selectedDepartment.name + ' specialist' }}</p>
+                </div>
+                <div *ngIf="selectedDoctor?.id === doctor.id"
+                    class="flex h-6 w-6 items-center justify-center rounded-full bg-[#0ea5e9] text-white">✓</div>
+            </button>
+        </div>
+        <div *ngIf="!doctorsError && doctors.length === 0"
+            class="flex items-center justify-center h-15 rounded-[9px] border border-dashed border-[#d7e2ed] dark:border-slate-700 text-[13px] text-[#66809f] dark:text-slate-400">
+            Aucun médecin disponible pour ce département</div>
+    </div>
+
+    <div class="mt-7 flex items-center justify-between">
+        <button type="button" (click)="goBack.emit()"
+            class="flex h-9 cursor-pointer items-center gap-2 rounded-[8px] border border-[#dce5ef] dark:border-slate-700 bg-white dark:bg-slate-800 px-4 text-[13px] font-medium text-[#172235] dark:text-slate-200 hover:bg-[#f6f8fb] dark:hover:bg-slate-700">←
+            Back</button>
+        <button type="button" (click)="goNext.emit()" [disabled]="!selectedDepartment || !selectedDoctor"
+            class="flex h-9 items-center gap-2 rounded-[8px] px-4 text-[13px] font-semibold text-white transition"
+            [ngClass]="selectedDepartment && selectedDoctor ? 'bg-sky-500 hover:bg-sky-600 cursor-pointer' : 'bg-slate-300 dark:bg-slate-700 opacity-70 cursor-not-allowed'">Date
+            &amp; Time →</button>
+    </div>
+</section>
