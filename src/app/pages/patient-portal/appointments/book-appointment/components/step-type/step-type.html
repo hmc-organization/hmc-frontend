@@ -1,0 +1,50 @@
+<section class="mx-auto max-w-170 text-center">
+    <h2 class="text-[20px] font-bold tracking-[-0.3px] text-[#101827] dark:text-white">Book an Appointment</h2>
+    <p class="mt-2 text-[14px] leading-5 text-[#66809f] dark:text-slate-400">Select the type of visit that best matches
+        your situation.</p>
+</section>
+
+<section class="mx-auto mt-6.5 grid max-w-180 grid-cols-1 gap-4 sm:grid-cols-2">
+    <!-- Scheduled -->
+    <button type="button" (click)="selectType.emit('scheduled')"
+        class="group relative flex h-full min-h-60 cursor-pointer flex-col rounded-[16px] border border-[#d6e1ee] dark:border-slate-800 bg-white dark:bg-slate-900 p-7 text-left shadow-[0_1px_2px_rgba(15,23,42,0.02)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#bcd0e5] dark:hover:border-slate-700 hover:shadow-[0_8px_25px_rgba(15,23,42,0.06)]">
+        <span
+            class="absolute right-5 top-5 text-[#70839b] dark:text-slate-500 transition-transform duration-200 group-hover:translate-x-1">→</span>
+        <div
+            class="flex h-13.5 w-13.5 items-center justify-center rounded-[12px] bg-[#dff7f0] dark:bg-emerald-500/10 text-[#12b981]">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+                <path d="M16 3v4M8 3v4M3 10h18"></path>
+                <path d="M8 14h2M14 14h2M8 17h2M14 17h2"></path>
+            </svg>
+        </div>
+        <div class="mt-5 pr-5">
+            <h3 class="text-[19px] font-bold tracking-[-0.2px] text-[#101827] dark:text-white">Scheduled Visit</h3>
+            <p class="mt-2.5 text-[15px] leading-6 text-[#5f7897] dark:text-slate-400">Routine visit or follow-up.
+                Choose your department, pick a doctor, and select an available date and time directly.</p>
+        </div>
+        <div class="mt-auto flex items-center gap-2 pt-5 text-[13px] font-semibold text-hmc-standard">📅 <span>Choose
+                your
+                own doctor &amp; slot</span></div>
+    </button>
+
+    <!-- Urgent -->
+    <button type="button" (click)="selectType.emit('urgent')"
+        class="group relative flex h-full min-h-60 cursor-pointer flex-col rounded-[16px] border border-[#d6e1ee] dark:border-slate-800 bg-white dark:bg-slate-900 p-7 text-left shadow-[0_1px_2px_rgba(15,23,42,0.02)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#bcd0e5] dark:hover:border-slate-700 hover:shadow-[0_8px_25px_rgba(15,23,42,0.06)]">
+        <span
+            class="absolute right-5 top-5 text-[#70839b] dark:text-slate-500 transition-transform duration-200 group-hover:translate-x-1">→</span>
+        <div
+            class="flex h-13.5 w-13.5 items-center justify-center rounded-[12px] bg-[#fde8e8] dark:bg-red-500/10 text-hmc-critical text-[22px]">
+            ⚠</div>
+        <div class="mt-5 pr-5">
+            <h3 class="text-[19px] font-bold tracking-[-0.2px] text-[#101827] dark:text-white">Urgent Care</h3>
+            <p class="mt-2.5 text-[15px] leading-6 text-[#5f7897] dark:text-slate-400">Acute or unexpected symptoms
+                requiring prompt attention. Describe your case and our AI triage will evaluate it immediately.</p>
+        </div>
+        <div class="mt-auto flex items-center gap-2 pt-5 text-[13px] font-medium text-hmc-critical"><span>〽</span>
+            <span>AI-assisted priority triage</span>
+        </div>
+    </button>
+</section>
+<p class="mx-auto mt-10 max-w-170 text-center text-[11px] text-[#9aabbf] dark:text-slate-600">© {{ currentYear }}
+    HMC — Hospital Management Center. All rights reserved.</p>
