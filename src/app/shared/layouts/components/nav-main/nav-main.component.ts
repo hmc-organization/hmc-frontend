@@ -28,4 +28,10 @@ export class NavMainComponent {
       this.sidebarService.setOpenMobile(false);
     }
   }
+
+  onParentClick() {
+    if (this.sidebarService.state() === 'collapsed') {
+      this.sidebarService.setOpen(true);
+    }
+  }
 }
