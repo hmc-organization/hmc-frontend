@@ -54,12 +54,22 @@ export interface CreateAppointmentRequest {
 }
 
 // ============================================
+// ✅ Réception — création RDV pour un patient donné
+// ============================================
+
+export interface CreateReceptionAppointmentRequest extends CreateAppointmentRequest {
+  patientId: number;
+}
+
+// ============================================
 // ✅ Réponse RDV
 // ============================================
 
 export interface AppointmentResponseDTO {
   id: number;
   reference: string;              // "APT-5"
+  patientId?: number;
+  patientName?: string;           // "Youssef Alaoui" (reception schedule only)
   departmentId: number;
   departmentName: string;         // "Cardiology"
   doctorId: number;
@@ -254,6 +264,46 @@ export class DepartmentService {
       .get<SuccessResponse<PatientOverviewDTO>>(
         `${this.patientsUrl}/me/overview`
       )
+      .pipe(map(res => res.data));
+  }
+
+  // ============================================
+  // Réception — calendrier RDV tous médecins
+  // GET /api/appointments/schedule?start=&end=&doctorId=&departmentId=
+  // ============================================
+
+  getSchedule(start: string, end: string, doctorId?: number, departmentId?: number): Observable<AppointmentResponseDTO[]> {
+    let params = new HttpParams().set('start', start).set('end', end);
+    if (doctorId) params = params.set('doctorId', doctorId.toString());
+    if (departmentId) params = params.set('departmentId', departmentId.toString());
+
+    return this.http
+      .get<SuccessResponse<AppointmentResponseDTO[]>>(`${this.appointmentsUrl}/schedule`, { params })
+      .pipe(map(res => res.data));
+  }
+
+  // ============================================
+  // Réception — tous les médecins (tous grades)
+  // GET /api/appointments/schedule/doctors?departmentId=
+  // ============================================
+
+  getAllDoctors(departmentId?: number): Observable<AvailableDoctorDTO[]> {
+    let params = new HttpParams();
+    if (departmentId) params = params.set('departmentId', departmentId.toString());
+
+    return this.http
+      .get<SuccessResponse<AvailableDoctorDTO[]>>(`${this.appointmentsUrl}/schedule/doctors`, { params })
+      .pipe(map(res => res.data));
+  }
+
+  // ============================================
+  // Réception — créer un RDV pour un patient donné
+  // POST /api/appointments/schedule
+  // ============================================
+
+  createReceptionAppointment(data: CreateReceptionAppointmentRequest): Observable<AppointmentResponseDTO> {
+    return this.http
+      .post<SuccessResponse<AppointmentResponseDTO>>(`${this.appointmentsUrl}/schedule`, data)
       .pipe(map(res => res.data));
   }
 

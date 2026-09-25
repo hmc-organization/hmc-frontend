@@ -183,7 +183,7 @@ export const routes: Routes = [
           roles: ['DOCTOR', 'RECEPTIONIST', 'PATIENT'],
         },
         loadComponent: () =>
-          import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
+          import('./pages/appointments/appointments').then((m) => m.AppointmentsComponent),
       },
       {
         path: 'patients',
