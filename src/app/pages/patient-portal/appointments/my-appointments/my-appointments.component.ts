@@ -1,24 +1,20 @@
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-
-import {
-  LucideAngularModule,
-  Plus,
-  CreditCard,
-  LoaderCircle,
-  CalendarDays,
-  Clock,
-} from 'lucide-angular';
+import { LucideAngularModule, CalendarDays, Plus } from 'lucide-angular';
+import { toast } from '@spartan-ng/brain/sonner';
 
 import { HeaderService } from '../../../../core/services/header/header';
 import {
   DepartmentService,
   AppointmentResponseDTO,
 } from '../../../../core/services/department/department';
-import { MyAppointmentsPageSkeletonComponent } from './components/my-appointments-page-skeleton/my-appointments-page-skeleton';
 
-// ✅ Interface pour l'affichage (mappé depuis le backend)
+import { MyAppointmentsPageSkeletonComponent } from './components/my-appointments-page-skeleton/my-appointments-page-skeleton';
+import { MyAppointmentsToolbarComponent } from './components/my-appointments-toolbar/my-appointments-toolbar';
+import { MyAppointmentsTableComponent } from './components/my-appointments-table/my-appointments-table';
+import { MyAppointmentsModalComponent } from './components/my-appointments-modal/my-appointments-modal';
+
 interface AppointmentView {
   id: number;
   ref: string;
@@ -35,46 +31,31 @@ interface AppointmentView {
 @Component({
   selector: 'app-my-appointments',
   standalone: true,
-  imports: [CommonModule, RouterLink, LucideAngularModule, MyAppointmentsPageSkeletonComponent],
+  imports: [
+    CommonModule,
+    RouterLink,
+    LucideAngularModule,
+    MyAppointmentsPageSkeletonComponent,
+    MyAppointmentsToolbarComponent,
+    MyAppointmentsTableComponent,
+    MyAppointmentsModalComponent,
+  ],
   templateUrl: './my-appointments.component.html',
 })
 export class MyAppointmentsComponent implements OnInit {
-  // ==============================
-  // Services
-  // ==============================
-
   private headerService = inject(HeaderService);
   private departmentService = inject(DepartmentService);
   private cdr = inject(ChangeDetectorRef);
 
-  // ==============================
-  // Icons
-  // ==============================
-
-  readonly plusIcon = Plus;
-  readonly creditCardIcon = CreditCard;
-  readonly loaderIcon = LoaderCircle;
   readonly calendarIcon = CalendarDays;
-  readonly clockIcon = Clock;
-
-  // ==============================
-  // State
-  // ==============================
+  readonly plusIcon = Plus;
 
   appointments: AppointmentView[] = [];
   isLoading = true;
   error: string | null = null;
 
-  // ==============================
-  // Details popup
-  // ==============================
-
   showDetailsModal = false;
   selectedAppointment: AppointmentView | null = null;
-
-  // ==============================
-  // Counts (confirmed vs non-confirmed)
-  // ==============================
 
   get confirmedCount(): number {
     return this.appointments.filter((a) => a.status === 'confirmed').length;
@@ -84,19 +65,10 @@ export class MyAppointmentsComponent implements OnInit {
     return this.appointments.filter((a) => a.status !== 'confirmed').length;
   }
 
-  // ==============================
-  // Lifecycle
-  // ==============================
-
   ngOnInit(): void {
     this.headerService.setHeader('My Appointments', 'Manage your scheduled visits and history');
-
     this.loadAppointments();
   }
-
-  // ==============================
-  // ✅ Charger depuis le backend
-  // ==============================
 
   loadAppointments(): void {
     this.isLoading = true;
@@ -105,24 +77,25 @@ export class MyAppointmentsComponent implements OnInit {
 
     this.departmentService.getMyAppointments().subscribe({
       next: (data) => {
-        console.log('✅ Appointments loaded:', data);
-
         this.appointments = (data ?? []).map((a) => this.mapToView(a));
         this.isLoading = false;
         this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error('❌ Erreur chargement RDV:', err);
-        this.error = `Erreur ${err.status} : ${err?.error?.message ?? 'Impossible de charger'}`;
+        if (err.status === 0) {
+          this.error = 'Cannot connect to the server. Please verify the backend is running.';
+        } else if (err.status === 401 || err.status === 403) {
+          this.error = 'Authentication error. Please log in again.';
+        } else {
+          this.error = `Error ${err.status}: ${err?.error?.message ?? 'Failed to load appointments'}`;
+        }
+
+        toast.error(this.error);
         this.isLoading = false;
         this.cdr.detectChanges();
       },
     });
   }
-
-  // ==============================
-  // ✅ Mapper backend → affichage
-  // ==============================
 
   private mapToView(a: AppointmentResponseDTO): AppointmentView {
     return {
@@ -139,10 +112,6 @@ export class MyAppointmentsComponent implements OnInit {
     };
   }
 
-  // ==============================
-  // Helpers de formatage
-  // ==============================
-
   private buildType(a: AppointmentResponseDTO): string {
     const dept = a.departmentName ?? '';
     const reason = a.reason ?? 'Consultation';
@@ -151,7 +120,6 @@ export class MyAppointmentsComponent implements OnInit {
 
   private formatDate(iso?: string): string {
     if (!iso) return '—';
-
     try {
       const d = new Date(iso);
       const months = [
@@ -176,9 +144,7 @@ export class MyAppointmentsComponent implements OnInit {
 
   private formatTime(time?: string): string {
     if (!time) return '—';
-
-    // Backend : "14:00:00" → Frontend : "02:00 PM"
-    const short = time.substring(0, 5); // "14:00"
+    const short = time.substring(0, 5);
     const [hStr, mStr] = short.split(':');
     let h = parseInt(hStr, 10);
     const period = h >= 12 ? 'PM' : 'AM';
@@ -206,14 +172,6 @@ export class MyAppointmentsComponent implements OnInit {
     }
   }
 
-  // ==============================
-  // Actions
-  // ==============================
-
-  newAppointment(): void {
-    console.log('New appointment');
-  }
-
   viewDetails(appointment: AppointmentView): void {
     this.selectedAppointment = appointment;
     this.showDetailsModal = true;
@@ -227,6 +185,7 @@ export class MyAppointmentsComponent implements OnInit {
   }
 
   downloadReceipt(appointment: AppointmentView): void {
-    console.log('Receipt:', appointment.ref);
+    toast.success('Downloading receipt...');
+    console.log('Receipt downloaded:', appointment.ref);
   }
 }
