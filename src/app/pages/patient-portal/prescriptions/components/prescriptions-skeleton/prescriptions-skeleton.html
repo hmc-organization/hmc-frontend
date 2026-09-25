@@ -1,0 +1,41 @@
+<div class="mx-auto mt-8 w-full max-w-250 animate-pulse">
+
+    <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <hlm-skeleton class="h-10 w-full max-w-100 rounded-lg dark:bg-slate-800" />
+        <hlm-skeleton class="h-10 w-65 rounded-lg dark:bg-slate-800" />
+    </div>
+
+    <div class="space-y-3">
+        @for (item of [1, 2, 3]; track item) {
+        <div class="rounded-xl border border-[#dbe4ed] bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+            <div class="flex items-start justify-between gap-4">
+
+                <div class="flex flex-1 items-start gap-4">
+                    <hlm-skeleton class="h-12 w-12 shrink-0 rounded-xl dark:bg-slate-800" />
+                    <div class="flex-1">
+                        <div class="mb-1.5 flex items-center gap-2">
+                            <hlm-skeleton class="h-5 w-40 dark:bg-slate-800" />
+                            <hlm-skeleton class="h-4 w-16 rounded-full dark:bg-slate-800" />
+                        </div>
+                        <hlm-skeleton class="mb-3 h-3 w-24 dark:bg-slate-800" />
+
+                        <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                            <hlm-skeleton class="h-3 w-32 dark:bg-slate-800" />
+                            <hlm-skeleton class="h-3 w-24 dark:bg-slate-800" />
+                            <hlm-skeleton class="h-3 w-28 dark:bg-slate-800" />
+                        </div>
+
+                        <hlm-skeleton class="mt-3.5 h-3 w-48 dark:bg-slate-800" />
+                    </div>
+                </div>
+
+                <div class="flex shrink-0 items-center gap-2">
+                    <hlm-skeleton class="h-9 w-9 rounded-lg dark:bg-slate-800" />
+                    <hlm-skeleton class="hidden h-9 w-17.5 rounded-lg sm:block dark:bg-slate-800" />
+                </div>
+
+            </div>
+        </div>
+        }
+    </div>
+</div>
