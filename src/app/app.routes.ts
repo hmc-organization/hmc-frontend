@@ -288,12 +288,12 @@ export const routes: Routes = [
               ),
           },
           {
-            path: 'prescriptions',
-            loadComponent: () =>
-              import('./pages/dashboard/overview/overview.component').then(
-                (m) => m.OverviewComponent,
-              ),
-          },
+                path: 'prescriptions',
+                loadComponent: () =>
+                  import('./pages/patient-portal/prescriptions/prescriptions.component').then(
+                    (m) => m.PrescriptionsComponent
+                  ),
+              },
           {
             path: 'billing',
             loadComponent: () =>

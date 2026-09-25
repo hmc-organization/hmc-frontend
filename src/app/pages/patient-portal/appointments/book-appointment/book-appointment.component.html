@@ -61,7 +61,7 @@
         </button>
 
         <!-- Urgent -->
-        <button type="button" (click)="selectAppointment('urgent')" class="group relative flex h-full min-h-[240px] cursor-pointer
+        <button type="button" (click)="openUrgentCare()" class="group relative flex h-full min-h-[240px] cursor-pointer
                  flex-col rounded-[16px]
                  border border-[#d6e1ee] dark:border-slate-800
                  bg-white dark:bg-slate-900 p-7 text-left
@@ -104,11 +104,231 @@
 
     </ng-container>
 
+
+    <!-- =================================================== -->
+    <!-- STEP 4 : URGENT CARE (RÉINSÉRÉ) -->
+    <!-- =================================================== -->
+
+    <section *ngIf="currentStep === 4" class="mx-auto max-w-[672px] rounded-[14px]
+                    border border-[#d6e1ee] dark:border-slate-800
+                    bg-white dark:bg-slate-900 p-6
+                    shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+
+      <!-- HEADER -->
+      <div class="flex items-start gap-3">
+        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px]
+                    bg-[#fde8e8] dark:bg-red-500/10 text-[#ef4444]">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.3 3.6 2.9 17a2 2 0 0 0 1.8 3h14.6a2 2 0 0 0 1.8-3L13.7 3.6a2 2 0 0 0-3.4 0Z"></path>
+            <path d="M12 9v4"></path>
+            <path d="M12 17h.01"></path>
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-[16px] font-bold text-[#101827] dark:text-white">
+            Urgent Care — Case Details
+          </h2>
+          <p class="text-[13px] text-[#66809f] dark:text-slate-400">
+            Describe your symptoms so our AI triage can evaluate your case.
+          </p>
+        </div>
+      </div>
+
+      <!-- SYMPTOMS -->
+      <div class="mt-7">
+        <label class="mb-1.5 block text-[13px] font-medium text-[#101827] dark:text-slate-200">
+          Describe your symptoms <span class="text-[#ef4444]">*</span>
+        </label>
+        <textarea [(ngModel)]="urgentSymptoms" rows="5"
+          placeholder="e.g. Severe chest pain radiating to my left arm, shortness of breath for 45 minutes, profuse sweating..."
+          class="min-h-[128px] w-full resize-y rounded-[9px]
+                 border border-[#d7e2ed] dark:border-slate-700
+                 bg-white dark:bg-slate-800
+                 px-4 py-3 text-[14px] leading-5
+                 text-[#172235] dark:text-slate-200
+                 placeholder:text-[#91a4ba] dark:placeholder:text-slate-500
+                 outline-none transition
+                 focus:border-[#0ea5e9] focus:ring-2 focus:ring-[#0ea5e9]/10"></textarea>
+      </div>
+
+      <!-- AI TRIAGE INFO -->
+      <div class="mt-2 flex items-start gap-2.5 rounded-[9px]
+                  border border-[#b9e5ff] bg-[#f0faff]
+                  dark:border-sky-800 dark:bg-sky-500/5
+                  px-3 py-2.5">
+        <div class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center text-[#0ea5e9]">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="7" width="14" height="12" rx="2"></rect>
+            <path d="M9 7V4h6v3"></path>
+            <path d="M9 11h.01M15 11h.01M9 15h6"></path>
+            <path d="M3 12h2M19 12h2"></path>
+          </svg>
+        </div>
+        <p class="text-[12px] leading-[18px] text-[#53708f] dark:text-slate-400">
+          <span class="font-semibold text-[#0b83c9] dark:text-sky-400">AI Triage Engine Active</span>
+          — your urgency score is derived from this description combined with your medical history.
+        </p>
+      </div>
+
+      <!-- FILE UPLOAD -->
+      <div class="mt-6">
+        <label class="mb-1.5 block text-[13px] font-medium text-[#101827] dark:text-slate-200">
+          Supporting Documents (Optional)
+        </label>
+        <label class="flex min-h-[150px] cursor-pointer flex-col items-center justify-center
+                      rounded-[10px] border border-dashed border-[#c9d9e9]
+                      bg-white dark:bg-slate-900 transition
+                      hover:border-[#9fcfe7] hover:bg-[#fafdff]
+                      dark:hover:border-slate-600 dark:hover:bg-slate-800">
+
+          <input type="file" accept=".pdf,.jpg,.jpeg,.png"
+            (change)="onUrgentFileSelected($event)" class="hidden">
+
+          <div class="flex h-10 w-10 items-center justify-center rounded-full
+                      bg-[#eef4fa] dark:bg-slate-800 text-[#60758f] dark:text-slate-300">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v8A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5v-10Z"></path>
+              <path d="M3 10h18"></path>
+            </svg>
+          </div>
+
+          <span class="mt-3 text-[13px] font-medium text-[#172235] dark:text-slate-200">
+            Upload a doctor's note or medical scan
+          </span>
+          <span class="mt-2 text-[12px] text-[#66809f] dark:text-slate-400">
+            PDF, JPG or PNG · max 10 MB
+          </span>
+          <span *ngIf="urgentFileName" class="mt-2 max-w-full truncate px-5
+                       text-[11px] font-medium text-[#0ea5e9]">
+            {{ urgentFileName }}
+          </span>
+        </label>
+      </div>
+
+      <!-- EMERGENCY - NOT SELECTED -->
+      <label *ngIf="!urgentEmergency" class="mt-5 flex cursor-pointer items-start gap-3
+               rounded-[11px]
+               border border-[#d7e2ed] dark:border-slate-700
+               bg-white dark:bg-slate-900
+               px-4 py-4 transition
+               hover:border-[#f4a5a5] hover:bg-[#fffafa]
+               dark:hover:border-red-900 dark:hover:bg-red-950/10">
+
+        <input type="checkbox" [(ngModel)]="urgentEmergency" (change)="onEmergencyChange($event)"
+          class="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-red-500">
+
+        <div>
+          <div class="flex items-center gap-2">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round" class="text-[#60758f] dark:text-slate-400">
+              <path d="M10.3 3.6 2.9 17a2 2 0 0 0 1.8 3h14.6a2 2 0 0 0 1.8-3L13.7 3.6a2 2 0 0 0-3.4 0Z"></path>
+              <path d="M12 9v4"></path>
+              <path d="M12 17h.01"></path>
+            </svg>
+            <span class="text-[13px] font-semibold text-[#172235] dark:text-slate-200">
+              I am experiencing a severe emergency and am heading to the hospital now
+            </span>
+          </div>
+          <p class="mt-1 ml-[23px] text-[11px] leading-[18px] text-[#66809f] dark:text-slate-400">
+            Check this only if you are on your way to the hospital right now.
+            Emergency staff will be notified immediately.
+          </p>
+        </div>
+      </label>
+
+      <!-- EMERGENCY - SELECTED -->
+      <div *ngIf="urgentEmergency" class="mt-5 relative flex items-start gap-3
+               rounded-[11px] border border-[#ff6b6b]
+               bg-[#fff6f6] dark:border-red-700 dark:bg-red-950/20
+               px-4 py-4">
+
+        <div class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center
+                    rounded-full bg-[#e5232d] text-white">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="m5 12 4 4L19 6"></path>
+          </svg>
+        </div>
+
+        <div class="min-w-0 flex-1 pr-6">
+          <div class="flex items-center gap-2">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round" class="text-[#e5232d]">
+              <path d="M10.3 3.6 2.9 17a2 2 0 0 0 1.8 3h14.6a2 2 0 0 0 1.8-3L13.7 3.6a2 2 0 0 0-3.4 0Z"></path>
+              <path d="M12 9v4"></path>
+              <path d="M12 17h.01"></path>
+            </svg>
+            <span class="text-[13px] font-semibold text-[#101827] dark:text-white">
+              I am experiencing a severe emergency and am heading to the hospital now
+            </span>
+          </div>
+          <p class="mt-1 ml-[23px] text-[11px] leading-[18px] text-[#ef3030]">
+            Submitting will instantly alert emergency staff and reception
+            to prepare for your arrival. No scheduling required.
+          </p>
+        </div>
+
+        <button type="button" (click)="cancelEmergencySelection($event)" class="absolute right-3 top-3 flex h-6 w-6 items-center
+                       justify-center rounded-full text-[#b94a4a]
+                       transition hover:bg-red-100 hover:text-[#e5232d]
+                       dark:hover:bg-red-900/30">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round">
+            <path d="M6 6l12 12"></path>
+            <path d="M18 6L6 18"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- ACTION BUTTONS -->
+      <div class="mt-7 flex items-center justify-between gap-3">
+
+        <button type="button" (click)="goBackFromUrgentCare()" class="flex h-9 cursor-pointer items-center gap-2
+                       rounded-[8px] border border-[#dce5ef] dark:border-slate-700
+                       bg-white dark:bg-slate-800 px-4 text-[13px]
+                       font-medium text-[#172235] dark:text-slate-200
+                       hover:bg-[#f6f8fb] dark:hover:bg-slate-700">
+          <span class="text-[16px] leading-none">‹</span>
+          <span>Back</span>
+        </button>
+
+        <button type="button" (click)="alertHospitalAndSubmit()" [disabled]="!canSubmitEmergency()" class="flex min-h-[38px] items-center justify-center gap-2
+                       rounded-lg px-5 py-2.5 text-[13px] font-semibold
+                       text-white transition-all shadow-sm
+                       disabled:cursor-not-allowed disabled:opacity-50"
+          [ngClass]="canSubmitEmergency()
+              ? 'bg-red-500 hover:bg-red-600 shadow-red-200'
+              : 'bg-slate-300 dark:bg-slate-700'">
+
+          <svg *ngIf="!isUrgentSubmitting" width="16" height="16" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.3 3.6 2.9 17a2 2 0 0 0 1.8 3h14.6a2 2 0 0 0 1.8-3L13.7 3.6a2 2 0 0 0-3.4 0Z"></path>
+            <path d="M12 9v4"></path>
+            <path d="M12 17h.01"></path>
+          </svg>
+
+          <svg *ngIf="isUrgentSubmitting" class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" class="opacity-30"></circle>
+            <path d="M21 12a9 9 0 0 1-9 9" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+          </svg>
+
+          <span>
+            {{ isUrgentSubmitting ? 'Submitting...' : 'Alert Hospital & Submit' }}
+          </span>
+        </button>
+      </div>
+
+    </section>
+
+
     <!-- =================================================== -->
     <!-- STEP INDICATOR -->
     <!-- =================================================== -->
 
-    <div *ngIf="currentStep >= 1" class="mx-auto mb-[22px] flex max-w-[680px] flex-col items-center">
+    <div *ngIf="currentStep >= 1 && currentStep !== 4" class="mx-auto mb-[22px] flex max-w-[680px] flex-col items-center">
 
       <div class="flex items-center">
 
@@ -119,8 +339,7 @@
           <span *ngIf="currentStep > 1">✓</span>
         </div>
 
-        <div class="h-[2px] w-10" [ngClass]="currentStep >= 2 ? 'bg-[#0ea5e9]' : 'bg-[#dce5ef] dark:bg-slate-700'">
-        </div>
+        <div class="h-[2px] w-10" [ngClass]="currentStep >= 2 ? 'bg-[#0ea5e9]' : 'bg-[#dce5ef] dark:bg-slate-700'"></div>
 
         <div class="flex h-8 w-8 items-center justify-center rounded-full border-2" [ngClass]="currentStep >= 2
                ? 'border-[#0ea5e9] bg-[#e0f5ff] dark:bg-sky-500/10 text-[#0ea5e9]'
@@ -128,8 +347,7 @@
           2
         </div>
 
-        <div class="h-[2px] w-10" [ngClass]="currentStep >= 3 ? 'bg-[#0ea5e9]' : 'bg-[#dce5ef] dark:bg-slate-700'">
-        </div>
+        <div class="h-[2px] w-10" [ngClass]="currentStep >= 3 ? 'bg-[#0ea5e9]' : 'bg-[#dce5ef] dark:bg-slate-700'"></div>
 
         <div class="flex h-8 w-8 items-center justify-center rounded-full border-2" [ngClass]="currentStep >= 3
                ? 'border-[#0ea5e9] bg-[#e0f5ff] dark:bg-sky-500/10 text-[#0ea5e9]'
@@ -147,6 +365,7 @@
       </div>
 
     </div>
+
 
     <!-- =================================================== -->
     <!-- STEP 1 : DEPARTMENT & DOCTOR -->
@@ -195,7 +414,6 @@
                  border border-[#d7e2ed] dark:border-slate-700
                  bg-white dark:bg-slate-800
                  px-4 text-[14px] text-[#172235] dark:text-slate-200
-                 cursor-pointer
                  outline-none
                  focus:border-[#0ea5e9] focus:ring-2 focus:ring-[#0ea5e9]/10">
           <option [ngValue]="null">Select department...</option>
@@ -223,19 +441,7 @@
           </span>
         </div>
 
-        <div *ngIf="isLoadingDoctors"
-          class="space-y-2 rounded-[12px] border border-[#d7e2ed] p-3 dark:border-slate-700">
-          <div *ngFor="let skeleton of [1, 2, 3]" class="flex items-center gap-3 rounded-[9px] px-1 py-2">
-            <hlm-skeleton class="h-10 w-10 shrink-0 rounded-full dark:bg-slate-800" />
-            <div class="flex flex-1 flex-col gap-2">
-              <hlm-skeleton class="h-3.5 w-40 dark:bg-slate-800" />
-              <hlm-skeleton class="h-3 w-28 dark:bg-slate-800" />
-            </div>
-            <hlm-skeleton class="h-5 w-16 rounded-full dark:bg-slate-800" />
-          </div>
-        </div>
-
-        <div *ngIf="!isLoadingDoctors && doctorsError" class="flex items-center justify-between h-[41px] px-4 rounded-[9px]
+        <div *ngIf="doctorsError" class="flex items-center justify-between h-[41px] px-4 rounded-[9px]
                     border border-red-300 dark:border-red-800
                     bg-red-50 dark:bg-red-900/20 text-[13px]
                     text-red-600 dark:text-red-400">
@@ -246,7 +452,7 @@
           </button>
         </div>
 
-        <div *ngIf="!isLoadingDoctors && !doctorsError && doctors.length > 0"
+        <div *ngIf="!doctorsError && doctors.length > 0"
           class="overflow-hidden rounded-[12px] border border-[#d7e2ed] dark:border-slate-700">
 
           <button *ngFor="let doctor of doctors; let last = last" type="button" (click)="selectDoctor(doctor)" class="flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left transition
@@ -285,7 +491,7 @@
           </button>
         </div>
 
-        <div *ngIf="!isLoadingDoctors && !doctorsError && doctors.length === 0" class="flex items-center justify-center h-[60px] rounded-[9px]
+        <div *ngIf="!doctorsError && doctors.length === 0" class="flex items-center justify-center h-[60px] rounded-[9px]
                     border border-dashed border-[#d7e2ed] dark:border-slate-700
                     text-[13px] text-[#66809f] dark:text-slate-400">
           Aucun médecin disponible pour ce département
@@ -362,33 +568,19 @@
           Pick a date
         </label>
 
-        <div class="flex items-center gap-2">
-          <button type="button" (click)="moveDateWindow(-1)" [disabled]="!canMoveDateWindowBack"
-            class="flex h-[86px] w-8 shrink-0 cursor-pointer items-center justify-center rounded-[10px] border border-[#d7e2ed] bg-white text-[#66809f] transition hover:border-[#9fcfe7] hover:text-[#0ea5e9] disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400 dark:hover:border-sky-700"
-            aria-label="Previous dates">
-            <lucide-icon [img]="previousIcon" class="h-4 w-4"></lucide-icon>
-          </button>
-
-          <div class="grid min-w-0 flex-1 grid-cols-7 gap-2">
-            <button *ngFor="let date of visibleDates" type="button" (click)="selectDate(date)" class="flex h-[86px] min-w-0 cursor-pointer flex-col items-center
+        <div class="flex gap-2 overflow-x-auto pb-1">
+          <button *ngFor="let date of dates" type="button" (click)="selectDate(date)" class="flex h-[86px] min-w-[64px] cursor-pointer flex-col items-center
                          justify-center rounded-[11px] border transition"
-              [ngClass]="selectedDate?.iso === date.iso
+            [ngClass]="selectedDate?.iso === date.iso
                     ? 'border-[#0ea5e9] bg-[#e9f8ff] dark:bg-sky-500/10 text-[#0ea5e9] shadow-[0_0_0_2px_rgba(14,165,233,0.08)]'
                     : 'border-[#d7e2ed] dark:border-slate-700 bg-white dark:bg-slate-800 text-[#172235] dark:text-slate-200 hover:border-[#9fcfe7]'">
-              <span class="text-[10px] font-medium uppercase">{{ date.day }}</span>
-              <span class="mt-1 text-[19px] font-bold">{{ date.date }}</span>
-              <span class="mt-0.5 text-[10px]" [ngClass]="selectedDate?.iso === date.iso
+            <span class="text-[10px] font-medium uppercase">{{ date.day }}</span>
+            <span class="mt-1 text-[19px] font-bold">{{ date.date }}</span>
+            <span class="mt-0.5 text-[10px]" [ngClass]="selectedDate?.iso === date.iso
                     ? 'text-[#1595cf] dark:text-sky-400'
                     : 'text-[#66809f] dark:text-slate-400'">
-                {{ date.month }}
-              </span>
-            </button>
-          </div>
-
-          <button type="button" (click)="moveDateWindow(1)" [disabled]="!canMoveDateWindowForward"
-            class="flex h-[86px] w-8 shrink-0 cursor-pointer items-center justify-center rounded-[10px] border border-[#d7e2ed] bg-white text-[#66809f] transition hover:border-[#9fcfe7] hover:text-[#0ea5e9] disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400 dark:hover:border-sky-700"
-            aria-label="Next dates">
-            <lucide-icon [img]="nextIcon" class="h-4 w-4"></lucide-icon>
+              {{ date.month }}
+            </span>
           </button>
         </div>
       </div>
@@ -400,12 +592,7 @@
           Available time
         </label>
 
-        <div *ngIf="isLoadingSlots" class="grid grid-cols-3 gap-2 sm:grid-cols-4">
-          <hlm-skeleton *ngFor="let slot of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]"
-            class="h-10 w-full rounded-[8px] dark:bg-slate-800" />
-        </div>
-
-        <div *ngIf="!isLoadingSlots && slotsError" class="flex items-center justify-between h-[41px] px-4 rounded-[9px]
+        <div *ngIf="slotsError" class="flex items-center justify-between h-[41px] px-4 rounded-[9px]
                     border border-red-300 dark:border-red-800
                     bg-red-50 dark:bg-red-900/20 text-[13px]
                     text-red-600 dark:text-red-400">
@@ -416,21 +603,14 @@
           </button>
         </div>
 
-        <div *ngIf="!isLoadingSlots && !slotsError && timeSlots.length > 0 && hasAvailableSlots"
-          class="grid grid-cols-3 gap-2 sm:grid-cols-4">
+        <div *ngIf="!slotsError && timeSlots.length > 0" class="grid grid-cols-3 gap-2 sm:grid-cols-4">
           <button *ngFor="let slot of timeSlots" type="button" (click)="selectTime(slot)" [disabled]="!slot.available"
             [class]="'h-10 rounded-[8px] border text-[13px] font-medium transition ' + getSlotClasses(slot)">
             {{ slot.time }}
           </button>
         </div>
 
-        <div *ngIf="!isLoadingSlots && !slotsError && timeSlots.length > 0 && !hasAvailableSlots" class="flex items-center justify-center h-[60px] rounded-[9px]
-                    border border-dashed border-[#d7e2ed] dark:border-slate-700
-                    text-[13px] text-[#66809f] dark:text-slate-400">
-          All time slots are fully booked for this date.
-        </div>
-
-        <div *ngIf="!isLoadingSlots && !slotsError && timeSlots.length === 0" class="flex items-center justify-center h-[60px] rounded-[9px]
+        <div *ngIf="!slotsError && timeSlots.length === 0" class="flex items-center justify-center h-[60px] rounded-[9px]
                     border border-dashed border-[#d7e2ed] dark:border-slate-700
                     text-[13px] text-[#66809f] dark:text-slate-400">
           Aucun créneau disponible pour cette date
@@ -606,7 +786,7 @@
   </main>
 
   <!-- =================================================== -->
-  <!-- ✅ MODAL DE CONFIRMATION -->
+  <!-- MODAL DE CONFIRMATION (NORMAL) -->
   <!-- =================================================== -->
 
   <div *ngIf="showConfirmationModal && confirmedAppointment" class="fixed inset-0 z-50 flex items-center justify-center
@@ -729,6 +909,63 @@
             stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
           </svg>
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- =================================================== -->
+  <!-- MODAL EMERGENCY STAFF NOTIFIED (RÉINSÉRÉ) -->
+  <!-- =================================================== -->
+
+  <div *ngIf="showEmergencyModal" class="fixed inset-0 z-[9999] flex items-center justify-center
+              bg-slate-900/60 backdrop-blur-[3px] px-4"
+    role="dialog" aria-modal="true" aria-labelledby="emergency-modal-title">
+
+    <div class="w-full max-w-[350px] overflow-hidden rounded-[16px]
+                border border-[#ffb2b2] bg-white
+                shadow-[0_20px_60px_rgba(15,23,42,0.25)]
+                dark:bg-slate-900">
+
+      <div class="px-6 pt-6 pb-5 text-center">
+
+        <div class="mx-auto mb-5 flex h-[52px] w-[52px] items-center justify-center
+                    rounded-full bg-[#fde4e4] dark:bg-red-500/10">
+
+          <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="#ef3030" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.3 3.6 2.9 17a2 2 0 0 0 1.8 3h14.6a2 2 0 0 0 1.8-3L13.7 3.6a2 2 0 0 0-3.4 0Z"></path>
+            <path d="M12 9v4"></path>
+            <path d="M12 17h.01"></path>
+          </svg>
+        </div>
+
+        <h2 id="emergency-modal-title" class="text-[17px] font-bold text-[#ef3030]">
+          Emergency Staff Notified!
+        </h2>
+
+        <p class="mx-auto mt-3 max-w-[290px] text-[12px] leading-[21px]
+                  text-[#66809f] dark:text-slate-400">
+          Your request has been sent immediately to the Reception and Emergency
+          Room staff. Please
+          <strong class="font-bold text-[#172235] dark:text-white">
+            head to the hospital right away.
+          </strong>
+          We are expecting you.
+          <br>
+          No scheduling is required.
+        </p>
+      </div>
+
+      <div class="px-5 pb-5">
+        <button type="button" (click)="closeEmergencyModal()" class="flex h-[34px] w-full cursor-pointer items-center justify-center
+                       rounded-[7px] border border-[#ffb2b2] bg-white
+                       text-[12px] font-medium text-[#ef3030] transition
+                       hover:bg-[#fff5f5] active:scale-[0.99]
+                       dark:bg-slate-900 dark:hover:bg-red-950/20">
+          Close
         </button>
       </div>
 
