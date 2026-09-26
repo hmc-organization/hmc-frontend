@@ -9,11 +9,16 @@ import { FormsModule } from '@angular/forms';
   templateUrl: './step-urgent.html',
 })
 export class StepUrgentComponent {
+  @Input() departments: any[] = [];
+  @Input() selectedDepartment: any = null;
+  @Input() reason = '';
   @Input() symptoms = '';
   @Input() isEmergency = false;
   @Input() fileName = '';
   @Input() isSubmitting = false;
 
+  @Output() departmentChange = new EventEmitter<any>();
+  @Output() reasonChange = new EventEmitter<string>();
   @Output() symptomsChange = new EventEmitter<string>();
   @Output() toggleEmergency = new EventEmitter<void>();
   @Output() cancelEmergency = new EventEmitter<Event>();
@@ -21,11 +26,22 @@ export class StepUrgentComponent {
   @Output() goBack = new EventEmitter<void>();
   @Output() submitUrgent = new EventEmitter<void>();
 
+  onDeptChange(dept: any) {
+    this.departmentChange.emit(dept);
+  }
+  onReasonInput(val: string) {
+    this.reasonChange.emit(val);
+  }
   onSymptomsInput(val: string) {
     this.symptomsChange.emit(val);
   }
 
   canSubmitEmergency(): boolean {
-    return this.isEmergency && this.symptoms.trim().length > 0 && !this.isSubmitting;
+    return (
+      !!this.selectedDepartment &&
+      this.reason.trim().length > 4 &&
+      this.symptoms.trim().length > 4 &&
+      !this.isSubmitting
+    );
   }
 }

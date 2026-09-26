@@ -1,6 +1,7 @@
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { toast } from '@spartan-ng/brain/sonner';
 
 import { StepTypeComponent } from './components/step-type/step-type';
 import { StepDepartmentComponent } from './components/step-department/step-department';
@@ -10,11 +11,11 @@ import { StepUrgentComponent } from './components/step-urgent/step-urgent';
 
 import { HeaderService } from '../../../../core/services/header/header';
 import {
-  DepartmentService,
+  AppointmentService,
   AvailableDoctorDTO,
   AvailableSlotDTO,
   CreateAppointmentRequest,
-} from '../../../../core/services/department/department';
+} from '../../../../core/services/appointment/appointment';
 import { DepartmentDTO } from '../../../../core/services/department/department.dto';
 
 interface AppointmentDate {
@@ -39,20 +40,24 @@ interface AppointmentDate {
 })
 export class BookAppointmentComponent implements OnInit {
   private readonly headerService = inject(HeaderService);
-  private readonly departmentService = inject(DepartmentService);
+  private readonly appointmentService = inject(AppointmentService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly router = inject(Router);
 
   currentStep = 0;
   selectedAppointmentType: 'scheduled' | 'urgent' | null = null;
+  globalError: string | null = null;
 
   // URGENT CARE
+  urgentReason = '';
   urgentSymptoms = '';
   urgentEmergency = false;
   urgentFile: File | null = null;
   urgentFileName = '';
   isUrgentSubmitting = false;
   showEmergencyModal = false;
+  showAlreadyNotifiedModal = false;
+  showUrgentSuccessModal = false;
 
   // SCHEDULED
   selectedDepartment: DepartmentDTO | null = null;
@@ -63,7 +68,6 @@ export class BookAppointmentComponent implements OnInit {
 
   departments: DepartmentDTO[] = [];
   departmentsError: string | null = null;
-
   doctors: AvailableDoctorDTO[] = [];
   doctorsError: string | null = null;
   isLoadingDoctors = false;
@@ -152,7 +156,6 @@ export class BookAppointmentComponent implements OnInit {
   get canMoveDateWindowForward(): boolean {
     return this.dateWindowStart + 7 < this.dates.length;
   }
-
   moveDateWindow(direction: -1 | 1): void {
     this.dateWindowStart = Math.min(
       Math.max(0, this.dates.length - 7),
@@ -162,13 +165,14 @@ export class BookAppointmentComponent implements OnInit {
 
   loadDepartments(): void {
     this.departmentsError = null;
-    this.departmentService.getAvailableDepartmentsForBooking().subscribe({
+    this.appointmentService.getAvailableDepartmentsForBooking().subscribe({
       next: (data) => {
         this.departments = data ?? [];
         this.cdr.detectChanges();
       },
       error: (err) => {
         this.departmentsError = `Erreur ${err?.status ?? ''}`.trim();
+        toast.error('Failed to load departments');
         this.cdr.detectChanges();
       },
     });
@@ -179,7 +183,7 @@ export class BookAppointmentComponent implements OnInit {
     this.doctors = [];
     this.isLoadingDoctors = true;
     this.cdr.detectChanges();
-    this.departmentService.getAvailableDoctorsByDepartment(departmentId).subscribe({
+    this.appointmentService.getAvailableDoctorsByDepartment(departmentId).subscribe({
       next: (data) => {
         this.doctors = data ?? [];
         this.isLoadingDoctors = false;
@@ -188,6 +192,7 @@ export class BookAppointmentComponent implements OnInit {
       error: (err) => {
         this.doctorsError = `Erreur ${err.status}`;
         this.isLoadingDoctors = false;
+        toast.error('Failed to load doctors');
         this.cdr.detectChanges();
       },
     });
@@ -198,7 +203,7 @@ export class BookAppointmentComponent implements OnInit {
     this.slotsError = null;
     this.timeSlots = [];
     this.selectedTime = '';
-    this.departmentService.getAvailableSlots(doctorId, dateIso).subscribe({
+    this.appointmentService.getAvailableSlots(doctorId, dateIso).subscribe({
       next: (data) => {
         const availabilityMap = new Map(
           (data as AvailableSlotDTO[]).map((s) => [s.time.substring(0, 5), s.available]),
@@ -213,6 +218,7 @@ export class BookAppointmentComponent implements OnInit {
       error: (err) => {
         this.slotsError = `Erreur ${err.status}`;
         this.isLoadingSlots = false;
+        toast.error('Failed to load available slots');
         this.cdr.detectChanges();
       },
     });
@@ -220,6 +226,7 @@ export class BookAppointmentComponent implements OnInit {
 
   selectAppointment(type: 'scheduled' | 'urgent'): void {
     this.selectedAppointmentType = type;
+    this.globalError = null;
     if (type === 'scheduled') {
       this.currentStep = 1;
       this.selectedDepartment = null;
@@ -233,12 +240,16 @@ export class BookAppointmentComponent implements OnInit {
       this.cdr.detectChanges();
     } else {
       this.currentStep = 4;
+      this.selectedDepartment = null;
+      this.urgentReason = '';
       this.urgentSymptoms = '';
       this.urgentEmergency = false;
       this.urgentFile = null;
       this.urgentFileName = '';
       this.isUrgentSubmitting = false;
       this.showEmergencyModal = false;
+      this.showAlreadyNotifiedModal = false;
+      this.showUrgentSuccessModal = false;
       this.cdr.detectChanges();
     }
   }
@@ -250,8 +261,12 @@ export class BookAppointmentComponent implements OnInit {
     this.selectedTime = '';
     this.timeSlots = [];
     this.doctors = [];
-    if (dept?.id) this.loadDoctorsForDepartment(dept.id);
-    else this.isLoadingDoctors = false;
+    this.globalError = null;
+    if (dept?.id && this.selectedAppointmentType === 'scheduled') {
+      this.loadDoctorsForDepartment(dept.id);
+    } else {
+      this.isLoadingDoctors = false;
+    }
     this.cdr.detectChanges();
   }
 
@@ -262,7 +277,6 @@ export class BookAppointmentComponent implements OnInit {
     this.timeSlots = [];
     this.cdr.detectChanges();
   }
-
   selectDate(date: AppointmentDate): void {
     this.selectedDate = date;
     this.selectedTime = '';
@@ -271,7 +285,6 @@ export class BookAppointmentComponent implements OnInit {
     if (this.selectedDoctor?.id) this.loadAvailableSlots(this.selectedDoctor.id, date.iso);
     this.cdr.detectChanges();
   }
-
   selectTime(slot: AvailableSlotDTO): void {
     if (!slot.available) return;
     this.selectedTime = slot.time;
@@ -279,6 +292,7 @@ export class BookAppointmentComponent implements OnInit {
   }
 
   goBack(): void {
+    this.globalError = null;
     if (this.currentStep === 1 || this.currentStep === 4) {
       this.currentStep = 0;
       this.selectedAppointmentType = null;
@@ -306,7 +320,9 @@ export class BookAppointmentComponent implements OnInit {
       this.isConfirming
     )
       return;
+
     this.isConfirming = true;
+    this.globalError = null;
     const timeShort = this.selectedTime.substring(0, 5);
     const payload: CreateAppointmentRequest = {
       departmentId: this.selectedDepartment.id,
@@ -316,8 +332,9 @@ export class BookAppointmentComponent implements OnInit {
       reason: this.reason,
     };
 
-    this.departmentService.createAppointment(payload).subscribe({
+    this.appointmentService.createAppointment(payload).subscribe({
       next: (response) => {
+        toast.success('Appointment booked successfully!');
         this.confirmedAppointment = {
           doctor: `Dr. ${this.selectedDoctor?.firstName} ${this.selectedDoctor?.lastName}`,
           specialty: this.selectedDepartment?.name ?? '',
@@ -333,8 +350,10 @@ export class BookAppointmentComponent implements OnInit {
       },
       error: (err) => {
         this.isConfirming = false;
+        const msg = err?.error?.message || err?.error?.error || 'Failed to book appointment.';
+        this.globalError = msg;
+        toast.error(msg);
         this.cdr.detectChanges();
-        alert(`Erreur ${err?.status ?? ''}`);
       },
     });
   }
@@ -371,9 +390,9 @@ export class BookAppointmentComponent implements OnInit {
     const file = input.files[0];
     if (
       file.size > 10 * 1024 * 1024 ||
-      !['application/pdf', 'image/jpeg', 'image/png'].includes(file.type)
+      !['application/pdf', 'image/jpeg', 'image/png', 'image/webp'].includes(file.type)
     ) {
-      alert('Invalid file.');
+      toast.error('Invalid file. Please upload PDF, JPG, PNG or WEBP up to 10MB.');
       input.value = '';
       this.urgentFile = null;
       this.urgentFileName = '';
@@ -385,21 +404,79 @@ export class BookAppointmentComponent implements OnInit {
   }
 
   alertHospitalAndSubmit(): void {
-    if (!this.urgentEmergency || !this.urgentSymptoms.trim() || this.isUrgentSubmitting) return;
+    // ✅ PREVENT MULTIPLE SUBMISSIONS AT ONCE
+    if (
+      !this.selectedDepartment ||
+      !this.urgentSymptoms.trim() ||
+      !this.urgentReason.trim() ||
+      this.isUrgentSubmitting
+    )
+      return;
+
     this.isUrgentSubmitting = true;
-    this.showEmergencyModal = false;
+    this.globalError = null;
     this.cdr.detectChanges();
-    setTimeout(() => {
-      this.isUrgentSubmitting = false;
-      this.showEmergencyModal = true;
-      this.cdr.detectChanges();
-    }, 1500);
+
+    const filesToUpload = this.urgentFile ? [this.urgentFile] : [];
+
+    this.appointmentService
+      .createUrgentAppointment(
+        this.selectedDepartment.id,
+        this.urgentSymptoms.trim(),
+        this.urgentReason.trim(),
+        this.urgentEmergency,
+        filesToUpload,
+      )
+      .subscribe({
+        next: (res) => {
+          this.isUrgentSubmitting = false;
+
+          if (this.urgentEmergency) {
+            toast.success('Emergency alert sent to staff successfully!');
+            this.showEmergencyModal = true;
+          } else {
+            this.showUrgentSuccessModal = true;
+          }
+          this.cdr.detectChanges();
+        },
+        error: (err) => {
+          this.isUrgentSubmitting = false;
+
+          if (err.status === 409) {
+            this.showAlreadyNotifiedModal = true;
+          } else {
+            const msg =
+              err?.error?.message || err?.error?.error || 'Failed to submit urgent request.';
+            this.globalError = msg;
+            toast.error(msg);
+          }
+          this.cdr.detectChanges();
+        },
+      });
   }
 
   closeEmergencyModal(): void {
     this.showEmergencyModal = false;
     this.currentStep = 0;
     this.selectedAppointmentType = null;
+    this.router.navigate(['/patient/appointments']);
+    this.cdr.detectChanges();
+  }
+
+  closeUrgentSuccessModal(): void {
+    this.showUrgentSuccessModal = false;
+    this.currentStep = 0;
+    this.selectedAppointmentType = null;
+    this.router.navigate(['/patient/appointments']);
+    this.cdr.detectChanges();
+  }
+
+  closeAlreadyNotifiedModal(): void {
+    this.showAlreadyNotifiedModal = false;
+    this.currentStep = 0;
+    this.selectedAppointmentType = null;
+    this.router.navigate(['/patient/appointments']);
     this.cdr.detectChanges();
   }
 }
+  
