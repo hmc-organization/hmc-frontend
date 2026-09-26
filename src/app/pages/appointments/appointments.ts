@@ -13,16 +13,12 @@ import {
 
 import { HeaderService } from '../../core/services/header/header';
 import {
-  DepartmentService,
+  AppointmentService,
   AvailableDoctorDTO,
   AppointmentResponseDTO,
-} from '../../core/services/department/department';
+} from '../../core/services/appointment/appointment';
 import { PatientService } from '../../core/services/patient/patient';
 import { UserDTO } from '../../core/services/user/user.dto';
-
-// ==============================
-// View-model types — backed by the real API
-// ==============================
 
 export type AppointmentStatus = 'confirmed' | 'checked-in';
 export type CalendarViewMode = 'day' | 'week' | 'month';
@@ -32,15 +28,15 @@ export interface StaffAppointment {
   patientName: string;
   doctorName: string;
   departmentName: string;
-  dateIso: string; // 'YYYY-MM-DD'
-  time: string; // 'HH:mm'
+  dateIso: string;
+  time: string;
   durationMinutes: number;
   status: AppointmentStatus;
   reason?: string;
 }
 
 interface DayColumn {
-  label: string; // 'Mon'
+  label: string;
   dateNum: number;
   iso: string;
   isToday: boolean;
@@ -61,19 +57,10 @@ interface MonthCell {
   templateUrl: './appointments.html',
 })
 export class AppointmentsComponent implements OnInit {
-
-  // ==============================
-  // Services
-  // ==============================
-
   private headerService = inject(HeaderService);
-  private departmentService = inject(DepartmentService);
+  private appointmentService = inject(AppointmentService);
   private patientService = inject(PatientService);
   private cdr = inject(ChangeDetectorRef);
-
-  // ==============================
-  // Icons
-  // ==============================
 
   readonly chevronLeftIcon = ChevronLeft;
   readonly chevronRightIcon = ChevronRight;
@@ -82,10 +69,9 @@ export class AppointmentsComponent implements OnInit {
   readonly alertIcon = AlertTriangle;
 
   readonly hours: string[] = this.buildHalfHourLabels('08:00', '18:00');
-
-  readonly slotHeightPx = 40; // height of one 30-minute row
+  readonly slotHeightPx = 40;
   private readonly slotMinutes = 30;
-  private readonly fixedDurationMinutes = 30; // the backend has no duration concept — every block renders 30min
+  private readonly fixedDurationMinutes = 30;
 
   private buildHalfHourLabels(start: string, end: string): string[] {
     const [startH] = start.split(':').map(Number);
@@ -98,10 +84,6 @@ export class AppointmentsComponent implements OnInit {
     return labels;
   }
 
-  // ==============================
-  // State
-  // ==============================
-
   viewMode: CalendarViewMode = 'week';
   anchorDate = new Date();
 
@@ -111,10 +93,6 @@ export class AppointmentsComponent implements OnInit {
 
   isLoading = false;
   loadError: string | null = null;
-
-  // ==============================
-  // "+ New" modal
-  // ==============================
 
   showNewModal = false;
   isSaving = false;
@@ -130,19 +108,11 @@ export class AppointmentsComponent implements OnInit {
 
   newAppointment: { dateIso: string; time: string; reason: string } = this.buildEmptyDraft();
 
-  // ==============================
-  // Lifecycle
-  // ==============================
-
   ngOnInit(): void {
     this.headerService.setHeader('Appointments', 'Manage doctor schedules & calendar');
     this.rebuildCalendar();
     this.loadSchedule();
   }
-
-  // ==============================
-  // Loading real appointments for the visible range
-  // ==============================
 
   private loadSchedule(): void {
     const { start, end } = this.getFetchRange();
@@ -150,11 +120,11 @@ export class AppointmentsComponent implements OnInit {
     this.loadError = null;
     this.cdr.detectChanges();
 
-    this.departmentService.getSchedule(start, end).subscribe({
+    this.appointmentService.getSchedule(start, end).subscribe({
       next: (data) => {
         this.appointments = data
-          .filter(a => a.status !== 'CANCELLED')
-          .map(a => this.mapToStaffAppointment(a));
+          .filter((a) => a.status !== 'CANCELLED')
+          .map((a) => this.mapToStaffAppointment(a));
         this.isLoading = false;
         this.rebuildCalendar();
         this.cdr.detectChanges();
@@ -195,10 +165,6 @@ export class AppointmentsComponent implements OnInit {
     return { start: this.toIso(gridStart), end: this.toIso(this.addDays(gridStart, 41)) };
   }
 
-  // ==============================
-  // Calendar building
-  // ==============================
-
   private rebuildCalendar(): void {
     this.buildWeekDays();
     this.buildMonthCells();
@@ -218,7 +184,7 @@ export class AppointmentsComponent implements OnInit {
 
   private getMonthGridStart(anchor: Date): Date {
     const firstOfMonth = new Date(anchor.getFullYear(), anchor.getMonth(), 1);
-    const startOffset = (firstOfMonth.getDay() + 6) % 7; // Monday = 0
+    const startOffset = (firstOfMonth.getDay() + 6) % 7;
     return this.addDays(firstOfMonth, -startOffset);
   }
 
@@ -236,15 +202,11 @@ export class AppointmentsComponent implements OnInit {
         iso,
         inCurrentMonth: d.getMonth() === month,
         isToday: iso === todayIso,
-        appointmentCount: this.appointments.filter(a => a.dateIso === iso).length,
+        appointmentCount: this.appointments.filter((a) => a.dateIso === iso).length,
       });
     }
     this.monthCells = cells;
   }
-
-  // ==============================
-  // Navigation
-  // ==============================
 
   setViewMode(mode: CalendarViewMode): void {
     this.viewMode = mode;
@@ -289,14 +251,20 @@ export class AppointmentsComponent implements OnInit {
     this.loadSchedule();
   }
 
-  // ==============================
-  // Labels
-  // ==============================
-
   get dateRangeLabel(): string {
     const months = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December',
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
     ];
 
     if (this.viewMode === 'day') {
@@ -321,24 +289,22 @@ export class AppointmentsComponent implements OnInit {
     return `${months[firstMonth]} ${first.dateNum} – ${months[lastMonth]} ${last.dateNum}, ${year}`;
   }
 
-  // ==============================
-  // Grid helpers
-  // ==============================
-
   get singleDayColumn(): DayColumn[] {
     const dayLabels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     const todayIso = this.toIso(new Date());
     const iso = this.toIso(this.anchorDate);
-    return [{
-      label: dayLabels[this.anchorDate.getDay()],
-      dateNum: this.anchorDate.getDate(),
-      iso,
-      isToday: iso === todayIso,
-    }];
+    return [
+      {
+        label: dayLabels[this.anchorDate.getDay()],
+        dateNum: this.anchorDate.getDate(),
+        iso,
+        isToday: iso === todayIso,
+      },
+    ];
   }
 
   appointmentsForDay(iso: string): StaffAppointment[] {
-    return this.appointments.filter(a => a.dateIso === iso);
+    return this.appointments.filter((a) => a.dateIso === iso);
   }
 
   getAppointmentTop(appt: StaffAppointment): number {
@@ -348,17 +314,13 @@ export class AppointmentsComponent implements OnInit {
   }
 
   getAppointmentHeight(appt: StaffAppointment): number {
-    // No artificial minimum here: back-to-back 30min appointments must fit
-    // exactly within their slot, or they visually overlap the next block.
     return Math.max((appt.durationMinutes / this.slotMinutes) * this.slotHeightPx - 2, 16);
   }
 
-  // Same-day appointments with no time conflict keep the full-width layout used before.
-  // Only appointments that actually overlap in time get split side by side.
   getAppointmentLayout(appt: StaffAppointment): { left: string; width: string } {
-    const sameDay = this.appointments.filter(a => a.dateIso === appt.dateIso);
+    const sameDay = this.appointments.filter((a) => a.dateIso === appt.dateIso);
     const overlapping = sameDay
-      .filter(a => this.timesOverlap(a, appt))
+      .filter((a) => this.timesOverlap(a, appt))
       .sort((a, b) => a.time.localeCompare(b.time) || a.id - b.id);
 
     const count = overlapping.length || 1;
@@ -366,7 +328,10 @@ export class AppointmentsComponent implements OnInit {
       return { left: '6px', width: 'calc(100% - 12px)' };
     }
 
-    const index = Math.max(overlapping.findIndex(a => a.id === appt.id), 0);
+    const index = Math.max(
+      overlapping.findIndex((a) => a.id === appt.id),
+      0,
+    );
     const gap = 3;
     return {
       left: `calc(6px + ${index} * (100% - 12px + ${gap}px) / ${count})`,
@@ -388,10 +353,14 @@ export class AppointmentsComponent implements OnInit {
   }
 
   private readonly departmentColors: Record<string, string> = {
-    Cardiology: 'border-sky-300 bg-sky-50 text-sky-700 dark:border-sky-700 dark:bg-sky-500/10 dark:text-sky-300',
-    Dermatology: 'border-violet-300 bg-violet-50 text-violet-700 dark:border-violet-700 dark:bg-violet-500/10 dark:text-violet-300',
-    Neurology: 'border-amber-300 bg-amber-50 text-amber-700 dark:border-amber-700 dark:bg-amber-500/10 dark:text-amber-300',
-    Pediatrics: 'border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300',
+    Cardiology:
+      'border-sky-300 bg-sky-50 text-sky-700 dark:border-sky-700 dark:bg-sky-500/10 dark:text-sky-300',
+    Dermatology:
+      'border-violet-300 bg-violet-50 text-violet-700 dark:border-violet-700 dark:bg-violet-500/10 dark:text-violet-300',
+    Neurology:
+      'border-amber-300 bg-amber-50 text-amber-700 dark:border-amber-700 dark:bg-amber-500/10 dark:text-amber-300',
+    Pediatrics:
+      'border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300',
   };
   private readonly defaultDepartmentColor =
     'border-slate-300 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-500/10 dark:text-slate-300';
@@ -399,10 +368,6 @@ export class AppointmentsComponent implements OnInit {
   departmentClasses(departmentName: string): string {
     return this.departmentColors[departmentName] ?? this.defaultDepartmentColor;
   }
-
-  // ==============================
-  // "+ New" modal
-  // ==============================
 
   openNewModal(prefillIso?: string): void {
     this.newAppointment = this.buildEmptyDraft();
@@ -421,14 +386,17 @@ export class AppointmentsComponent implements OnInit {
   }
 
   private loadAllDoctors(): void {
-    this.departmentService.getAllDoctors().subscribe({
-      next: (data) => { this.allDoctors = data; this.cdr.detectChanges(); },
+    this.appointmentService.getAllDoctors().subscribe({
+      next: (data) => {
+        this.allDoctors = data;
+        this.cdr.detectChanges();
+      },
       error: (err) => console.error('Failed to load doctors:', err),
     });
   }
 
   onDoctorSelected(doctorId: number): void {
-    this.selectedDoctor = this.allDoctors.find(d => d.id === Number(doctorId)) ?? null;
+    this.selectedDoctor = this.allDoctors.find((d) => d.id === Number(doctorId)) ?? null;
   }
 
   onPatientQueryChange(): void {
@@ -460,8 +428,12 @@ export class AppointmentsComponent implements OnInit {
   }
 
   saveNewAppointment(): void {
-    if (!this.selectedPatient || !this.selectedDoctor ||
-        !this.newAppointment.dateIso || !this.newAppointment.time) {
+    if (
+      !this.selectedPatient ||
+      !this.selectedDoctor ||
+      !this.newAppointment.dateIso ||
+      !this.newAppointment.time
+    ) {
       this.saveError = 'Please select a patient, a doctor, a date and a time.';
       return;
     }
@@ -469,27 +441,29 @@ export class AppointmentsComponent implements OnInit {
     this.isSaving = true;
     this.saveError = null;
 
-    this.departmentService.createReceptionAppointment({
-      patientId: this.selectedPatient.id,
-      departmentId: this.selectedDoctor.departmentId!,
-      doctorId: this.selectedDoctor.id,
-      appointmentDate: this.newAppointment.dateIso,
-      appointmentTime: `${this.newAppointment.time}:00`,
-      reason: this.newAppointment.reason.trim() || 'Reception booking',
-    }).subscribe({
-      next: () => {
-        this.isSaving = false;
-        this.showNewModal = false;
-        this.loadSchedule();
-        this.cdr.detectChanges();
-      },
-      error: (err) => {
-        console.error('Failed to create appointment:', err);
-        this.saveError = err?.error?.message || `Error ${err.status}`;
-        this.isSaving = false;
-        this.cdr.detectChanges();
-      },
-    });
+    this.appointmentService
+      .createReceptionAppointment({
+        patientId: this.selectedPatient.id,
+        departmentId: this.selectedDoctor.departmentId!,
+        doctorId: this.selectedDoctor.id,
+        appointmentDate: this.newAppointment.dateIso,
+        appointmentTime: `${this.newAppointment.time}:00`,
+        reason: this.newAppointment.reason.trim() || 'Reception booking',
+      })
+      .subscribe({
+        next: () => {
+          this.isSaving = false;
+          this.showNewModal = false;
+          this.loadSchedule();
+          this.cdr.detectChanges();
+        },
+        error: (err) => {
+          console.error('Failed to create appointment:', err);
+          this.saveError = err?.error?.message || `Error ${err.status}`;
+          this.isSaving = false;
+          this.cdr.detectChanges();
+        },
+      });
   }
 
   private buildEmptyDraft() {
@@ -499,10 +473,6 @@ export class AppointmentsComponent implements OnInit {
       reason: '',
     };
   }
-
-  // ==============================
-  // Date utils
-  // ==============================
 
   private getMonday(d: Date): Date {
     const date = new Date(d);

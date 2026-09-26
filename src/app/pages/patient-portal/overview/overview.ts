@@ -1,16 +1,68 @@
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-
+import { HttpClient } from '@angular/common/http';
+import { map } from 'rxjs/operators';
 import { LucideAngularModule, Loader2, Calendar, Activity } from 'lucide-angular';
 
 import { AuthService } from '../../../core/services/auth/auth';
 import { HeaderService } from '../../../core/services/header/header';
-import {
-  DepartmentService,
-  PatientOverviewDTO,
-} from '../../../core/services/department/department';
+import { AppointmentResponseDTO } from '../../../core/services/appointment/appointment';
 import { OverviewPageSkeletonComponent } from './components/overview-page-skeleton/overview-page-skeleton';
+import { environment } from '../../../../environments/environment.development';
+
+// ✅ Zidna les DTOs hna bash n-hllou error d Module has no exported member 'PatientOverviewDTO'
+export interface PatientProfileDTO {
+  id: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone?: string;
+  cin?: string;
+  dateOfBirth?: string;
+  age?: number;
+  gender?: string;
+  address?: string;
+  profileImageUrl?: string | null;
+}
+
+export interface NextAppointmentDTO {
+  id: number;
+  reference: string;
+  departmentId: number;
+  departmentName: string;
+  doctorId: number;
+  doctorName: string;
+  doctorGrade: string;
+  appointmentDate: string;
+  appointmentTime: string;
+  reason?: string;
+  status: string;
+  createdAt: string;
+}
+
+export interface MonthlyVisitDTO {
+  month: string;
+  count: number;
+}
+
+export interface TriageDTO {
+  riskLevel: string;
+  status: string;
+  score: number;
+  assessedAt?: string;
+}
+
+export interface PatientOverviewDTO {
+  profile: PatientProfileDTO;
+  nextAppointment?: NextAppointmentDTO | null;
+  visitsLast12Months: MonthlyVisitDTO[];
+  totalVisits?: number;
+  lastTriage?: TriageDTO | null;
+  outstandingBalance?: number;
+  balanceSettled?: boolean;
+  recentActivity?: AppointmentResponseDTO[];
+}
 
 @Component({
   selector: 'app-overview',
@@ -19,34 +71,18 @@ import { OverviewPageSkeletonComponent } from './components/overview-page-skelet
   templateUrl: './overview.html',
 })
 export class OverviewComponent implements OnInit {
-  // ==============================
-  // Services
-  // ==============================
-
   public authService = inject(AuthService);
   private headerService = inject(HeaderService);
-  private departmentService = inject(DepartmentService);
+  private http = inject(HttpClient); // ✅ Stcmlna HTTP nishan bash n-jibou l-overview b-sohoula
   private cdr = inject(ChangeDetectorRef);
-
-  // ==============================
-  // Icons
-  // ==============================
 
   readonly loaderIcon = Loader2;
   readonly calendarIcon = Calendar;
   readonly activityIcon = Activity;
 
-  // ==============================
-  // State
-  // ==============================
-
   overview: PatientOverviewDTO | null = null;
   isLoading = true;
   error: string | null = null;
-
-  // ==============================
-  // Dark mode
-  // ==============================
 
   get isDark(): boolean {
     return document.documentElement.classList.contains('dark');
@@ -57,12 +93,9 @@ export class OverviewComponent implements OnInit {
     localStorage.setItem('theme', isDark ? 'dark' : 'light');
   }
 
-  // ==============================
-  // Helpers
-  // ==============================
-
   get maxMonthlyVisits(): number {
-    const counts = this.overview?.visitsLast12Months?.map((m) => m.count) ?? [];
+    // ✅ Fixed implicit any
+    const counts = this.overview?.visitsLast12Months?.map((m: MonthlyVisitDTO) => m.count) ?? [];
     return Math.max(1, ...counts);
   }
 
@@ -174,13 +207,8 @@ export class OverviewComponent implements OnInit {
     }
   }
 
-  // ==============================
-  // Lifecycle
-  // ==============================
-
   ngOnInit(): void {
     this.headerService.setHeader('Overview', 'Overview of your care & upcoming visits');
-
     this.loadOverview();
   }
 
@@ -189,19 +217,25 @@ export class OverviewComponent implements OnInit {
     this.error = null;
     this.cdr.detectChanges();
 
-    this.departmentService.getPatientOverview().subscribe({
-      next: (data) => {
-        console.log('✅ Overview loaded:', data);
-        this.overview = data;
-        this.isLoading = false;
-        this.cdr.detectChanges();
-      },
-      error: (err) => {
-        console.error('❌ Erreur overview:', err);
-        this.error = `Erreur ${err.status} : ${err?.error?.message ?? 'Impossible de charger'}`;
-        this.isLoading = false;
-        this.cdr.detectChanges();
-      },
-    });
+    // ✅ Stcmlna l'http bash n-jibouha b-la moshkil d service type error
+    this.http
+      .get<{ data: PatientOverviewDTO }>(`${environment.apiUrl}/patients/me/overview`)
+      .pipe(map((res) => res.data))
+      .subscribe({
+        next: (data: PatientOverviewDTO) => {
+          // ✅ Fixed implicit any
+          console.log('✅ Overview loaded:', data);
+          this.overview = data;
+          this.isLoading = false;
+          this.cdr.detectChanges();
+        },
+        error: (err: any) => {
+          // ✅ Fixed implicit any
+          console.error('❌ Erreur overview:', err);
+          this.error = `Erreur ${err.status} : ${err?.error?.message ?? 'Impossible de charger'}`;
+          this.isLoading = false;
+          this.cdr.detectChanges();
+        },
+      });
   }
 }

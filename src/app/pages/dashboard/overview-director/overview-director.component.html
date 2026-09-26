@@ -1,0 +1,249 @@
+<div class="bg-[#f4f7fb] dark:bg-[#0f172a] text-[#0f172a] dark:text-slate-100 transition-colors min-h-screen p-6">
+
+  <!-- ============================================ -->
+  <!-- HEADER -->
+  <!-- ============================================ -->
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-[22px] font-bold text-[#101827] dark:text-white">Director Overview</h1>
+      <p class="text-[13px] text-[#66809f] dark:text-slate-400 mt-1">
+        Strategic view of hospital performance and operations.
+      </p>
+    </div>
+
+    <button (click)="refresh()"
+            class="flex h-9 cursor-pointer items-center gap-2 rounded-[9px] border border-[#d7e2ed] dark:border-slate-700
+                   bg-white dark:bg-slate-800 px-4 text-[13px] font-medium text-[#334155] dark:text-slate-300
+                   hover:bg-[#f6f8fb] dark:hover:bg-slate-700 transition">
+      <span>↻</span>
+      Refresh
+    </button>
+  </div>
+
+  <!-- ERROR -->
+  <div *ngIf="error"
+       class="mb-5 rounded-[10px] border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20
+              px-4 py-2.5 text-[13px] text-red-600 dark:text-red-400">
+    {{ error }}
+  </div>
+
+  <!-- LOADING -->
+  <div *ngIf="isLoading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div *ngFor="let i of [1,2,3,4]"
+         class="h-[130px] rounded-[13px] border border-[#dbe4ed] dark:border-slate-800 bg-white dark:bg-slate-900 animate-pulse">
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- KPI CARDS -->
+  <!-- ============================================ -->
+  <div *ngIf="!isLoading && kpis" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+
+    <!-- Total Patients -->
+    <div class="rounded-[13px] border border-[#dbe4ed] dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+      <div class="flex items-center justify-between">
+        <p class="text-[11px] font-semibold text-[#66809f] dark:text-slate-400 uppercase tracking-wide">
+          Total Patients
+        </p>
+        <span class="text-[16px]">👥</span>
+      </div>
+      <p class="text-[28px] font-bold text-[#101827] dark:text-white mt-2">
+        {{ kpis.totalPatients | number }}
+      </p>
+      <p class="text-[11px] mt-1 font-medium"
+         [ngClass]="kpis.patientsChangePercent >= 0 ? 'text-emerald-500' : 'text-red-500'">
+        {{ kpis.patientsChangePercent >= 0 ? '↑' : '↓' }}
+        {{ kpis.patientsChangePercent }}% vs mois dernier
+      </p>
+    </div>
+
+    <!-- Médecins actifs -->
+    <div class="rounded-[13px] border border-[#dbe4ed] dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+      <div class="flex items-center justify-between">
+        <p class="text-[11px] font-semibold text-[#66809f] dark:text-slate-400 uppercase tracking-wide">
+          Médecins actifs
+        </p>
+        <span class="text-[16px]">🩺</span>
+      </div>
+      <p class="text-[28px] font-bold text-[#101827] dark:text-white mt-2">{{ kpis.activeDoctors }}</p>
+      <p class="text-[11px] mt-1 font-medium"
+         [ngClass]="kpis.doctorsChangePercent >= 0 ? 'text-emerald-500' : 'text-red-500'">
+        {{ kpis.doctorsChangePercent >= 0 ? '↑' : '↓' }}
+        {{ kpis.doctorsChangePercent }}%
+      </p>
+    </div>
+
+    <!-- RDV ce mois -->
+    <div class="rounded-[13px] border border-[#dbe4ed] dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+      <div class="flex items-center justify-between">
+        <p class="text-[11px] font-semibold text-[#66809f] dark:text-slate-400 uppercase tracking-wide">
+          RDV ce mois
+        </p>
+        <span class="text-[16px]">📅</span>
+      </div>
+      <p class="text-[28px] font-bold text-sky-500 mt-2">{{ kpis.totalAppointmentsThisMonth }}</p>
+      <p class="text-[11px] mt-1 font-medium"
+         [ngClass]="kpis.appointmentsChangePercent >= 0 ? 'text-emerald-500' : 'text-red-500'">
+        {{ kpis.appointmentsChangePercent >= 0 ? '↑' : '↓' }}
+        {{ kpis.appointmentsChangePercent }}%
+      </p>
+    </div>
+
+    <!-- Revenus -->
+    <div class="rounded-[13px] border border-[#dbe4ed] dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+      <div class="flex items-center justify-between">
+        <p class="text-[11px] font-semibold text-[#66809f] dark:text-slate-400 uppercase tracking-wide">
+          Revenus (mois)
+        </p>
+        <span class="text-[16px]">💰</span>
+      </div>
+      <p class="text-[28px] font-bold text-emerald-500 mt-2">
+        {{ formatCurrency(kpis.totalRevenue) }}
+      </p>
+      <p class="text-[11px] mt-1 font-medium"
+         [ngClass]="kpis.revenueChangePercent >= 0 ? 'text-emerald-500' : 'text-red-500'">
+        {{ kpis.revenueChangePercent >= 0 ? '↑' : '↓' }}
+        {{ kpis.revenueChangePercent }}%
+      </p>
+    </div>
+
+  </div>
+
+  <!-- ============================================ -->
+  <!-- MONTHLY TRENDS (Bar chart CSS) -->
+  <!-- ============================================ -->
+  <section *ngIf="!isLoading && monthlyTrends.length > 0"
+           class="rounded-[13px] border border-[#dbe4ed] dark:border-slate-800 bg-white dark:bg-slate-900 mb-5">
+    <div class="border-b border-[#e3eaf2] dark:border-slate-800 px-5 py-4">
+      <h2 class="text-[14px] font-bold text-[#101827] dark:text-white">
+        Évolution des rendez-vous (12 mois)
+      </h2>
+    </div>
+
+    <div class="p-5">
+      <div class="flex items-end justify-between gap-2 h-[200px]">
+        <div *ngFor="let month of monthlyTrends"
+             class="flex flex-col items-center flex-1 gap-2 group">
+          <div class="relative w-full flex flex-col items-center justify-end h-[180px]">
+            <div class="w-full rounded-t-[4px] bg-sky-500 transition-all hover:bg-sky-400"
+                 [style.height.%]="getBarHeight(month.appointments)"
+                 [title]="month.appointments + ' RDV'">
+            </div>
+          </div>
+          <span class="text-[10px] font-medium text-[#66809f] dark:text-slate-400">{{ month.month }}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================ -->
+  <!-- GRID : Top Departments + Top Doctors -->
+  <!-- ============================================ -->
+  <div *ngIf="!isLoading" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+    <!-- Top Départements -->
+    <section class="rounded-[13px] border border-[#dbe4ed] dark:border-slate-800 bg-white dark:bg-slate-900">
+      <div class="border-b border-[#e3eaf2] dark:border-slate-800 px-5 py-4">
+        <h2 class="text-[14px] font-bold text-[#101827] dark:text-white">
+          Performance des départements
+        </h2>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div *ngFor="let dept of topDepartments">
+          <div class="flex items-center justify-between mb-1.5">
+            <div class="flex items-center gap-2">
+              <span class="text-[13px] font-bold text-[#101827] dark:text-white">
+                {{ dept.departmentName }}
+              </span>
+              <span class="text-[12px] font-bold"
+                    [ngClass]="getTrendColor(dept.trend)">
+                {{ getTrendIcon(dept.trend) }}
+              </span>
+            </div>
+            <span class="text-[12px] text-[#66809f] dark:text-slate-400">
+              {{ dept.appointmentsCount }} RDV · {{ dept.doctorCount }} doctors
+            </span>
+          </div>
+          <div class="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div class="h-full rounded-full bg-gradient-to-r from-sky-400 to-sky-500 transition-all"
+                 [style.width.%]="dept.occupancyRate">
+            </div>
+          </div>
+          <div class="mt-1 flex items-center justify-between text-[11px]">
+            <span class="text-[#66809f] dark:text-slate-400">
+              Occupation : {{ dept.occupancyRate }}%
+            </span>
+            <span class="font-bold text-emerald-500">
+              {{ formatCurrency(dept.revenue) }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Top Doctors -->
+    <section class="rounded-[13px] border border-[#dbe4ed] dark:border-slate-800 bg-white dark:bg-slate-900">
+      <div class="border-b border-[#e3eaf2] dark:border-slate-800 px-5 py-4">
+        <h2 class="text-[14px] font-bold text-[#101827] dark:text-white">
+          Top médecins
+        </h2>
+      </div>
+
+      <div *ngFor="let doc of topDoctors"
+           class="flex items-center justify-between border-b border-[#eef2f7] dark:border-slate-800 last:border-0 px-5 py-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full
+                      bg-gradient-to-br from-sky-400 to-sky-600 text-white font-bold text-[12px]">
+            {{ doc.doctorName.charAt(4) }}{{ doc.doctorName.split(' ')[2]?.charAt(0) || '' }}
+          </div>
+          <div class="min-w-0">
+            <p class="text-[13px] font-bold text-[#101827] dark:text-white truncate">{{ doc.doctorName }}</p>
+            <p class="text-[11px] text-[#66809f] dark:text-slate-400 truncate">
+              {{ doc.departmentName }} · {{ doc.appointmentsCount }} RDV
+            </p>
+          </div>
+        </div>
+        <div class="shrink-0 text-right">
+          <p class="text-[13px] font-bold text-amber-500">⭐ {{ doc.rating }}</p>
+          <p class="text-[10px] text-[#66809f] dark:text-slate-400">
+            {{ doc.patientsTreated }} patients
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ============================================ -->
+  <!-- OCCUPANCY CARD (pleine largeur) -->
+  <!-- ============================================ -->
+  <section *ngIf="!isLoading && kpis"
+           class="mt-5 rounded-[13px] border border-[#dbe4ed] dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-[14px] font-bold text-[#101827] dark:text-white">
+          Taux d'occupation global
+        </h2>
+        <p class="text-[12px] text-[#66809f] dark:text-slate-400 mt-1">
+          Basé sur les chambres occupées / total
+        </p>
+      </div>
+      <div class="text-right">
+        <p class="text-[32px] font-bold"
+           [ngClass]="kpis.occupancyRate >= 80 ? 'text-emerald-500' :
+                      kpis.occupancyRate >= 60 ? 'text-amber-500' : 'text-red-500'">
+          {{ kpis.occupancyRate }}%
+        </p>
+      </div>
+    </div>
+    <div class="mt-4 h-3 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+      <div class="h-full rounded-full transition-all"
+           [ngClass]="kpis.occupancyRate >= 80 ? 'bg-emerald-500' :
+                      kpis.occupancyRate >= 60 ? 'bg-amber-500' : 'bg-red-500'"
+           [style.width.%]="kpis.occupancyRate">
+      </div>
+    </div>
+  </section>
+
+</div>

@@ -90,6 +90,39 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/patient-portal/overview/overview').then((m) => m.OverviewComponent),
       },
+            // Receptionist Overview (Loads when role is RECEPTIONIST)
+      {
+        path: 'overview',
+        canMatch: [roleMatchGuard('RECEPTIONIST')],
+        loadComponent: () =>
+          import('./pages/appointments/overview/overview.component').then(
+            (m) => m.OverviewComponent,
+          ),
+      },
+       {
+        path: 'overview',
+        canMatch: [roleMatchGuard('IT_MANAGER')],
+        loadComponent: () =>
+          import('./pages/it-admin/user-management/overview-it/overview-it.component').then(
+            (m) => m.OverviewItComponent,
+          ),
+      },
+      {
+        path: 'overview',
+        canMatch: [roleMatchGuard('DIRECTOR')],
+        loadComponent: () =>
+          import('./pages/dashboard/overview-director/overview-director.component').then(
+            (m) => m.OverviewDirectorComponent,
+          ),
+      },
+            {
+        path: 'overview',
+        canMatch: [roleMatchGuard('IT_DEV')],
+        loadComponent: () =>
+          import('./pages/it-admin/user-management/overview-dev/overview-dev.component').then(
+            (m) => m.OverviewDevComponent,
+          ),
+      },
 
       // General Overview (Loads for all other roles)
       {
@@ -254,7 +287,20 @@ export const routes: Routes = [
           roles: ['DOCTOR', 'RECEPTIONIST'],
         },
         loadComponent: () =>
-          import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
+          import('./pages/appointments/triage-queue/triage-queue.component').then(
+            (m) => m.LiveTriageQueueComponent,
+          ),
+      },
+      {
+        path: 'walk-in-registration',
+        canActivate: [roleGuard],
+        data: {
+          roles: ['RECEPTIONIST', 'DOCTOR'],
+        },
+        loadComponent: () =>
+          import('./pages/appointments/walk-in-registration/walk-in-registration.component').then(
+            (m) => m.WalkInRegistrationComponent,
+          ),
       },
       // Doctor prescriptions history (loads when role is DOCTOR)
       {

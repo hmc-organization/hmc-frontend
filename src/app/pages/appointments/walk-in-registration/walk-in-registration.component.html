@@ -1,0 +1,280 @@
+<div class="bg-[#f4f7fb] dark:bg-[#0f172a] text-[#0f172a] dark:text-slate-100 transition-colors min-h-screen">
+  <main class="px-6 md:px-8 pb-10 pt-6">
+
+    <!-- ============================================ -->
+    <!-- MESSAGES -->
+    <!-- ============================================ -->
+    <div *ngIf="loadError"
+         class="mb-4 flex items-center gap-2 rounded-[10px] border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20 px-4 py-2.5 text-[13px] text-red-600 dark:text-red-400">
+      <lucide-icon [img]="alertIcon" class="w-4 h-4 shrink-0"></lucide-icon>
+      {{ loadError }}
+    </div>
+
+    <div *ngIf="successMessage"
+         class="mb-4 flex items-center gap-2 rounded-[10px] border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-900/20 px-4 py-2.5 text-[13px] text-emerald-700 dark:text-emerald-400">
+      <lucide-icon [img]="checkIcon" class="w-4 h-4 shrink-0"></lucide-icon>
+      {{ successMessage }}
+    </div>
+
+    <!-- ============================================ -->
+    <!-- GRID PRINCIPAL -->
+    <!-- ============================================ -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+
+      <!-- ========================================== -->
+      <!-- COLONNE GAUCHE -->
+      <!-- ========================================== -->
+      <section class="lg:col-span-2 space-y-5">
+
+        <!-- ============================================ -->
+        <!-- ÉTAPE 1 : PATIENT INFO + CIN -->
+        <!-- ============================================ -->
+        <div class="rounded-[13px] border border-[#dbe4ed] dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
+
+          <div class="mb-6">
+            <h1 class="text-[16px] font-bold text-[#101827] dark:text-white">Patient information</h1>
+            <p class="mt-1 text-[13px] text-[#66809f] dark:text-slate-400">
+              Register a walk-in and run AI triage. Use manual override to bypass AI scoring.
+            </p>
+          </div>
+
+          <!-- CIN + Look up -->
+          <div class="mb-5">
+            <label class="mb-1.5 block text-[13px] font-medium text-[#101827] dark:text-slate-200">
+              Patient CIN
+            </label>
+            <div class="flex gap-2">
+              <input type="text" [(ngModel)]="patient.cin" placeholder="AB123456"
+                     class="h-[41px] flex-1 rounded-[9px] border border-[#d7e2ed] dark:border-slate-700
+                            bg-white dark:bg-slate-800 px-4 text-[14px] text-[#172235] dark:text-slate-200
+                            outline-none focus:border-[#0ea5e9] focus:ring-2 focus:ring-[#0ea5e9]/10" />
+              <button type="button" (click)="lookupByCin()" [disabled]="isLookingUp"
+                      class="h-[41px] cursor-pointer rounded-[9px] border border-[#d7e2ed] dark:border-slate-700
+                             bg-white dark:bg-slate-800 px-4 text-[13px] font-medium text-[#334155] dark:text-slate-300
+                             hover:bg-[#f6f8fb] dark:hover:bg-slate-700 transition disabled:opacity-60">
+                {{ isLookingUp ? 'Looking...' : 'Look up' }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Full name + DOB -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+            <div>
+              <label class="mb-1.5 block text-[13px] font-medium text-[#101827] dark:text-slate-200">Full name</label>
+              <input type="text" [(ngModel)]="patient.fullName" placeholder="John Doe"
+                     class="h-[41px] w-full rounded-[9px] border border-[#d7e2ed] dark:border-slate-700
+                            bg-white dark:bg-slate-800 px-4 text-[14px] text-[#172235] dark:text-slate-200
+                            outline-none focus:border-[#0ea5e9] focus:ring-2 focus:ring-[#0ea5e9]/10" />
+            </div>
+            <div>
+              <label class="mb-1.5 block text-[13px] font-medium text-[#101827] dark:text-slate-200">Date of birth</label>
+              <input type="date" [(ngModel)]="patient.dateOfBirth"
+                     class="h-[41px] w-full rounded-[9px] border border-[#d7e2ed] dark:border-slate-700
+                            bg-white dark:bg-slate-800 px-4 text-[14px] text-[#172235] dark:text-slate-200
+                            outline-none focus:border-[#0ea5e9] focus:ring-2 focus:ring-[#0ea5e9]/10" />
+            </div>
+          </div>
+
+          <!-- Phone + Department -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+            <div>
+              <label class="mb-1.5 block text-[13px] font-medium text-[#101827] dark:text-slate-200">Phone</label>
+              <input type="tel" [(ngModel)]="patient.phone" placeholder="+212 6 00 00 00 00"
+                     class="h-[41px] w-full rounded-[9px] border border-[#d7e2ed] dark:border-slate-700
+                            bg-white dark:bg-slate-800 px-4 text-[14px] text-[#172235] dark:text-slate-200
+                            outline-none focus:border-[#0ea5e9] focus:ring-2 focus:ring-[#0ea5e9]/10" />
+            </div>
+            <div>
+              <label class="mb-1.5 block text-[13px] font-medium text-[#101827] dark:text-slate-200">Department</label>
+              <select [(ngModel)]="patient.department"
+                      class="h-[41px] w-full rounded-[9px] border border-[#d7e2ed] dark:border-slate-700
+                             bg-white dark:bg-slate-800 px-4 text-[14px] text-[#172235] dark:text-slate-200
+                             outline-none focus:border-[#0ea5e9] focus:ring-2 focus:ring-[#0ea5e9]/10">
+                <option *ngFor="let d of departments" [value]="d">{{ d }}</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Symptoms -->
+          <div>
+            <label class="mb-1.5 block text-[13px] font-medium text-[#101827] dark:text-slate-200">
+              Reported symptoms
+            </label>
+            <textarea [(ngModel)]="patient.symptoms" rows="4"
+                      placeholder="Describe symptoms as reported by the patient..."
+                      class="w-full rounded-[9px] border border-[#d7e2ed] dark:border-slate-700
+                             bg-white dark:bg-slate-800 px-4 py-3 text-[14px] text-[#172235] dark:text-slate-200
+                             outline-none focus:border-[#0ea5e9] focus:ring-2 focus:ring-[#0ea5e9]/10 resize-none"></textarea>
+          </div>
+
+        </div>
+
+        <!-- ============================================ -->
+        <!-- ÉTAPE 2 : TYPE DE CONSULTATION -->
+        <!-- ============================================ -->
+        <div *ngIf="!currentConsultationType"
+             class="rounded-[13px] border border-[#dbe4ed] dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
+          <div class="mb-5">
+            <h2 class="text-[16px] font-bold text-[#101827] dark:text-white">Type de consultation</h2>
+            <p class="mt-1 text-[13px] text-[#66809f] dark:text-slate-400">
+              Choisissez le type de consultation pour ce patient.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Consultation Normale -->
+            <button type="button" (click)="selectConsultation('NORMAL')"
+                    class="group flex flex-col items-start gap-3 rounded-[12px] border-2 border-[#dce5ef] dark:border-slate-700
+                           bg-white dark:bg-slate-800 p-5 text-left transition hover:border-emerald-400 hover:bg-emerald-50/40 dark:hover:bg-emerald-500/5">
+              <div class="flex h-11 w-11 items-center justify-center rounded-[10px] bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400">
+                <lucide-icon [img]="stethoscopeIcon" class="w-5 h-5"></lucide-icon>
+              </div>
+              <div>
+                <h3 class="text-[14px] font-bold text-[#101827] dark:text-white">Scheduled Visit</h3>
+                <p class="mt-1 text-[12px] text-[#66809f] dark:text-slate-400">
+                  Cas standard, le triage AI décidera du niveau de priorité.
+                </p>
+              </div>
+            </button>
+
+            <!-- Urgence -->
+            <button type="button" (click)="selectConsultation('URGENT')"
+                    class="group flex flex-col items-start gap-3 rounded-[12px] border-2 border-[#dce5ef] dark:border-slate-700
+                           bg-white dark:bg-slate-800 p-5 text-left transition hover:border-red-400 hover:bg-red-50/40 dark:hover:bg-red-500/5">
+              <div class="flex h-11 w-11 items-center justify-center rounded-[10px] bg-red-100 dark:bg-red-500/20 text-red-600 dark:text-red-400">
+                <lucide-icon [img]="sirenIcon" class="w-5 h-5"></lucide-icon>
+              </div>
+              <div>
+                <h3 class="text-[14px] font-bold text-[#101827] dark:text-white">Urgent Care</h3>
+                <p class="mt-1 text-[12px] text-[#66809f] dark:text-slate-400">
+                  Patient critique — passage prioritaire et niveau à définir manuellement.
+                </p>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- ÉTAPE 3 : PRIORITÉ (uniquement si URGENT) -->
+        <!-- ============================================ -->
+        <div *ngIf="currentConsultationType === 'URGENT'"
+             class="rounded-[13px] border border-red-200 dark:border-red-900 bg-red-50/40 dark:bg-red-950/20 p-5">
+
+          <div class="mb-4 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <lucide-icon [img]="alertIcon" class="w-5 h-5 text-red-500"></lucide-icon>
+              <h3 class="text-[14px] font-bold text-[#101827] dark:text-white">Niveau d'urgence</h3>
+            </div>
+            <button type="button" (click)="resetConsultationType()"
+                    class="text-[12px] font-medium text-[#66809f] hover:text-red-500 transition">
+              ← Changer de type
+            </button>
+          </div>
+
+          <p class="mb-4 text-[12px] text-[#66809f] dark:text-slate-400">
+            Override le score AI pour les patients physiquement présents et visiblement critiques.
+          </p>
+
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+            <button *ngFor="let p of priorities" type="button"
+                    (click)="setPriority(p.value)"
+                    class="flex flex-col items-center justify-center gap-1 rounded-[9px] border-2 px-3 py-3 transition"
+                    [ngClass]="patient.priority === p.value
+                      ? getPriorityClass(p.value)
+                      : 'border-[#dce5ef] dark:border-slate-700 bg-white dark:bg-slate-800 text-[#66809f] dark:text-slate-400 hover:border-[#0ea5e9]'">
+              <span class="text-[12px] font-bold">{{ p.label }}</span>
+              <span class="text-[10px] opacity-80">{{ p.sub }}</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- ÉTAPE 4 : RESOURCE ALLOCATION -->
+        <!-- ============================================ -->
+        <div *ngIf="currentConsultationType"
+             class="rounded-[13px] border border-[#dbe4ed] dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+
+          <div class="mb-4 flex items-center gap-2">
+            <lucide-icon [img]="buildingIcon" class="w-5 h-5 text-[#0ea5e9]"></lucide-icon>
+            <h3 class="text-[14px] font-bold text-[#101827] dark:text-white">Resource Allocation</h3>
+          </div>
+
+          <label class="mb-1.5 block text-[12px] font-medium text-[#66809f] dark:text-slate-400">Block</label>
+          <select [(ngModel)]="patient.block"
+                  class="h-[41px] w-full rounded-[9px] border border-[#d7e2ed] dark:border-slate-700
+                         bg-white dark:bg-slate-800 px-4 text-[14px] text-[#172235] dark:text-slate-200
+                         outline-none focus:border-[#0ea5e9] focus:ring-2 focus:ring-[#0ea5e9]/10">
+            <option value="">Select block...</option>
+            <option *ngFor="let b of blocks" [value]="b">{{ b }}</option>
+          </select>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- BOUTONS D'ACTION -->
+        <!-- ============================================ -->
+        <div *ngIf="currentConsultationType" class="flex items-center justify-end gap-3">
+          <button type="button" (click)="resetForm()"
+                  class="h-10 cursor-pointer rounded-[9px] border border-[#dce5ef] dark:border-slate-700
+                         bg-white dark:bg-slate-800 px-5 text-[13px] font-medium text-[#172235] dark:text-slate-200
+                         hover:bg-[#f6f8fb] dark:hover:bg-slate-700 transition">
+            Cancel
+          </button>
+          <button type="button" (click)="submitRegistration()" [disabled]="isSubmitting"
+                  class="h-10 cursor-pointer rounded-[9px] px-6 text-[13px] font-semibold text-white
+                         shadow-md transition disabled:opacity-60"
+                  [ngClass]="currentConsultationType === 'URGENT'
+                    ? 'bg-red-500 hover:bg-red-600 shadow-red-500/20'
+                    : 'bg-sky-500 hover:bg-sky-600 shadow-sky-500/20'">
+            {{ isSubmitting ? 'Enregistrement...' :
+               currentConsultationType === 'URGENT' ? 'Register Urgent & Triage' : 'Register & Triage' }}
+          </button>
+        </div>
+
+      </section>
+
+      <!-- ========================================== -->
+      <!-- COLONNE DROITE : AI + Live Queue -->
+      <!-- ========================================== -->
+      <aside class="space-y-5">
+
+        <div class="rounded-[13px] border border-sky-200 dark:border-sky-900 bg-sky-50/60 dark:bg-sky-950/30 p-5">
+          <div class="mb-3 flex items-center gap-2">
+            <lucide-icon [img]="brainIcon" class="w-5 h-5 text-sky-500"></lucide-icon>
+            <h3 class="text-[14px] font-bold text-[#101827] dark:text-white">AI triage</h3>
+          </div>
+          <p class="mb-4 text-[12px] leading-5 text-[#53708f] dark:text-slate-400">
+            Triage generates an urgency score and places the patient in the live queue.
+          </p>
+          <div class="flex items-center justify-between rounded-[9px] border border-emerald-200 dark:border-emerald-900 bg-white dark:bg-slate-900 px-4 py-2.5">
+            <div class="flex items-center gap-2">
+              <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+              <span class="text-[12px] font-medium text-emerald-600 dark:text-emerald-400">Engine ready</span>
+            </div>
+            <span class="text-[11px] text-[#8fa2b8] dark:text-slate-500">~2.4s</span>
+          </div>
+        </div>
+
+        <div class="rounded-[13px] border border-[#dbe4ed] dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+          <h3 class="mb-4 text-[14px] font-bold text-[#101827] dark:text-white">Live queue snapshot</h3>
+          <div class="space-y-3">
+            <div class="flex items-center justify-between border-b border-[#eef2f7] dark:border-slate-800 pb-3">
+              <span class="text-[13px] text-[#66809f] dark:text-slate-400">Waiting</span>
+              <span class="text-[15px] font-bold text-[#101827] dark:text-white">{{ queueStats.waiting }}</span>
+            </div>
+            <div class="flex items-center justify-between border-b border-[#eef2f7] dark:border-slate-800 pb-3">
+              <span class="text-[13px] text-[#66809f] dark:text-slate-400">Critical</span>
+              <span class="text-[15px] font-bold text-red-500">{{ queueStats.critical }}</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-[13px] text-[#66809f] dark:text-slate-400">Avg. wait</span>
+              <span class="text-[15px] font-bold text-[#101827] dark:text-white">{{ queueStats.avgWait }}</span>
+            </div>
+          </div>
+        </div>
+
+      </aside>
+
+    </div>
+
+  </main>
+</div>
