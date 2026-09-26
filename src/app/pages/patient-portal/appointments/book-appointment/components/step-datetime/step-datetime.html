@@ -19,16 +19,19 @@
         <div class="flex items-center gap-2">
             <span class="text-[14px] font-semibold text-[#172235] dark:text-white">{{ getDoctorFullName(selectedDoctor)
                 }}</span>
-            <span *ngIf="selectedDoctor?.grade"
+            @if (selectedDoctor?.grade) {
+            <span
                 class="rounded-full border border-[#8fd1ff] dark:border-sky-700 bg-[#e7f5ff] dark:bg-sky-500/10 px-2 py-0.5 text-[9px] font-semibold text-[#1595cf] dark:text-sky-400">{{
                 selectedDoctor?.grade }}</span>
+            }
         </div>
     </div>
 
     <div class="mt-6">
         <label class="mb-2 block text-[13px] font-medium text-[#101827] dark:text-slate-200">Pick a date</label>
         <div class="flex gap-2 overflow-x-auto pb-1">
-            <button *ngFor="let date of dates" type="button" (click)="dateSelect.emit(date)"
+            @for (date of dates; track date.iso) {
+            <button type="button" (click)="dateSelect.emit(date)"
                 class="flex h-21.5 min-w-16 cursor-pointer flex-col items-center justify-center rounded-[11px] border transition"
                 [ngClass]="selectedDate?.iso === date.iso ? 'border-[#0ea5e9] bg-[#e9f8ff] dark:bg-sky-500/10 text-[#0ea5e9] shadow-[0_0_0_2px_rgba(14,165,233,0.08)]' : 'border-[#d7e2ed] dark:border-slate-700 bg-white dark:bg-slate-800 text-[#172235] dark:text-slate-200 hover:border-[#9fcfe7]'">
                 <span class="text-[10px] font-medium uppercase">{{ date.day }}</span>
@@ -37,27 +40,40 @@
                     [ngClass]="selectedDate?.iso === date.iso ? 'text-[#1595cf] dark:text-sky-400' : 'text-[#66809f] dark:text-slate-400'">{{
                     date.month }}</span>
             </button>
+            }
         </div>
     </div>
 
-    <div *ngIf="selectedDate" class="mt-6">
+    @if (selectedDate) {
+    <div class="mt-6">
         <label class="mb-2 block text-[13px] font-medium text-[#101827] dark:text-slate-200">Available time</label>
-        <div *ngIf="slotsError"
+
+        @if (slotsError) {
+        <div
             class="flex items-center justify-between h-10.25 px-4 rounded-[9px] border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-900/20 text-[13px] text-red-600 dark:text-red-400">
             <span>{{ slotsError }}</span>
             <button type="button" (click)="retrySlots.emit()"
                 class="cursor-pointer text-[12px] font-medium underline hover:no-underline">Retry</button>
         </div>
-        <div *ngIf="!slotsError && timeSlots.length > 0" class="grid grid-cols-3 gap-2 sm:grid-cols-4">
-            <button *ngFor="let slot of timeSlots" type="button" (click)="timeSelect.emit(slot)"
-                [disabled]="!slot.available"
+        }
+
+        @if (!slotsError && timeSlots.length > 0) {
+        <div class="grid grid-cols-3 gap-2 sm:grid-cols-4">
+            @for (slot of timeSlots; track slot.time) {
+            <button type="button" (click)="timeSelect.emit(slot)" [disabled]="!slot.available"
                 [class]="'h-10 rounded-[8px] border text-[13px] font-medium transition ' + getSlotClasses(slot)">{{
                 slot.time }}</button>
+            }
         </div>
-        <div *ngIf="!slotsError && timeSlots.length === 0"
+        }
+
+        @if (!slotsError && timeSlots.length === 0) {
+        <div
             class="flex items-center justify-center h-15 rounded-[9px] border border-dashed border-[#d7e2ed] dark:border-slate-700 text-[13px] text-[#66809f] dark:text-slate-400">
-            Aucun créneau disponible pour cette date</div>
+            No time slots available for this date</div>
+        }
     </div>
+    }
 
     <div class="mt-7 flex items-center justify-between">
         <button type="button" (click)="goBack.emit()"
