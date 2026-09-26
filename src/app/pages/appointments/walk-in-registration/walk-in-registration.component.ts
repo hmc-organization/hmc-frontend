@@ -1,4 +1,4 @@
-import { Component, OnInit,inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -16,6 +16,7 @@ import {
   CheckCircle2,
 } from 'lucide-angular';
 import { HeaderService } from '../../../core/services/header/header';
+import { environment } from '../../../../environments/environment.development';
 
 type ConsultationType = 'NORMAL' | 'URGENT' | null;
 type PriorityLevel = 'AI_AUTO' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
@@ -71,13 +72,19 @@ export class WalkInRegistrationComponent implements OnInit {
   // ==========================================
   // OPTIONS
   // ==========================================
-  departments = ['Emergency & Trauma', 'Cardiology', 'Pediatrics', 'General Medicine', 'Orthopedics'];
+  departments = [
+    'Emergency & Trauma',
+    'Cardiology',
+    'Pediatrics',
+    'General Medicine',
+    'Orthopedics',
+  ];
   blocks = ['Block A - Room 101', 'Block A - Room 102', 'Block B - Room 201', 'Block B - Room 202'];
 
   priorities: { value: PriorityLevel; label: string; sub: string }[] = [
-    { value: 'AI_AUTO',  label: 'AI Auto',  sub: 'Let AI decide' },
-    { value: 'MEDIUM',   label: 'Medium',   sub: 'Needs attention' },
-    { value: 'HIGH',     label: 'High',     sub: 'Visibly urgent' },
+    { value: 'AI_AUTO', label: 'AI Auto', sub: 'Let AI decide' },
+    { value: 'MEDIUM', label: 'Medium', sub: 'Needs attention' },
+    { value: 'HIGH', label: 'High', sub: 'Visibly urgent' },
     { value: 'CRITICAL', label: 'Critical', sub: 'Immediate danger' },
   ];
 
@@ -93,11 +100,9 @@ export class WalkInRegistrationComponent implements OnInit {
   // Live queue
   queueStats = { waiting: 4, critical: 1, avgWait: '12m' };
 
-  private apiUrl = 'http://localhost:8080/api';
+  private apiUrl = `${environment.apiUrl}/api`;
 
   constructor(private http: HttpClient) {}
-
-
 
   // ==========================================
   // ÉTAPE 1 : RECHERCHE PAR CIN
@@ -153,11 +158,16 @@ export class WalkInRegistrationComponent implements OnInit {
 
   getPriorityClass(value: PriorityLevel): string {
     switch (value) {
-      case 'AI_AUTO':  return 'border-sky-400 bg-sky-50 text-sky-700 dark:bg-sky-500/10 dark:text-sky-400';
-      case 'MEDIUM':   return 'border-amber-400 bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400';
-      case 'HIGH':     return 'border-orange-400 bg-orange-50 text-orange-700 dark:bg-orange-500/10 dark:text-orange-400';
-      case 'CRITICAL': return 'border-red-400 bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-400';
-      default:         return 'border-slate-300 bg-white text-slate-600';
+      case 'AI_AUTO':
+        return 'border-sky-400 bg-sky-50 text-sky-700 dark:bg-sky-500/10 dark:text-sky-400';
+      case 'MEDIUM':
+        return 'border-amber-400 bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400';
+      case 'HIGH':
+        return 'border-orange-400 bg-orange-50 text-orange-700 dark:bg-orange-500/10 dark:text-orange-400';
+      case 'CRITICAL':
+        return 'border-red-400 bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-400';
+      default:
+        return 'border-slate-300 bg-white text-slate-600';
     }
   }
 
@@ -172,7 +182,7 @@ export class WalkInRegistrationComponent implements OnInit {
     }
 
     if (this.currentConsultationType === 'URGENT' && !this.patient.priority) {
-      this.loadError = 'Veuillez choisir un niveau de priorité pour l\'urgence.';
+      this.loadError = "Veuillez choisir un niveau de priorité pour l'urgence.";
       return;
     }
 
@@ -194,7 +204,7 @@ export class WalkInRegistrationComponent implements OnInit {
       },
       error: (err) => {
         this.isSubmitting = false;
-        this.loadError = 'Échec de l\'enregistrement. Veuillez réessayer.';
+        this.loadError = "Échec de l'enregistrement. Veuillez réessayer.";
         console.error(err);
       },
     });
@@ -229,8 +239,6 @@ export class WalkInRegistrationComponent implements OnInit {
     });
   }
   ngOnInit(): void {
-    this.headerService.setHeader(
-      'Walk-in Registration',
-      'Register arriving patients & run triage',
-    ); }
+    this.headerService.setHeader('Walk-in Registration', 'Register arriving patients & run triage');
+  }
 }
