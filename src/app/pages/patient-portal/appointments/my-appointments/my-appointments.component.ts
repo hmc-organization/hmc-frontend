@@ -25,7 +25,7 @@ interface AppointmentView {
   doctor: string;
   doctorGrade?: string;
   reason?: string;
-  status: 'pending' | 'emergency' | 'confirmed' | 'completed' | 'cancelled';
+  status: 'pending' | 'emergency' | 'confirmed' | 'completed' | 'cancelled' | 'in-progress' | 'no-show';
 }
 
 @Component({
@@ -155,7 +155,7 @@ export class MyAppointmentsComponent implements OnInit {
 
   private mapStatus(
     backendStatus: string,
-  ): 'pending' | 'emergency' | 'confirmed' | 'completed' | 'cancelled' {
+  ): 'pending' | 'emergency' | 'confirmed' | 'completed' | 'cancelled' | 'in-progress' | 'no-show' {
     switch (backendStatus?.toUpperCase()) {
       case 'CONFIRMED':
         return 'confirmed';
@@ -167,6 +167,10 @@ export class MyAppointmentsComponent implements OnInit {
         return 'pending';
       case 'EMERGENCY':
         return 'emergency';
+      case 'IN_PROGRESS':
+        return 'in-progress';
+      case 'NO_SHOW':
+        return 'no-show';
       default:
         return 'confirmed';
     }

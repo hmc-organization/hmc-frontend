@@ -63,6 +63,14 @@
                             class="inline-flex min-h-7 items-center gap-1.5 rounded-full bg-destructive/10 px-3 text-[11px] font-semibold text-destructive">
                             <span class="h-2 w-2 rounded-full bg-destructive"></span> Cancelled
                         </span>
+                        <span *ngIf="appointment.status === 'in-progress'"
+                            class="inline-flex min-h-7 items-center gap-1.5 rounded-full bg-amber-500/10 px-3 text-[11px] font-semibold text-amber-600">
+                            <span class="h-2 w-2 rounded-full bg-amber-500"></span> In Progress
+                        </span>
+                        <span *ngIf="appointment.status === 'no-show'"
+                            class="inline-flex min-h-7 items-center gap-1.5 rounded-full bg-orange-500/10 px-3 text-[11px] font-semibold text-orange-600">
+                            <span class="h-2 w-2 rounded-full bg-orange-500"></span> No Show
+                        </span>
                     </td>
 
                     <td hlmTd class="text-right">
@@ -76,8 +84,13 @@
                             class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-[11px] font-semibold text-foreground shadow-sm transition hover:bg-muted">
                             Receipt
                         </button>
-                        <span *ngIf="appointment.status === 'cancelled'"
+                        <span *ngIf="appointment.status === 'cancelled' || appointment.status === 'no-show'"
                             class="text-[11px] text-muted-foreground">—</span>
+                        <button *ngIf="appointment.status === 'in-progress'" type="button"
+                            (click)="viewDetails.emit(appointment)"
+                            class="cursor-pointer text-[12px] font-semibold text-primary hover:opacity-80 transition">
+                            Details →
+                        </button>
                     </td>
 
                 </tr>

@@ -24,7 +24,7 @@ import { UserDTO } from '../../core/services/user/user.dto';
 // View-model types — backed by the real API
 // ==============================
 
-export type AppointmentStatus = 'confirmed' | 'checked-in';
+export type AppointmentStatus = 'confirmed' | 'checked-in' | 'in-progress' | 'no-show';
 export type CalendarViewMode = 'day' | 'week' | 'month';
 
 export interface StaffAppointment {
@@ -177,7 +177,10 @@ export class AppointmentsComponent implements OnInit {
       dateIso: a.appointmentDate,
       time: a.appointmentTime ? a.appointmentTime.substring(0, 5) : '00:00',
       durationMinutes: this.fixedDurationMinutes,
-      status: a.status === 'COMPLETED' ? 'checked-in' : 'confirmed',
+      status: a.status === 'COMPLETED' ? 'checked-in'
+        : a.status === 'IN_PROGRESS' ? 'in-progress'
+        : a.status === 'NO_SHOW' ? 'no-show'
+        : 'confirmed',
       reason: a.reason,
     };
   }
