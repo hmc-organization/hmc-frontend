@@ -1,0 +1,19 @@
+<div class="flex flex-col p-6">
+    <app-agenda-alerts></app-agenda-alerts>
+
+    <app-recovery-banner [occupied]="recoveryOccupied" [capacity]="recoveryCapacity" [isLoading]="isLoading">
+    </app-recovery-banner>
+
+    <div cdkDropListGroup class="flex items-start gap-4 overflow-x-auto pb-4">
+        @for (column of columns; track column.config.status) {
+        <app-board-column [config]="column.config" [patients]="column.patients" [isLoading]="isLoading"
+            (dropped)="onDropped($event, column)" (transfer)="openTransfer($event)">
+        </app-board-column>
+        }
+    </div>
+</div>
+
+<app-transfer-dialog [isOpen]="isTransferOpen" [patient]="transferPatient" [initialStage]="transferInitialStage"
+    [isSaving]="isTransferring" (close)="closeTransfer()"
+    (confirm)="confirmTransfer($event)">
+</app-transfer-dialog>

@@ -1,0 +1,159 @@
+@if (isOpen) {
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4"
+    (mousedown)="onBackdropClick($event)">
+    <div class="bg-white dark:bg-[#1e293b] rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 border border-transparent dark:border-slate-800">
+        <div class="px-6 py-5 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between">
+            <div class="flex items-start gap-3">
+                <div class="flex size-9 items-center justify-center rounded-lg bg-sky-100 text-sky-600 dark:bg-sky-500/10">
+                    <lucide-icon [img]="FollowUpIcon" class="size-4"></lucide-icon>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-lg font-bold text-slate-800 dark:text-slate-100">Schedule follow-up</h2>
+                        <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">{{ patientName }}</span>
+                    </div>
+                    <p class="mt-0.5 text-sm text-slate-500 dark:text-slate-400">Select from your available slots. Greyed slots are already in your schedule.</p>
+                </div>
+            </div>
+            <button type="button" (click)="close.emit()"
+                class="text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 rounded-full p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+                <lucide-icon [img]="CloseIcon" class="size-5"></lucide-icon>
+            </button>
+        </div>
+
+        @if (step === 'success') {
+        <div class="flex flex-col items-center gap-3 px-6 py-10 text-center">
+            <div class="flex size-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 dark:bg-emerald-500/10">
+                <lucide-icon [img]="CheckIcon" class="size-8"></lucide-icon>
+            </div>
+            <h3 class="text-lg font-bold text-slate-800 dark:text-slate-100">Slot Reserved</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400">
+                {{ selectedDate | date: 'MMM d' }} · {{ formatTime(selectedTime ?? '') }} · {{ duration }} min
+            </p>
+            <div class="mt-1 flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-semibold text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400">
+                <lucide-icon [img]="WarningIcon" class="size-4"></lucide-icon>
+                Awaiting receptionist confirmation &amp; ticket print
+            </div>
+            <button hlmBtn variant="outline" type="button" (click)="close.emit()"
+                class="mt-2 cursor-pointer dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">Close</button>
+        </div>
+        } @else {
+        <div class="px-6 py-5 space-y-5">
+            <div>
+                <span class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Consultation duration</span>
+                <div class="grid grid-cols-2 gap-3">
+                    @for (item of durations; track item) {
+                    <button type="button" (click)="duration = item"
+                        class="h-10 rounded-lg border text-sm font-semibold transition-colors cursor-pointer"
+                        [ngClass]="duration === item
+                            ? 'border-sky-400 bg-sky-50 text-sky-600 dark:bg-sky-500/10 dark:border-sky-500/40 dark:text-sky-400'
+                            : 'border-slate-200 bg-white text-slate-500 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-400'">
+                        {{ item }} min
+                    </button>
+                    }
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-4">
+                <div>
+                    <h3 class="text-[11px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Select date</h3>
+                    <div class="mt-3 flex items-center justify-between">
+                        <button type="button" (click)="changeMonth(-1)" [disabled]="isCurrentMonth"
+                            class="text-slate-400 hover:text-sky-500 transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed">
+                            <lucide-icon [img]="PrevIcon" class="size-4"></lucide-icon>
+                        </button>
+                        <span class="text-sm font-semibold text-slate-700 dark:text-slate-200">{{ viewMonth | date: 'MMMM y' }}</span>
+                        <button type="button" (click)="changeMonth(1)"
+                            class="text-slate-400 hover:text-sky-500 transition-colors cursor-pointer">
+                            <lucide-icon [img]="NextIcon" class="size-4"></lucide-icon>
+                        </button>
+                    </div>
+
+                    <div class="mt-3 grid grid-cols-7 gap-y-1 text-center">
+                        @for (weekday of weekdays; track weekday) {
+                        <span class="text-[11px] font-medium text-slate-400 dark:text-slate-500">{{ weekday }}</span>
+                        }
+                        @for (cell of calendarCells; track $index) {
+                        @if (cell) {
+                        <button type="button" (click)="selectDate(cell)" [disabled]="!isSelectable(cell)"
+                            class="mx-auto flex h-8 w-8 flex-col items-center justify-center rounded-md text-sm transition-colors"
+                            [ngClass]="isSelected(cell)
+                                ? 'bg-sky-500 font-semibold text-white'
+                                : isSelectable(cell)
+                                    ? 'cursor-pointer text-slate-700 hover:bg-white dark:text-slate-200 dark:hover:bg-slate-700'
+                                    : 'cursor-not-allowed text-slate-300 dark:text-slate-600'">
+                            {{ cell.getDate() }}
+                            @if (isSelectable(cell) && !isSelected(cell)) {
+                            <span class="-mt-0.5 size-1 rounded-full bg-sky-400"></span>
+                            }
+                        </button>
+                        } @else {
+                        <span></span>
+                        }
+                        }
+                    </div>
+                </div>
+
+                <div>
+                    @if (!selectedDate) {
+                    <h3 class="text-[11px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Select a date first</h3>
+                    <p class="mt-16 text-center text-sm italic text-slate-400 dark:text-slate-500">Pick a date to see slots</p>
+                    } @else {
+                    <h3 class="text-[11px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                        Available — {{ selectedDate | date: 'MMM d' }}
+                    </h3>
+                    <div class="mt-3 grid max-h-52 grid-cols-2 gap-2 overflow-y-auto pr-1">
+                        @if (isLoadingSlots) {
+                        @for (skeleton of [1, 2, 3, 4, 5, 6]; track $index) {
+                        <hlm-skeleton class="h-10 w-full rounded-lg dark:bg-slate-700" />
+                        }
+                        } @else {
+                        @for (slot of slots; track slot.time) {
+                        <button type="button" (click)="selectSlot(slot)" [disabled]="!slot.available"
+                            class="flex h-10 items-center justify-center gap-1.5 rounded-lg border text-sm font-medium transition-colors"
+                            [ngClass]="!slot.available
+                                ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400 line-through dark:border-slate-700 dark:bg-slate-800 dark:text-slate-600'
+                                : selectedTime === slot.time
+                                    ? 'cursor-pointer border-sky-400 bg-white text-slate-800 dark:bg-slate-900 dark:text-white'
+                                    : 'cursor-pointer border-slate-200 bg-white text-slate-700 hover:border-sky-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200'">
+                            @if (!slot.available) {
+                            <lucide-icon [img]="LockIcon" class="size-3"></lucide-icon>
+                            }
+                            {{ formatTime(slot.time) }}
+                            @if (selectedTime === slot.time) {
+                            <lucide-icon [img]="CheckIcon" class="size-3.5 text-sky-500"></lucide-icon>
+                            }
+                        </button>
+                        } @empty {
+                        <p class="col-span-2 py-6 text-center text-sm text-slate-400 dark:text-slate-500">No slots for this day.</p>
+                        }
+                        }
+                    </div>
+                    }
+                </div>
+            </div>
+
+            @if (selectedDate && selectedTime) {
+            <div class="flex items-center justify-between rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 dark:border-sky-500/30 dark:bg-sky-500/10">
+                <div class="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200">
+                    <lucide-icon [img]="FollowUpIcon" class="size-4 text-sky-500"></lucide-icon>
+                    <span class="font-semibold">{{ selectedDate | date: 'MMM d' }} · {{ formatTime(selectedTime) }}</span>
+                    <span class="text-slate-500 dark:text-slate-400">({{ duration }} min · {{ patientName }})</span>
+                </div>
+                <span class="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-600 dark:border-amber-500/30 dark:bg-amber-500/10">Pending confirmation</span>
+            </div>
+            }
+        </div>
+
+        <div class="px-6 py-4 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-3">
+            <button hlmBtn variant="outline" type="button" (click)="close.emit()"
+                class="cursor-pointer dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">Cancel</button>
+            <button hlmBtn variant="default" type="button" (click)="reserve()" [disabled]="!selectedTime || isBooking"
+                class="flex items-center gap-2 bg-sky-500 hover:bg-sky-600 text-white cursor-pointer transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed">
+                <lucide-icon [img]="FollowUpIcon" class="size-4"></lucide-icon> Reserve slot
+            </button>
+        </div>
+        }
+    </div>
+</div>
+}

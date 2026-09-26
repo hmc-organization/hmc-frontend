@@ -1,0 +1,133 @@
+<div class="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
+    @if (isLoading || !session) {
+    <div class="p-6 flex items-center gap-4">
+        <hlm-skeleton class="size-14 rounded-xl dark:bg-slate-800" />
+        <div>
+            <hlm-skeleton class="h-5 w-40 dark:bg-slate-800" />
+            <hlm-skeleton class="mt-2 h-4 w-56 dark:bg-slate-800" />
+            <hlm-skeleton class="mt-2 h-3 w-44 dark:bg-slate-800" />
+        </div>
+    </div>
+    @for (block of [1, 2, 3, 4]; track $index) {
+    <div class="px-6 py-5 border-t border-slate-100 dark:border-slate-800 space-y-3">
+        <hlm-skeleton class="h-3 w-28 dark:bg-slate-800" />
+        <hlm-skeleton class="h-4 w-full dark:bg-slate-800" />
+        <hlm-skeleton class="h-4 w-3/4 dark:bg-slate-800" />
+    </div>
+    }
+    } @else {
+    <div class="p-6 flex items-center gap-4">
+        <div class="flex size-14 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-sky-600 text-lg font-bold dark:bg-sky-500/20">
+            {{ getInitials(session.patient.name) }}
+        </div>
+        <div class="min-w-0">
+            <h2 class="text-base font-bold text-slate-800 dark:text-slate-100">{{ session.patient.name }}</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">
+                {{ session.patient.gender }} · {{ session.patient.age }} y ({{ session.patient.dateOfBirth }})
+            </p>
+            <div class="mt-1 flex items-center gap-4 text-xs text-slate-400 dark:text-slate-500">
+                <span class="inline-flex items-center gap-1.5"><lucide-icon [img]="IdIcon" class="size-3.5"></lucide-icon> CIN {{ session.patient.cin }}</span>
+                <span class="inline-flex items-center gap-1.5"><lucide-icon [img]="PhoneIcon" class="size-3.5"></lucide-icon> {{ session.patient.phone }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="px-6 py-5 border-t border-slate-100 dark:border-slate-800">
+        <h3 class="text-[11px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Visit context</h3>
+        <dl class="mt-3 space-y-3 text-sm">
+            <div class="flex items-center justify-between">
+                <dt class="text-slate-500 dark:text-slate-400">Visit type</dt>
+                <dd><span class="rounded-full border border-sky-200 bg-sky-50 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-sky-600 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-400">{{ getTypeLabel(session.visitType) }}</span></dd>
+            </div>
+            <div class="flex items-center justify-between">
+                <dt class="text-slate-500 dark:text-slate-400">Reason</dt>
+                <dd class="font-semibold text-slate-700 dark:text-slate-200">{{ session.reason }}</dd>
+            </div>
+        </dl>
+    </div>
+
+    <div class="px-6 py-5 border-t border-slate-100 dark:border-slate-800">
+        <h3 class="text-[11px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Allergies</h3>
+        <div class="mt-3 flex flex-wrap gap-2">
+            @for (allergy of session.allergies; track allergy.name) {
+            <span class="rounded-full border px-2.5 py-1 text-xs font-semibold" [ngClass]="getAllergyClass(allergy.severity)">
+                {{ allergy.name }} · {{ getAllergyLabel(allergy.severity) }}
+            </span>
+            } @empty {
+            <span class="text-sm text-slate-400 dark:text-slate-500">No known allergies.</span>
+            }
+        </div>
+    </div>
+
+    <div class="px-6 py-5 border-t border-slate-100 dark:border-slate-800">
+        <h3 class="text-[11px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">History</h3>
+        <div class="mt-3 flex items-center justify-between text-sm">
+            <span class="text-slate-500 dark:text-slate-400">Last visit</span>
+            <span class="font-semibold text-slate-700 dark:text-slate-200">{{ session.lastVisit }}</span>
+        </div>
+    </div>
+
+    <div class="px-6 py-5 border-t border-slate-100 dark:border-slate-800">
+        <div class="flex items-center justify-between">
+            <h3 class="text-[11px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Documents ({{ session.documents.length }})</h3>
+            <input #fileInput type="file" accept="application/pdf,image/*" class="hidden" (change)="onFileSelected($event)" />
+            <button hlmBtn variant="outline" type="button" (click)="fileInput.click()" [disabled]="isUploading"
+                class="h-8 px-3 flex items-center gap-1.5 text-xs cursor-pointer disabled:opacity-50 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">
+                <lucide-icon [img]="PlusIcon" class="size-3.5"></lucide-icon> {{ isUploading ? 'Uploading...' : 'Insert' }}
+            </button>
+        </div>
+        <div class="mt-3 space-y-2">
+            @for (doc of session.documents; track doc.id) {
+            <div class="flex items-center gap-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 px-3 py-2.5">
+                <div class="flex size-9 shrink-0 items-center justify-center rounded-lg text-[10px] font-bold"
+                    [ngClass]="doc.kind === 'PDF' ? 'bg-red-100 text-red-500 dark:bg-red-500/10' : 'bg-sky-100 text-sky-600 dark:bg-sky-500/10'">
+                    {{ doc.kind }}
+                </div>
+                <div class="min-w-0 flex-1">
+                    <div class="truncate text-sm font-medium text-slate-700 dark:text-slate-200">{{ doc.name }}</div>
+                    <div class="text-xs text-slate-400 dark:text-slate-500">{{ doc.dateLabel }}</div>
+                </div>
+                <div class="flex items-center gap-2.5 text-slate-400">
+                    <button type="button" (click)="openDocument.emit(doc)" title="Open"
+                        class="hover:text-sky-500 transition-colors cursor-pointer">
+                        <lucide-icon [img]="OpenIcon" class="size-4"></lucide-icon>
+                    </button>
+                    <button type="button" (click)="downloadDocument.emit(doc)" title="Download"
+                        class="hover:text-sky-500 transition-colors cursor-pointer">
+                        <lucide-icon [img]="DownloadIcon" class="size-4"></lucide-icon>
+                    </button>
+                </div>
+            </div>
+            }
+        </div>
+    </div>
+
+    <div class="px-6 py-5 border-t border-slate-100 dark:border-slate-800">
+        <h3 class="text-[11px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Vitals</h3>
+        <div class="mt-3 grid grid-cols-3 gap-3">
+            @for (field of vitalFields; track field.key) {
+            <div class="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 px-3 py-2.5">
+                <div class="text-xs text-slate-500 dark:text-slate-400">{{ field.label }}</div>
+                <input [type]="field.type" [name]="field.key" [(ngModel)]="vitals[field.key]" (ngModelChange)="onVitalChange()"
+                    class="mt-1 w-full bg-transparent font-mono text-base font-bold text-slate-800 dark:text-slate-100 outline-none" />
+                <div class="text-[11px] text-slate-400 dark:text-slate-500">{{ field.unit }}</div>
+            </div>
+            }
+            <div class="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 px-3 py-2.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs text-slate-500 dark:text-slate-400">BMI</span>
+                    <span class="rounded-full bg-slate-200 px-1.5 text-[10px] text-slate-500 dark:bg-slate-700">auto</span>
+                </div>
+                <div class="mt-1 font-mono text-base font-bold text-slate-400 dark:text-slate-500">{{ bmi }}</div>
+                <div class="text-[11px] text-slate-400 dark:text-slate-500">kg/m²</div>
+            </div>
+        </div>
+        <div class="mt-4 flex justify-end">
+            <button hlmBtn variant="default" type="button" (click)="onSaveVitals()" [disabled]="isSavingVitals"
+                class="h-10 px-5 bg-sky-500 hover:bg-sky-600 text-white rounded-lg shadow-sm cursor-pointer transition-colors font-medium disabled:opacity-50">
+                Save vitals
+            </button>
+        </div>
+    </div>
+    }
+</div>

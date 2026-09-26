@@ -1,0 +1,10 @@
+<div class="h-full flex flex-col p-6">
+    <app-agenda-alerts></app-agenda-alerts>
+
+    <app-agenda-stats [stats]="stats" [isLoading]="isLoading"></app-agenda-stats>
+
+    <app-agenda-table [appointments]="appointments" [selectedDate]="selectedDate" [selectedType]="selectedType"
+        [isLoading]="isLoading" [nextAppointmentId]="nextAppointmentId" [startingId]="startingId"
+        (typeChange)="onTypeChange($event)" (dateChange)="onDateChange($event)" (start)="onStart($event)">
+    </app-agenda-table>
+</div>

@@ -1,0 +1,35 @@
+@if (isOpen) {
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4"
+    (mousedown)="onBackdropClick($event)">
+    <div class="bg-white dark:bg-[#1e293b] rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-200 border border-transparent dark:border-slate-800">
+        <div class="px-6 py-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+            <h2 class="text-lg font-bold text-slate-800 dark:text-slate-100">End this consultation?</h2>
+            <button type="button" (click)="close.emit()"
+                class="text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 rounded-full p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+                <lucide-icon [img]="CloseIcon" class="size-5"></lucide-icon>
+            </button>
+        </div>
+
+        <div class="px-6 py-5 space-y-4">
+            <p class="text-sm text-slate-500 dark:text-slate-400">
+                You will be redirected to My Agenda. This appointment will be marked as Done.
+            </p>
+            @if (hasUnsavedChanges) {
+            <div class="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs font-medium text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400">
+                <lucide-icon [img]="WarningIcon" class="size-4 shrink-0"></lucide-icon>
+                You have unsaved changes (notes or vitals). They will be lost if you end now.
+            </div>
+            }
+        </div>
+
+        <div class="px-6 py-4 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-3">
+            <button hlmBtn variant="outline" type="button" (click)="close.emit()"
+                class="cursor-pointer dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">Cancel</button>
+            <button hlmBtn type="button" (click)="confirm.emit()" [disabled]="isEnding"
+                class="bg-red-600 hover:bg-red-700 text-white cursor-pointer transition-colors font-medium disabled:opacity-50">
+                End consultation
+            </button>
+        </div>
+    </div>
+</div>
+}

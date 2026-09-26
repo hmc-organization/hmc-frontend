@@ -1,0 +1,26 @@
+<div class="cursor-grab rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 shadow-sm active:cursor-grabbing">
+    <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+            <h3 class="truncate text-sm font-bold text-slate-800 dark:text-slate-100">{{ patient.name }}</h3>
+            <p class="font-mono text-xs text-slate-400 dark:text-slate-500">{{ patient.code }}</p>
+        </div>
+        <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold" [ngClass]="levelClass">
+            <span class="size-1.5 rounded-full" [ngClass]="dotClass"></span>
+            {{ patient.triageScore }} · {{ levelLabel }}
+        </span>
+    </div>
+
+    <div class="mt-3 space-y-1.5 text-sm text-slate-500 dark:text-slate-400">
+        <div class="flex items-center gap-2">
+            <lucide-icon [img]="DoctorIcon" class="size-3.5 text-slate-400"></lucide-icon> {{ patient.doctorName }}
+        </div>
+        <div class="flex items-center gap-2">
+            <lucide-icon [img]="LocationIcon" class="size-3.5 text-slate-400"></lucide-icon> {{ patient.location }}
+        </div>
+    </div>
+
+    <button hlmBtn variant="outline" type="button" (click)="transfer.emit(patient)"
+        class="mt-4 h-9 w-full flex items-center justify-center gap-2 text-sm cursor-pointer dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">
+        Transfer <lucide-icon [img]="ArrowIcon" class="size-3.5"></lucide-icon>
+    </button>
+</div>
