@@ -1,0 +1,191 @@
+<div class="bg-[#f4f7fb] dark:bg-[#0f172a] text-[#0f172a] dark:text-slate-100 transition-colors min-h-screen p-6">
+
+  <!-- ============================================ -->
+  <!-- HEADER -->
+  <!-- ============================================ -->
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-[22px] font-bold text-[#101827] dark:text-white">System Overview</h1>
+      <p class="text-[13px] text-[#66809f] dark:text-slate-400 mt-1">
+        Monitor system health, users and infrastructure.
+      </p>
+    </div>
+
+    <button (click)="refresh()"
+            class="flex h-9 cursor-pointer items-center gap-2 rounded-[9px] border border-[#d7e2ed] dark:border-slate-700
+                   bg-white dark:bg-slate-800 px-4 text-[13px] font-medium text-[#334155] dark:text-slate-300
+                   hover:bg-[#f6f8fb] dark:hover:bg-slate-700 transition">
+      <span>↻</span>
+      Refresh
+    </button>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- ERROR -->
+  <!-- ============================================ -->
+  <div *ngIf="error"
+       class="mb-5 rounded-[10px] border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20
+              px-4 py-2.5 text-[13px] text-red-600 dark:text-red-400">
+    {{ error }}
+  </div>
+
+  <!-- ============================================ -->
+  <!-- LOADING SKELETON -->
+  <!-- ============================================ -->
+  <div *ngIf="isLoading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div *ngFor="let i of [1,2,3,4]"
+         class="h-[130px] rounded-[13px] border border-[#dbe4ed] dark:border-slate-800 bg-white dark:bg-slate-900 animate-pulse">
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- KPI CARDS -->
+  <!-- ============================================ -->
+  <div *ngIf="!isLoading && stats" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+
+    <!-- KPI 1 : Utilisateurs actifs -->
+    <div class="rounded-[13px] border border-[#dbe4ed] dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+      <div class="flex items-center justify-between">
+        <p class="text-[11px] font-semibold text-[#66809f] dark:text-slate-400 uppercase tracking-wide">
+          Utilisateurs actifs
+        </p>
+        <span class="text-[16px]">👥</span>
+      </div>
+      <p class="text-[28px] font-bold text-[#101827] dark:text-white mt-2">
+        {{ stats.activeUsers }}<span class="text-[16px] text-[#66809f]">/{{ stats.totalUsers }}</span>
+      </p>
+      <p class="text-[11px] text-emerald-500 mt-1 font-medium">
+        +{{ stats.newUsersThisMonth }} ce mois
+      </p>
+    </div>
+
+    <!-- KPI 2 : Départements -->
+    <div class="rounded-[13px] border border-[#dbe4ed] dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+      <div class="flex items-center justify-between">
+        <p class="text-[11px] font-semibold text-[#66809f] dark:text-slate-400 uppercase tracking-wide">
+          Départements
+        </p>
+        <span class="text-[16px]">🏥</span>
+      </div>
+      <p class="text-[28px] font-bold text-[#101827] dark:text-white mt-2">{{ stats.totalDepartments }}</p>
+      <p class="text-[11px] text-[#66809f] dark:text-slate-400 mt-1">Actifs dans le système</p>
+    </div>
+
+    <!-- KPI 3 : Chambres -->
+    <div class="rounded-[13px] border border-[#dbe4ed] dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+      <div class="flex items-center justify-between">
+        <p class="text-[11px] font-semibold text-[#66809f] dark:text-slate-400 uppercase tracking-wide">
+          Chambres
+        </p>
+        <span class="text-[16px]">🛏️</span>
+      </div>
+      <p class="text-[28px] font-bold text-emerald-500 mt-2">
+        {{ stats.availableRooms }}<span class="text-[16px] text-[#66809f]">/{{ stats.totalRooms }}</span>
+      </p>
+      <p class="text-[11px] text-[#66809f] dark:text-slate-400 mt-1">Disponibles</p>
+    </div>
+
+    <!-- KPI 4 : Rendez-vous + Notifications -->
+    <div class="rounded-[13px] border border-[#dbe4ed] dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+      <div class="flex items-center justify-between">
+        <p class="text-[11px] font-semibold text-[#66809f] dark:text-slate-400 uppercase tracking-wide">
+          Rendez-vous
+        </p>
+        <span class="text-[16px]">📅</span>
+      </div>
+      <p class="text-[28px] font-bold text-sky-500 mt-2">{{ stats.appointmentsToday }}</p>
+      <p class="text-[11px] text-amber-500 mt-1 font-medium">
+        🔔 {{ stats.unreadNotifications }} notifications non lues
+      </p>
+    </div>
+
+  </div>
+
+  <!-- ============================================ -->
+  <!-- GRID 2 COLONNES : Role Distribution + Recent Activity -->
+  <!-- ============================================ -->
+  <div *ngIf="!isLoading" class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
+
+    <!-- ============================================ -->
+    <!-- RÉPARTITION PAR RÔLE -->
+    <!-- ============================================ -->
+    <section class="rounded-[13px] border border-[#dbe4ed] dark:border-slate-800 bg-white dark:bg-slate-900">
+      <div class="border-b border-[#e3eaf2] dark:border-slate-800 px-5 py-4">
+        <h2 class="text-[14px] font-bold text-[#101827] dark:text-white">
+          Répartition des utilisateurs par rôle
+        </h2>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div *ngFor="let role of roleDistribution">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[13px] font-medium text-[#101827] dark:text-white">{{ role.role }}</span>
+            <span class="text-[12px] text-[#66809f] dark:text-slate-400">
+              <span class="font-bold text-[#101827] dark:text-white">{{ role.count }}</span>
+              ({{ role.percent }}%)
+            </span>
+          </div>
+          <div class="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div class="h-full rounded-full transition-all"
+                 [ngClass]="role.color"
+                 [style.width.%]="role.percent">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- RECENT ACTIVITY -->
+    <!-- ============================================ -->
+    <section class="rounded-[13px] border border-[#dbe4ed] dark:border-slate-800 bg-white dark:bg-slate-900">
+      <div class="border-b border-[#e3eaf2] dark:border-slate-800 px-5 py-4">
+        <h2 class="text-[14px] font-bold text-[#101827] dark:text-white">
+          Activité récente
+        </h2>
+      </div>
+
+      <div *ngIf="recentActivity.length === 0"
+           class="p-10 text-center text-[#66809f] dark:text-slate-500 text-[13px]">
+        Aucune activité récente
+      </div>
+
+      <div *ngFor="let activity of recentActivity"
+           class="flex items-start gap-3 border-b border-[#eef2f7] dark:border-slate-800 last:border-0 px-5 py-3">
+        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
+             [ngClass]="getActivityColor(activity.type)">
+          <span class="text-[12px]">●</span>
+        </div>
+        <div class="min-w-0 flex-1">
+          <p class="text-[13px] font-bold text-[#101827] dark:text-white truncate">{{ activity.title }}</p>
+          <p class="text-[11px] text-[#66809f] dark:text-slate-400 truncate">{{ activity.description }}</p>
+        </div>
+        <span class="shrink-0 text-[10px] text-[#8fa2b8] dark:text-slate-500">{{ activity.timestamp }}</span>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ============================================ -->
+  <!-- SYSTEM ALERTS -->
+  <!-- ============================================ -->
+  <section *ngIf="!isLoading && alerts.length > 0"
+           class="rounded-[13px] border border-[#dbe4ed] dark:border-slate-800 bg-white dark:bg-slate-900">
+    <div class="border-b border-[#e3eaf2] dark:border-slate-800 px-5 py-4">
+      <h2 class="text-[14px] font-bold text-[#101827] dark:text-white">
+        Alertes système
+      </h2>
+    </div>
+
+    <div class="p-5 space-y-2">
+      <div *ngFor="let alert of alerts"
+           class="flex items-center gap-3 rounded-[9px] border px-4 py-2.5 text-[12px]"
+           [ngClass]="getAlertClass(alert.severity)">
+        <span class="font-bold text-[10px] uppercase tracking-wide">{{ alert.severity }}</span>
+        <span class="flex-1">{{ alert.message }}</span>
+        <span class="text-[10px] opacity-70">{{ alert.timestamp }}</span>
+      </div>
+    </div>
+  </section>
+
+</div>

@@ -24,6 +24,7 @@ import {
   CalendarClock,
   Gauge,
   BedDouble,
+  UserPlus,
 } from 'lucide-angular';
 
 import { HlmSidebarImports, HlmSidebarService } from '@spartan-ng/helm/sidebar';
@@ -95,6 +96,7 @@ export class AppSidebarComponent {
     switch (role) {
       case 'IT_DEV':
         return [
+          { title: 'System Overview', url: '/overview', icon: LayoutDashboard },
           { title: 'System Monitoring', url: '/system-monitoring', icon: Gauge },
           { title: 'Security Logs', url: '/security-logs', icon: ShieldCheck },
           { title: 'AI Module Settings', url: '/ai-settings', icon: Cpu },
@@ -128,9 +130,11 @@ export class AppSidebarComponent {
         ];
       case 'RECEPTIONIST':
         return [
+          { title: 'Overview', url: '/overview', icon: LayoutDashboard },
           { title: 'Appointments', url: '/appointments', icon: CalendarClock },
           { title: 'Patient Directory', url: '/patients', icon: Users },
           { title: 'Live Triage Queue', url: '/triage-queue', icon: Activity, badge: '4' },
+          { title: 'Walk-in Registration', url: '/walk-in-registration', icon: UserPlus },
           { title: 'Billing', url: '/billing', icon: CreditCard },
           { title: 'Notifications', url: '/notifications', icon: Bell, badge: badgeStr },
         ];
