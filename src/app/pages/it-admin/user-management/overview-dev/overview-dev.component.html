@@ -1,0 +1,286 @@
+<div class="bg-[#f4f7fb] dark:bg-[#0f172a] text-[#0f172a] dark:text-slate-100 transition-colors min-h-screen p-6">
+
+  <!-- ============================================ -->
+  <!-- HEADER -->
+  <!-- ============================================ -->
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-[22px] font-bold text-[#101827] dark:text-white">Developer Overview</h1>
+      <p class="text-[13px] text-[#66809f] dark:text-slate-400 mt-1">
+        Real-time system health, deployments and logs.
+      </p>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <span class="flex items-center gap-1.5 text-[11px] font-medium text-emerald-500">
+        <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        Live monitoring
+      </span>
+      <button (click)="refresh()"
+              class="flex h-9 cursor-pointer items-center gap-2 rounded-[9px] border border-[#d7e2ed] dark:border-slate-700
+                     bg-white dark:bg-slate-800 px-4 text-[13px] font-medium text-[#334155] dark:text-slate-300
+                     hover:bg-[#f6f8fb] dark:hover:bg-slate-700 transition">
+        <span>↻</span>
+        Refresh
+      </button>
+    </div>
+  </div>
+
+  <!-- ERROR -->
+  <div *ngIf="error"
+       class="mb-5 rounded-[10px] border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20
+              px-4 py-2.5 text-[13px] text-red-600 dark:text-red-400">
+    {{ error }}
+  </div>
+
+  <!-- LOADING -->
+  <div *ngIf="isLoading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div *ngFor="let i of [1,2,3,4]"
+         class="h-[130px] rounded-[13px] border border-[#dbe4ed] dark:border-slate-800 bg-white dark:bg-slate-900 animate-pulse">
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- KPI CARDS -->
+  <!-- ============================================ -->
+  <div *ngIf="!isLoading && kpis" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+
+    <!-- Services actifs -->
+    <div class="rounded-[13px] border border-[#dbe4ed] dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+      <div class="flex items-center justify-between">
+        <p class="text-[11px] font-semibold text-[#66809f] dark:text-slate-400 uppercase tracking-wide">
+          Services actifs
+        </p>
+        <span class="text-[16px]">🟢</span>
+      </div>
+      <p class="text-[28px] font-bold text-emerald-500 mt-2">
+        {{ kpis.activeServices }}<span class="text-[16px] text-[#66809f]">/{{ kpis.totalServices }}</span>
+      </p>
+      <p class="text-[11px] text-emerald-500 mt-1 font-medium">
+        Uptime : {{ kpis.uptimePercent }}%
+      </p>
+    </div>
+
+    <!-- Erreurs 24h -->
+    <div class="rounded-[13px] border border-[#dbe4ed] dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+      <div class="flex items-center justify-between">
+        <p class="text-[11px] font-semibold text-[#66809f] dark:text-slate-400 uppercase tracking-wide">
+          Erreurs 24h
+        </p>
+        <span class="text-[16px]">🐛</span>
+      </div>
+      <p class="text-[28px] font-bold text-red-500 mt-2">{{ kpis.errorsLast24h }}</p>
+      <p class="text-[11px] text-amber-500 mt-1 font-medium">
+        {{ kpis.warningsLast24h }} warnings
+      </p>
+    </div>
+
+    <!-- Temps de réponse -->
+    <div class="rounded-[13px] border border-[#dbe4ed] dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+      <div class="flex items-center justify-between">
+        <p class="text-[11px] font-semibold text-[#66809f] dark:text-slate-400 uppercase tracking-wide">
+          Temps de réponse
+        </p>
+        <span class="text-[16px]">⚡</span>
+      </div>
+      <p class="text-[28px] font-bold text-sky-500 mt-2">
+        {{ kpis.avgResponseTimeMs }}<span class="text-[14px] text-[#66809f]"> ms</span>
+      </p>
+      <p class="text-[11px] text-[#66809f] dark:text-slate-400 mt-1">Moyenne API</p>
+    </div>
+
+    <!-- Déploiements + Sessions -->
+    <div class="rounded-[13px] border border-[#dbe4ed] dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+      <div class="flex items-center justify-between">
+        <p class="text-[11px] font-semibold text-[#66809f] dark:text-slate-400 uppercase tracking-wide">
+          Déploiements
+        </p>
+        <span class="text-[16px]">📦</span>
+      </div>
+      <p class="text-[28px] font-bold text-[#101827] dark:text-white mt-2">
+        {{ kpis.deploymentsThisWeek }}<span class="text-[14px] text-[#66809f]"> / semaine</span>
+      </p>
+      <p class="text-[11px] text-[#66809f] dark:text-slate-400 mt-1">
+        {{ kpis.activeSessions }} sessions actives
+      </p>
+    </div>
+
+  </div>
+
+  <!-- ============================================ -->
+  <!-- SYSTEM HEALTH -->
+  <!-- ============================================ -->
+  <section *ngIf="!isLoading && systemHealth"
+           class="rounded-[13px] border border-[#dbe4ed] dark:border-slate-800 bg-white dark:bg-slate-900 mb-5">
+    <div class="border-b border-[#e3eaf2] dark:border-slate-800 px-5 py-4">
+      <h2 class="text-[14px] font-bold text-[#101827] dark:text-white">System Health</h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 p-5">
+      <!-- CPU -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[12px] font-medium text-[#101827] dark:text-white">CPU Usage</span>
+          <span class="text-[13px] font-bold text-[#101827] dark:text-white">{{ systemHealth.cpuUsage }}%</span>
+        </div>
+        <div class="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+          <div class="h-full rounded-full transition-all"
+               [ngClass]="getHealthBarColor(systemHealth.cpuUsage)"
+               [style.width.%]="systemHealth.cpuUsage">
+          </div>
+        </div>
+      </div>
+
+      <!-- Memory -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[12px] font-medium text-[#101827] dark:text-white">Memory Usage</span>
+          <span class="text-[13px] font-bold text-[#101827] dark:text-white">{{ systemHealth.memoryUsage }}%</span>
+        </div>
+        <div class="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+          <div class="h-full rounded-full transition-all"
+               [ngClass]="getHealthBarColor(systemHealth.memoryUsage)"
+               [style.width.%]="systemHealth.memoryUsage">
+          </div>
+        </div>
+      </div>
+
+      <!-- Disk -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[12px] font-medium text-[#101827] dark:text-white">Disk Usage</span>
+          <span class="text-[13px] font-bold text-[#101827] dark:text-white">{{ systemHealth.diskUsage }}%</span>
+        </div>
+        <div class="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+          <div class="h-full rounded-full transition-all"
+               [ngClass]="getHealthBarColor(systemHealth.diskUsage)"
+               [style.width.%]="systemHealth.diskUsage">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Network -->
+    <div class="border-t border-[#eef2f7] dark:border-slate-800 grid grid-cols-2 gap-5 px-5 py-3">
+      <div class="flex items-center justify-between">
+        <span class="text-[12px] text-[#66809f] dark:text-slate-400">↓ Network In</span>
+        <span class="text-[13px] font-bold text-emerald-500">{{ systemHealth.networkIn }}</span>
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="text-[12px] text-[#66809f] dark:text-slate-400">↑ Network Out</span>
+        <span class="text-[13px] font-bold text-sky-500">{{ systemHealth.networkOut }}</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================ -->
+  <!-- GRID : Services + Deployments -->
+  <!-- ============================================ -->
+  <div *ngIf="!isLoading" class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
+
+    <!-- SERVICES -->
+    <section class="rounded-[13px] border border-[#dbe4ed] dark:border-slate-800 bg-white dark:bg-slate-900">
+      <div class="border-b border-[#e3eaf2] dark:border-slate-800 px-5 py-4 flex items-center justify-between">
+        <h2 class="text-[14px] font-bold text-[#101827] dark:text-white">
+          Microservices
+        </h2>
+        <span class="text-[11px] text-[#66809f] dark:text-slate-400">
+          {{ services.length }} services
+        </span>
+      </div>
+
+      <div *ngFor="let svc of services"
+           class="flex items-center justify-between border-b border-[#eef2f7] dark:border-slate-800 last:border-0 px-5 py-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="h-2 w-2 rounded-full shrink-0"
+                [ngClass]="getServiceStatusColor(svc.status)">
+          </span>
+          <div class="min-w-0">
+            <p class="text-[13px] font-bold text-[#101827] dark:text-white truncate">{{ svc.name }}</p>
+            <p class="text-[11px] text-[#66809f] dark:text-slate-400">
+              {{ svc.version }} · checked {{ svc.lastCheck }}
+            </p>
+          </div>
+        </div>
+        <div class="shrink-0 text-right">
+          <p class="text-[13px] font-bold" [ngClass]="getServiceStatusText(svc.status)">
+            {{ svc.status }}
+          </p>
+          <p class="text-[11px] text-[#66809f] dark:text-slate-400">
+            {{ svc.responseTimeMs }} ms
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- DEPLOYMENTS -->
+    <section class="rounded-[13px] border border-[#dbe4ed] dark:border-slate-800 bg-white dark:bg-slate-900">
+      <div class="border-b border-[#e3eaf2] dark:border-slate-800 px-5 py-4">
+        <h2 class="text-[14px] font-bold text-[#101827] dark:text-white">
+          Recent Deployments
+        </h2>
+      </div>
+
+      <div *ngFor="let deploy of recentDeployments"
+           class="border-b border-[#eef2f7] dark:border-slate-800 last:border-0 px-5 py-3">
+        <div class="flex items-center justify-between mb-1">
+          <div class="flex items-center gap-2">
+            <span class="rounded-full px-2 py-0.5 text-[10px] font-bold"
+                  [ngClass]="getEnvironmentColor(deploy.environment)">
+              {{ deploy.environment }}
+            </span>
+            <span class="text-[12px] font-bold text-[#101827] dark:text-white">{{ deploy.version }}</span>
+          </div>
+          <span class="rounded-full px-2 py-0.5 text-[10px] font-bold"
+                [ngClass]="getDeploymentStatusColor(deploy.status)">
+            {{ deploy.status }}
+          </span>
+        </div>
+        <p class="text-[11px] text-[#66809f] dark:text-slate-400 truncate mb-1">
+          {{ deploy.commitMessage }}
+        </p>
+        <div class="flex items-center justify-between text-[10px] text-[#8fa2b8] dark:text-slate-500">
+          <span>By {{ deploy.deployedBy }}</span>
+          <span>{{ deploy.timestamp }}</span>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ============================================ -->
+  <!-- RECENT LOGS -->
+  <!-- ============================================ -->
+  <section *ngIf="!isLoading"
+           class="rounded-[13px] border border-[#dbe4ed] dark:border-slate-800 bg-white dark:bg-slate-900">
+    <div class="border-b border-[#e3eaf2] dark:border-slate-800 px-5 py-4 flex items-center justify-between">
+      <h2 class="text-[14px] font-bold text-[#101827] dark:text-white">
+        System Logs (Live)
+      </h2>
+      <span class="flex items-center gap-1.5 text-[11px] text-emerald-500 font-medium">
+        <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        Streaming
+      </span>
+    </div>
+
+    <div class="divide-y divide-[#eef2f7] dark:divide-slate-800 max-h-[400px] overflow-y-auto">
+      <div *ngFor="let log of recentLogs"
+           class="flex items-start gap-3 px-5 py-2.5 font-mono text-[12px] hover:bg-[#f6faff] dark:hover:bg-slate-800/40 transition">
+        <span class="shrink-0 font-bold w-[60px]"
+              [ngClass]="getLogLevelColor(log.level)">
+          {{ log.level }}
+        </span>
+        <span class="shrink-0 text-[#66809f] dark:text-slate-400 w-[180px] truncate">
+          [{{ log.source }}]
+        </span>
+        <span class="flex-1 text-[#172235] dark:text-slate-200 truncate">
+          {{ log.message }}
+        </span>
+        <span class="shrink-0 text-[10px] text-[#8fa2b8] dark:text-slate-500">
+          {{ log.timestamp }}
+        </span>
+      </div>
+    </div>
+  </section>
+
+</div>

@@ -1,0 +1,193 @@
+<div class="bg-[#f4f7fb] dark:bg-[#0f172a] text-[#0f172a] dark:text-slate-100 transition-colors min-h-screen p-6">
+
+  <!-- ============================================ -->
+  <!-- HEADER -->
+  <!-- ============================================ -->
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-[22px] font-bold text-[#101827] dark:text-white">Receptionist Overview</h1>
+      <p class="text-[13px] text-[#66809f] dark:text-slate-400 mt-1">
+        Welcome back — here is your daily snapshot.
+      </p>
+    </div>
+
+    <button (click)="refresh()"
+            class="flex h-9 cursor-pointer items-center gap-2 rounded-[9px] border border-[#d7e2ed] dark:border-slate-700
+                   bg-white dark:bg-slate-800 px-4 text-[13px] font-medium text-[#334155] dark:text-slate-300
+                   hover:bg-[#f6f8fb] dark:hover:bg-slate-700 transition">
+      <span>↻</span>
+      Refresh
+    </button>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- ERROR -->
+  <!-- ============================================ -->
+  <div *ngIf="error"
+       class="mb-5 rounded-[10px] border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20
+              px-4 py-2.5 text-[13px] text-red-600 dark:text-red-400">
+    {{ error }}
+  </div>
+
+  <!-- ============================================ -->
+  <!-- LOADING -->
+  <!-- ============================================ -->
+  <div *ngIf="isLoading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div *ngFor="let i of [1,2,3,4]"
+         class="h-[130px] rounded-[13px] border border-[#dbe4ed] dark:border-slate-800 bg-white dark:bg-slate-900 animate-pulse">
+    </div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- KPI CARDS -->
+  <!-- ============================================ -->
+  <div *ngIf="!isLoading && kpis" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+
+    <!-- KPI 1 : Rendez-vous aujourd'hui -->
+    <div class="rounded-[13px] border border-[#dbe4ed] dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+      <div class="flex items-center justify-between">
+        <p class="text-[11px] font-semibold text-[#66809f] dark:text-slate-400 uppercase tracking-wide">
+          Rendez-vous aujourd'hui
+        </p>
+        <span class="text-[16px]">📅</span>
+      </div>
+      <p class="text-[28px] font-bold text-[#101827] dark:text-white mt-2">{{ kpis.appointmentsToday }}</p>
+      <p class="text-[11px] mt-1 font-medium"
+         [ngClass]="kpis.appointmentsChangePercent >= 0 ? 'text-emerald-500' : 'text-red-500'">
+        {{ kpis.appointmentsChangePercent >= 0 ? '↑' : '↓' }}
+        {{ kpis.appointmentsChangePercent }}% vs hier
+      </p>
+    </div>
+
+    <!-- KPI 2 : Confirmés / En attente -->
+    <div class="rounded-[13px] border border-[#dbe4ed] dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+      <div class="flex items-center justify-between">
+        <p class="text-[11px] font-semibold text-[#66809f] dark:text-slate-400 uppercase tracking-wide">
+          Confirmés
+        </p>
+        <span class="text-[16px]">✅</span>
+      </div>
+      <p class="text-[28px] font-bold text-emerald-500 mt-2">{{ kpis.confirmedToday }}</p>
+      <p class="text-[11px] text-[#66809f] dark:text-slate-400 mt-1">
+        <span class="text-amber-500 font-medium">{{ kpis.pendingToday }} en attente</span>
+        <span *ngIf="kpis.cancelledToday > 0" class="text-red-500 font-medium">
+          · {{ kpis.cancelledToday }} annulés
+        </span>
+      </p>
+    </div>
+
+    <!-- KPI 3 : File de triage -->
+    <div class="rounded-[13px] border border-[#dbe4ed] dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+      <div class="flex items-center justify-between">
+        <p class="text-[11px] font-semibold text-[#66809f] dark:text-slate-400 uppercase tracking-wide">
+          File de triage
+        </p>
+        <span class="text-[16px]">🚨</span>
+      </div>
+      <p class="text-[28px] font-bold text-red-500 mt-2">{{ kpis.triageWaiting }}</p>
+      <p class="text-[11px] mt-1 font-medium"
+         [ngClass]="kpis.triageCritical > 0 ? 'text-red-500' : 'text-emerald-500'">
+        {{ kpis.triageCritical > 0 ? '🔴 ' + kpis.triageCritical + ' critique(s)' : '✓ Aucun critique' }}
+      </p>
+    </div>
+
+    <!-- KPI 4 : Nouveaux patients -->
+    <div class="rounded-[13px] border border-[#dbe4ed] dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+      <div class="flex items-center justify-between">
+        <p class="text-[11px] font-semibold text-[#66809f] dark:text-slate-400 uppercase tracking-wide">
+          Nouveaux patients
+        </p>
+        <span class="text-[16px]">👤</span>
+      </div>
+      <p class="text-[28px] font-bold text-sky-500 mt-2">{{ kpis.newPatientsToday }}</p>
+      <p class="text-[11px] text-[#66809f] dark:text-slate-400 mt-1">
+        Attente moyenne : {{ kpis.avgWaitMinutes }} min
+      </p>
+    </div>
+
+  </div>
+
+  <!-- ============================================ -->
+  <!-- GRID 2 COLONNES -->
+  <!-- ============================================ -->
+  <div *ngIf="!isLoading" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+    <!-- ============================================ -->
+    <!-- RENDEZ-VOUS DU JOUR -->
+    <!-- ============================================ -->
+    <section class="rounded-[13px] border border-[#dbe4ed] dark:border-slate-800 bg-white dark:bg-slate-900">
+      <div class="border-b border-[#e3eaf2] dark:border-slate-800 px-5 py-4">
+        <h2 class="text-[14px] font-bold text-[#101827] dark:text-white">
+          Rendez-vous aujourd'hui
+          <span class="ml-1 text-[12px] font-normal text-[#66809f]">({{ todaysAppointments.length }})</span>
+        </h2>
+      </div>
+
+      <div *ngIf="todaysAppointments.length === 0"
+           class="p-10 text-center text-[#66809f] dark:text-slate-500 text-[13px]">
+        Aucun rendez-vous aujourd'hui
+      </div>
+
+      <div *ngFor="let appt of todaysAppointments"
+           class="flex items-center justify-between border-b border-[#eef2f7] dark:border-slate-800 last:border-0 px-5 py-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full
+                      bg-sky-100 dark:bg-sky-500/20 text-sky-600 dark:text-sky-400 text-[12px] font-bold">
+            {{ appt.appointmentTime }}
+          </div>
+          <div class="min-w-0">
+            <p class="text-[13px] font-bold text-[#101827] dark:text-white truncate">{{ appt.patientName }}</p>
+            <p class="text-[11px] text-[#66809f] dark:text-slate-400 truncate">
+              Dr. {{ appt.doctorName }} · {{ appt.departmentName }}
+            </p>
+          </div>
+        </div>
+        <span class="shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-semibold"
+              [ngClass]="getStatusClass(appt.status)">
+          {{ appt.status }}
+        </span>
+      </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- FILE DE TRIAGE -->
+    <!-- ============================================ -->
+    <section class="rounded-[13px] border border-[#dbe4ed] dark:border-slate-800 bg-white dark:bg-slate-900">
+      <div class="border-b border-[#e3eaf2] dark:border-slate-800 px-5 py-4 flex items-center justify-between">
+        <h2 class="text-[14px] font-bold text-[#101827] dark:text-white">
+          Live Triage Queue
+          <span class="ml-1 text-[12px] font-normal text-[#66809f]">({{ triageQueue.length }})</span>
+        </h2>
+        <span class="flex items-center gap-1.5 text-[11px] text-emerald-500 font-medium">
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          Live
+        </span>
+      </div>
+
+      <div *ngIf="triageQueue.length === 0"
+           class="p-10 text-center text-[#66809f] dark:text-slate-500 text-[13px]">
+        Aucun patient en triage
+      </div>
+
+      <div *ngFor="let item of triageQueue"
+           class="flex items-center justify-between border-b border-[#eef2f7] dark:border-slate-800 last:border-0 px-5 py-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full
+                      bg-slate-100 dark:bg-slate-700 text-[11px] font-bold text-slate-600 dark:text-slate-300">
+            {{ item.arrivalTime }}
+          </div>
+          <div class="min-w-0">
+            <p class="text-[13px] font-bold text-[#101827] dark:text-white truncate">{{ item.patientName }}</p>
+            <p class="text-[11px] text-[#66809f] dark:text-slate-400 truncate">{{ item.symptoms }}</p>
+          </div>
+        </div>
+        <span class="shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-bold"
+              [ngClass]="getPriorityClass(item.priority)">
+          {{ item.priority }}
+        </span>
+      </div>
+    </section>
+
+  </div>
+
+</div>
