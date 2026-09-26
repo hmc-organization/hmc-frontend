@@ -22,12 +22,13 @@ import {
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { toast } from '@spartan-ng/brain/sonner';
-import {
-  AvailableSlotDTO,
-  DepartmentService,
-} from '../../../../../core/services/department/department';
+import { DepartmentService } from '../../../../../core/services/department/department';
 import { ConsultationService } from '../../../../../core/services/consultation/consultation';
 import { toIsoDate } from '../../../../../core/services/agenda/agenda';
+import {
+  AppointmentService,
+  AvailableSlotDTO,
+} from '../../../../../core/services/appointment/appointment';
 
 @Component({
   selector: 'app-follow-up-dialog',
@@ -37,6 +38,7 @@ import { toIsoDate } from '../../../../../core/services/agenda/agenda';
 })
 export class FollowUpDialogComponent implements OnChanges {
   private departmentService = inject(DepartmentService);
+  private appointmentService = inject(AppointmentService);
   private consultationService = inject(ConsultationService);
   private cdr = inject(ChangeDetectorRef);
 
@@ -95,7 +97,11 @@ export class FollowUpDialogComponent implements OnChanges {
   }
 
   isSelectable(day: Date): boolean {
-    const startOfToday = new Date(this.today.getFullYear(), this.today.getMonth(), this.today.getDate());
+    const startOfToday = new Date(
+      this.today.getFullYear(),
+      this.today.getMonth(),
+      this.today.getDate(),
+    );
     return day >= startOfToday;
   }
 
@@ -134,19 +140,21 @@ export class FollowUpDialogComponent implements OnChanges {
     this.slots = [];
     this.cdr.detectChanges();
 
-    this.departmentService.getAvailableSlots(this.doctorId, toIsoDate(this.selectedDate)).subscribe({
-      next: (slots) => {
-        this.slots = slots;
-        this.isLoadingSlots = false;
-        this.cdr.detectChanges();
-      },
-      error: (err) => {
-        console.error('Error loading slots:', err);
-        toast.error(err?.error?.message || 'Failed to load available slots.');
-        this.isLoadingSlots = false;
-        this.cdr.detectChanges();
-      },
-    });
+    this.appointmentService
+      .getAvailableSlots(this.doctorId, toIsoDate(this.selectedDate))
+      .subscribe({
+        next: (slots) => {
+          this.slots = slots;
+          this.isLoadingSlots = false;
+          this.cdr.detectChanges();
+        },
+        error: (err) => {
+          console.error('Error loading slots:', err);
+          toast.error(err?.error?.message || 'Failed to load available slots.');
+          this.isLoadingSlots = false;
+          this.cdr.detectChanges();
+        },
+      });
   }
 
   selectSlot(slot: AvailableSlotDTO) {
