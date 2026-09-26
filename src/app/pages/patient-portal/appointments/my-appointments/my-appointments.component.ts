@@ -5,10 +5,11 @@ import { LucideAngularModule, CalendarDays, Plus } from 'lucide-angular';
 import { toast } from '@spartan-ng/brain/sonner';
 
 import { HeaderService } from '../../../../core/services/header/header';
+// ✅ Import m-gadd mn appointment service
 import {
-  DepartmentService,
+  AppointmentService,
   AppointmentResponseDTO,
-} from '../../../../core/services/department/department';
+} from '../../../../core/services/appointment/appointment';
 
 import { MyAppointmentsPageSkeletonComponent } from './components/my-appointments-page-skeleton/my-appointments-page-skeleton';
 import { MyAppointmentsToolbarComponent } from './components/my-appointments-toolbar/my-appointments-toolbar';
@@ -44,7 +45,8 @@ interface AppointmentView {
 })
 export class MyAppointmentsComponent implements OnInit {
   private headerService = inject(HeaderService);
-  private departmentService = inject(DepartmentService);
+  // ✅ Inject dyal AppointmentService
+  private appointmentService = inject(AppointmentService);
   private cdr = inject(ChangeDetectorRef);
 
   readonly calendarIcon = CalendarDays;
@@ -75,13 +77,14 @@ export class MyAppointmentsComponent implements OnInit {
     this.error = null;
     this.cdr.detectChanges();
 
-    this.departmentService.getMyAppointments().subscribe({
-      next: (data) => {
-        this.appointments = (data ?? []).map((a) => this.mapToView(a));
+    // ✅ Stcmlna appointmentService w 3tina types (implicit any fixed)
+    this.appointmentService.getMyAppointments().subscribe({
+      next: (data: AppointmentResponseDTO[]) => {
+        this.appointments = (data ?? []).map((a: AppointmentResponseDTO) => this.mapToView(a));
         this.isLoading = false;
         this.cdr.detectChanges();
       },
-      error: (err) => {
+      error: (err: any) => {
         if (err.status === 0) {
           this.error = 'Cannot connect to the server. Please verify the backend is running.';
         } else if (err.status === 401 || err.status === 403) {
