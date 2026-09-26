@@ -17,6 +17,7 @@ import {
   Stethoscope,
   ClipboardList,
   LayoutDashboard,
+  LayoutGrid,
   Users,
   Activity,
   CalendarDays,
@@ -121,12 +122,15 @@ export class AppSidebarComponent {
         ];
       case 'DOCTOR':
         return [
+          // Daily work
           { title: 'My Agenda', url: '/appointments', icon: CalendarDays },
           { title: 'My Patients', url: '/patients', icon: Users },
-          { title: 'Medical Records', url: '/records', icon: Folder },
+          // Urgent care
           { title: 'AI Triage Queue', url: '/triage-queue', icon: Activity, badge: '4' },
+          { title: 'Patient Flow Board', url: '/patient-flow', icon: LayoutGrid },
+          // Follow-up & insights
           { title: 'Prescriptions', url: '/prescriptions', icon: Pill },
-          { title: 'Notifications', url: '/notifications', icon: Bell, badge: badgeStr },
+          { title: 'My Workload', url: '/workload', icon: Timer },
         ];
       case 'RECEPTIONIST':
         return [

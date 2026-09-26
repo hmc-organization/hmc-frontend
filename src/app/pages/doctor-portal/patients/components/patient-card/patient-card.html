@@ -1,0 +1,56 @@
+<div class="flex h-full flex-col rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm">
+    <div class="flex items-center gap-3">
+        <div class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-sky-600 text-sm font-bold dark:bg-sky-500/20">
+            {{ initials }}
+        </div>
+        <div class="min-w-0">
+            <h3 class="truncate text-base font-bold text-slate-800 dark:text-slate-100">{{ patient.name }}</h3>
+            <p class="font-mono text-xs text-slate-400 dark:text-slate-500">{{ patient.cin }}</p>
+        </div>
+    </div>
+
+    <dl class="mt-5 space-y-2 text-sm">
+        <div class="flex items-center justify-between gap-4">
+            <dt class="text-slate-500 dark:text-slate-400">Age</dt>
+            <dd class="font-semibold text-slate-700 dark:text-slate-200">{{ patient.age }} y</dd>
+        </div>
+        <div class="flex items-center justify-between gap-4">
+            <dt class="text-slate-500 dark:text-slate-400">Last seen</dt>
+            <dd class="font-semibold text-slate-700 dark:text-slate-200">{{ lastSeen ?? '—' }}</dd>
+        </div>
+        <div class="flex items-center justify-between gap-4">
+            <dt class="shrink-0 text-slate-500 dark:text-slate-400">Last reason</dt>
+            <dd class="truncate font-semibold text-slate-700 dark:text-slate-200">{{ patient.lastReason ?? '—' }}</dd>
+        </div>
+    </dl>
+
+    <div class="mt-4 grid grid-cols-3 gap-2">
+        <div class="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 px-2 py-2 text-center">
+            <div class="text-[10px] text-slate-400 dark:text-slate-500">BP</div>
+            <div class="font-mono text-xs font-bold text-slate-700 dark:text-slate-200">{{ patient.vitals?.bloodPressure || '—' }}</div>
+        </div>
+        <div class="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 px-2 py-2 text-center">
+            <div class="text-[10px] text-slate-400 dark:text-slate-500">HR</div>
+            <div class="font-mono text-xs font-bold text-slate-700 dark:text-slate-200">
+                {{ patient.vitals?.heartRate ? patient.vitals?.heartRate + ' bpm' : '—' }}
+            </div>
+        </div>
+        <div class="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 px-2 py-2 text-center">
+            <div class="text-[10px] text-slate-400 dark:text-slate-500">Weight</div>
+            <div class="font-mono text-xs font-bold text-slate-700 dark:text-slate-200">
+                {{ patient.vitals?.weight ? patient.vitals?.weight + ' kg' : '—' }}
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-auto grid grid-cols-2 gap-3 pt-5">
+        <button hlmBtn variant="outline" type="button" (click)="records.emit(patient)"
+            class="h-10 flex items-center justify-center gap-2 cursor-pointer dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">
+            <lucide-icon [img]="RecordsIcon" class="size-4"></lucide-icon> Records
+        </button>
+        <button hlmBtn variant="default" type="button" (click)="summary.emit(patient)"
+            class="h-10 flex items-center justify-center gap-2 bg-sky-500 hover:bg-sky-600 text-white rounded-lg shadow-sm cursor-pointer transition-colors font-medium">
+            <lucide-icon [img]="SummaryIcon" class="size-4"></lucide-icon> Summary
+        </button>
+    </div>
+</div>

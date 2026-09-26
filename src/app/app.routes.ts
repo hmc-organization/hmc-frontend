@@ -2,7 +2,7 @@ import { Routes } from '@angular/router';
 import { guestGuard } from './core/guards/guest-guard';
 import { authGuard } from './core/guards/auth-guard';
 import { roleGuard } from './core/guards/role-guard';
-import { roleMatchGuard } from './core/guards/role-match-guard';
+import { redirectRoleTo, roleMatchGuard } from './core/guards/role-match-guard';
 import { completeProfileGuard } from './core/guards/complete-profile-guard';
 import { NotFoundComponent } from './pages/not-found/not-found';
 
@@ -62,10 +62,25 @@ export const routes: Routes = [
       ),
 
     children: [
+      // Doctors land on their agenda (default page)
+      {
+        path: '',
+        pathMatch: 'full',
+        canMatch: [redirectRoleTo('DOCTOR', '/appointments')],
+        children: [],
+      },
       {
         path: '',
         redirectTo: 'overview',
         pathMatch: 'full',
+      },
+
+      // Doctor has no overview: every redirect to /overview (login, guards) lands on the agenda
+      {
+        path: 'overview',
+        pathMatch: 'full',
+        canMatch: [redirectRoleTo('DOCTOR', '/appointments')],
+        children: [],
       },
 
       // Patient Overview (Loads when role is PATIENT)
@@ -209,6 +224,24 @@ export const routes: Routes = [
       // ==========================================
       // DOCTOR / RECEPTIONIST / CLINICAL
       // ==========================================
+      // Doctor agenda (loads when role is DOCTOR)
+      {
+        path: 'appointments',
+        canMatch: [roleMatchGuard('DOCTOR')],
+        loadComponent: () =>
+          import('./pages/doctor-portal/agenda/agenda.component').then((m) => m.AgendaComponent),
+      },
+      {
+        path: 'consultation/:id',
+        canActivate: [roleGuard],
+        data: {
+          roles: ['DOCTOR'],
+        },
+        loadComponent: () =>
+          import('./pages/doctor-portal/consultation/consultation.component').then(
+            (m) => m.ConsultationComponent,
+          ),
+      },
       {
         path: 'appointments',
         canActivate: [roleGuard],
@@ -217,6 +250,26 @@ export const routes: Routes = [
         },
         loadComponent: () =>
           import('./pages/appointments/appointments').then((m) => m.AppointmentsComponent),
+      },
+      {
+        path: 'patients/:id/records',
+        canActivate: [roleGuard],
+        data: {
+          roles: ['DOCTOR'],
+        },
+        loadComponent: () =>
+          import('./pages/doctor-portal/records/records.component').then(
+            (m) => m.PatientRecordsComponent,
+          ),
+      },
+      // Doctor patients (loads when role is DOCTOR)
+      {
+        path: 'patients',
+        canMatch: [roleMatchGuard('DOCTOR')],
+        loadComponent: () =>
+          import('./pages/doctor-portal/patients/patients.component').then(
+            (m) => m.MyPatientsComponent,
+          ),
       },
       {
         path: 'patients',
@@ -249,6 +302,15 @@ export const routes: Routes = [
             (m) => m.WalkInRegistrationComponent,
           ),
       },
+      // Doctor prescriptions history (loads when role is DOCTOR)
+      {
+        path: 'prescriptions',
+        canMatch: [roleMatchGuard('DOCTOR')],
+        loadComponent: () =>
+          import('./pages/doctor-portal/prescriptions/prescriptions.component').then(
+            (m) => m.PrescriptionsComponent,
+          ),
+      },
       {
         path: 'prescriptions',
         canActivate: [roleGuard],
@@ -275,13 +337,26 @@ export const routes: Routes = [
           import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
       },
       {
+        path: 'patient-flow',
+        canActivate: [roleGuard],
+        data: {
+          roles: ['DOCTOR'],
+        },
+        loadComponent: () =>
+          import('./pages/doctor-portal/flow-board/flow-board.component').then(
+            (m) => m.FlowBoardComponent,
+          ),
+      },
+      {
         path: 'workload',
         canActivate: [roleGuard],
         data: {
           roles: ['DOCTOR'],
         },
         loadComponent: () =>
-          import('./pages/dashboard/overview/overview.component').then((m) => m.OverviewComponent),
+          import('./pages/doctor-portal/workload/workload.component').then(
+            (m) => m.WorkloadComponent,
+          ),
       },
 
       // ==========================================

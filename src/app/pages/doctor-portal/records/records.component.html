@@ -1,0 +1,52 @@
+<div class="flex flex-col p-6">
+    <app-agenda-alerts></app-agenda-alerts>
+
+    <div class="mb-6 flex items-center gap-5">
+        <a routerLink="/patients"
+            class="inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-sky-500 dark:text-slate-400 transition-colors cursor-pointer">
+            <lucide-icon [img]="BackIcon" class="size-4"></lucide-icon> My Patients
+        </a>
+
+        <div class="h-8 w-px bg-slate-200 dark:bg-slate-800"></div>
+
+        @if (isLoading || !records) {
+        <div class="flex items-center gap-3">
+            <hlm-skeleton class="size-11 rounded-full dark:bg-slate-800" />
+            <div>
+                <hlm-skeleton class="h-4 w-36 dark:bg-slate-800" />
+                <hlm-skeleton class="mt-2 h-3 w-44 dark:bg-slate-800" />
+            </div>
+        </div>
+        } @else {
+        <div class="flex items-center gap-3">
+            <div class="flex size-11 items-center justify-center rounded-full bg-sky-500 text-sm font-bold text-white">
+                {{ initials }}
+            </div>
+            <div>
+                <h2 class="text-base font-bold text-slate-800 dark:text-slate-100">{{ records.patient.name }}</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">
+                    {{ records.patient.gender }} · {{ records.patient.age }} y · {{ records.patient.cin }}
+                </p>
+            </div>
+        </div>
+        }
+    </div>
+
+    <app-vitals-card [vitals]="records?.vitals ?? null" [isLoading]="isLoading">
+    </app-vitals-card>
+
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 items-stretch">
+        <div class="lg:col-span-2">
+            <app-allergies-card [allergies]="records?.allergies ?? []" [isLoading]="isLoading"></app-allergies-card>
+        </div>
+        <div class="lg:col-span-3">
+            <app-consultations-card [consultations]="records?.consultations ?? []" [isLoading]="isLoading">
+            </app-consultations-card>
+        </div>
+    </div>
+
+    <app-documents-card [documents]="records?.documents ?? []" [isLoading]="isLoading" [isUploading]="isUploading"
+        (upload)="uploadDocument($event)" (openDocument)="openDocument($event)"
+        (downloadDocument)="downloadDocument($event)">
+    </app-documents-card>
+</div>

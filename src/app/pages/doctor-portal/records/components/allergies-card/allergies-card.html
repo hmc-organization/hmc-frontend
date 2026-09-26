@@ -1,0 +1,25 @@
+<div class="h-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm">
+    <div class="flex items-center gap-2.5">
+        <lucide-icon [img]="AlertIcon" class="size-4 text-red-500"></lucide-icon>
+        <h2 class="text-base font-bold text-slate-800 dark:text-slate-100">Allergies</h2>
+    </div>
+
+    <div class="mt-5 space-y-2.5">
+        @if (isLoading) {
+        @for (skeleton of [1, 2, 3]; track $index) {
+        <hlm-skeleton class="h-12 w-full rounded-lg dark:bg-slate-800" />
+        }
+        } @else {
+        @for (allergy of allergies; track allergy.name) {
+        <div class="flex items-center justify-between rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 px-4 py-3">
+            <span class="text-sm font-medium text-slate-700 dark:text-slate-200">{{ allergy.name }}</span>
+            <span class="rounded-full px-2.5 py-1 text-xs font-semibold" [ngClass]="getPillClass(allergy.severity)">
+                {{ getSeverityLabel(allergy.severity) }}
+            </span>
+        </div>
+        } @empty {
+        <p class="py-8 text-center text-sm text-slate-400 dark:text-slate-500">No known allergies.</p>
+        }
+        }
+    </div>
+</div>

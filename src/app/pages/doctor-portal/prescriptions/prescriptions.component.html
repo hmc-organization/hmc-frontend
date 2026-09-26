@@ -1,0 +1,9 @@
+<div class="h-full flex flex-col p-6">
+    <app-agenda-alerts></app-agenda-alerts>
+
+    <app-prescription-table [prescriptions]="prescriptions" [totalElements]="totalElements" [totalPages]="totalPages"
+        [currentPage]="currentPage" [pageSize]="pageSize" [searchQuery]="searchQuery" [isLoading]="isLoading"
+        (searchQueryChange)="onSearchChange($event)" (pageChange)="changePage($event)"
+        (download)="downloadPrescription($event)">
+    </app-prescription-table>
+</div>
