@@ -55,6 +55,13 @@ export class WebsocketService {
 
         this.liveUnreadCount.update((count) => count + 1);
 
+        // The AI Triage Queue page isn't built yet, so its alerts have nowhere to lead —
+        // keep them out of the toast popup too, same as the doctor's alert banner.
+        const isTriageAlert = notif.title.toUpperCase().includes('TRIAGE');
+        if (isTriageAlert) {
+          return;
+        }
+
         if (notif.type === 'CRITICAL') {
           toast.error(notif.title, { description: notif.message, duration: 8000 });
         } else if (notif.type === 'SUCCESS') {

@@ -10,7 +10,7 @@ import { CommonModule } from '@angular/common';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { LucideAngularModule, Cpu, Search, Moon, Sun } from 'lucide-angular';
+import { LucideAngularModule, Search, Moon, Sun } from 'lucide-angular';
 import { HeaderService } from '../../../../core/services/header/header';
 import { ThemeService } from '../../../../core/services/theme/theme.service';
 import { AuthService } from '../../../../core/services/auth/auth';
@@ -39,7 +39,6 @@ export class SiteHeaderComponent implements OnInit, OnDestroy {
   private authService = inject(AuthService);
   private notificationService = inject(NotificationService);
 
-  CpuIcon = Cpu;
   SearchIcon = Search;
   MoonIcon = Moon;
   SunIcon = Sun;

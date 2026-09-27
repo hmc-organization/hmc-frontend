@@ -51,6 +51,7 @@ export class WorkloadService {
           cancelledCount: data.cancelledCount,
         },
         perDay: (data.perDay ?? []).map((day) => ({
+          date: day.date,
           label: day.dayLabel,
           completed: day.completed,
           cancelled: day.cancelled,

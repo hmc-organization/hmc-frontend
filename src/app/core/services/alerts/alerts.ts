@@ -19,7 +19,13 @@ export class AlertsService {
   readonly alerts = computed<AgendaAlertDTO[]>(() =>
     this.notificationService
       .notifications()
-      .filter((item) => !item.read && (item.type === 'CRITICAL' || item.type === 'WARNING'))
+      .filter(
+        (item) =>
+          !item.read &&
+          (item.type === 'CRITICAL' || item.type === 'WARNING') &&
+          // The AI Triage Queue page isn't built yet, so its alerts have nowhere to lead.
+          !item.title.toUpperCase().includes('TRIAGE'),
+      )
       .map((item) => this.toAlert(item)),
   );
 

@@ -98,9 +98,10 @@ export class AppSidebarComponent {
       case 'IT_DEV':
         return [
           { title: 'System Overview', url: '/overview', icon: LayoutDashboard },
-          { title: 'System Monitoring', url: '/system-monitoring', icon: Gauge },
-          { title: 'Security Logs', url: '/security-logs', icon: ShieldCheck },
-          { title: 'AI Module Settings', url: '/ai-settings', icon: Cpu },
+          // Not built yet — hidden until they are (routes still exist).
+          // { title: 'System Monitoring', url: '/system-monitoring', icon: Gauge },
+          // { title: 'Security Logs', url: '/security-logs', icon: ShieldCheck },
+          // { title: 'AI Module Settings', url: '/ai-settings', icon: Cpu },
         ];
       case 'IT_MANAGER':
         return [
@@ -108,17 +109,19 @@ export class AppSidebarComponent {
           { title: 'User Management', url: '/users', icon: Users },
           { title: 'Departments', url: '/departments', icon: Building2 },
           { title: 'Rooms Management', url: '/rooms', icon: BedDouble },
-          { title: 'Security Logs', url: '/security-logs', icon: ShieldCheck },
-          { title: 'AI Module Settings', url: '/ai-settings', icon: Cpu },
+          // Not built yet — hidden until they are (routes still exist).
+          // { title: 'Security Logs', url: '/security-logs', icon: ShieldCheck },
+          // { title: 'AI Module Settings', url: '/ai-settings', icon: Cpu },
         ];
       case 'DIRECTOR':
         return [
           { title: 'Overview', url: '/overview', icon: LayoutDashboard },
           { title: 'Departments', url: '/departments', icon: Building2 },
           { title: 'Rooms Management', url: '/rooms', icon: BedDouble },
-          { title: 'Staff Management', url: '/staff', icon: Users },
-          { title: 'Statistics', url: '/statistics', icon: Activity },
-          { title: 'Payments', url: '/billing', icon: CreditCard },
+          // Not built yet — hidden until they are (routes still exist).
+          // { title: 'Staff Management', url: '/staff', icon: Users },
+          // { title: 'Statistics', url: '/statistics', icon: Activity },
+          // { title: 'Payments', url: '/billing', icon: CreditCard },
         ];
       case 'DOCTOR':
         return [
@@ -139,7 +142,8 @@ export class AppSidebarComponent {
           { title: 'Patient Directory', url: '/patients', icon: Users },
           { title: 'Live Triage Queue', url: '/triage-queue', icon: Activity, badge: '4' },
           { title: 'Walk-in Registration', url: '/walk-in-registration', icon: UserPlus },
-          { title: 'Billing', url: '/billing', icon: CreditCard },
+          // Not built yet — hidden until it is (route still exists).
+          // { title: 'Billing', url: '/billing', icon: CreditCard },
           { title: 'Notifications', url: '/notifications', icon: Bell, badge: badgeStr },
         ];
       case 'PATIENT':
@@ -154,9 +158,10 @@ export class AppSidebarComponent {
               { title: 'Book Appointment', url: '/patient/appointments/book' },
             ],
           },
-          { title: 'Medical Records', url: '/patient/records', icon: Folder },
+          // Not built yet — hidden until they are (routes still exist).
+          // { title: 'Medical Records', url: '/patient/records', icon: Folder },
           { title: 'Prescriptions', url: '/patient/prescriptions', icon: Pill },
-          { title: 'Payments', url: '/patient/billing', icon: CreditCard },
+          // { title: 'Payments', url: '/patient/billing', icon: CreditCard },
           { title: 'Notifications', url: '/patient/notifications', icon: Bell, badge: badgeStr },
         ];
     }
