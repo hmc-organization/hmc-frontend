@@ -1,0 +1,33 @@
+<div class="flex flex-col p-6">
+    <app-agenda-alerts></app-agenda-alerts>
+
+    <div class="mb-6 flex flex-col sm:flex-row items-center justify-between gap-4 w-full">
+        @if (isLoading || !workload) {
+        <hlm-skeleton class="h-5 w-40 dark:bg-slate-800" />
+        } @else {
+        <span class="text-sm font-medium text-slate-500 dark:text-slate-400">{{ workload.rangeLabel }}</span>
+        }
+
+        <div class="inline-flex h-10 items-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-1 shadow-sm">
+            @for (item of periods; track item.value) {
+            <button type="button" (click)="onPeriodChange(item.value)"
+                class="h-full px-3 rounded-md text-sm font-medium transition-colors cursor-pointer"
+                [ngClass]="period === item.value
+                    ? 'bg-sky-500 text-white shadow-sm'
+                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white'">
+                {{ item.label }}
+            </button>
+            }
+        </div>
+    </div>
+
+    <app-workload-stats [stats]="workload?.stats ?? null" [period]="period" [isLoading]="isLoading">
+    </app-workload-stats>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+        <app-daily-chart [days]="workload?.perDay ?? []" [isLoading]="isLoading"></app-daily-chart>
+        <app-type-chart [types]="workload?.byType ?? []" [isLoading]="isLoading"></app-type-chart>
+    </div>
+
+    <app-upcoming-chart [days]="workload?.upcoming ?? []" [isLoading]="isLoading"></app-upcoming-chart>
+</div>

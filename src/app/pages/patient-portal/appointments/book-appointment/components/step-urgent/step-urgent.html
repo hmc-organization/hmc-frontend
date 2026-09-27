@@ -1,0 +1,173 @@
+<section
+    class="mx-auto max-w-2xl rounded-[14px] border border-[#d6e1ee] dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+
+    <div class="flex items-start gap-3">
+        <div
+            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-[#fde8e8] dark:bg-red-500/10 text-hmc-critical">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10.3 3.6 2.9 17a2 2 0 0 0 1.8 3h14.6a2 2 0 0 0 1.8-3L13.7 3.6a2 2 0 0 0-3.4 0Z"></path>
+                <path d="M12 9v4"></path>
+                <path d="M12 17h.01"></path>
+            </svg>
+        </div>
+        <div>
+            <h2 class="text-[16px] font-bold text-[#101827] dark:text-white">Urgent Care — Case Details</h2>
+            <p class="text-[13px] text-[#66809f] dark:text-slate-400">Describe your symptoms so our AI triage can
+                evaluate your case.</p>
+        </div>
+    </div>
+
+    <div class="mt-7">
+        <label class="mb-1.5 block text-[13px] font-medium text-[#101827] dark:text-slate-200">Department / Service
+            <span class="text-hmc-critical">*</span></label>
+        <select [ngModel]="selectedDepartment" (ngModelChange)="onDeptChange($event)"
+            class="h-[41px] w-full rounded-[9px] cursor-pointer border border-[#d7e2ed] dark:border-slate-700 bg-white dark:bg-slate-800 px-4 text-[14px] text-[#172235] dark:text-slate-200 outline-none focus:border-[#0ea5e9]">
+            <option [ngValue]="null">Select department...</option>
+            @for (department of departments; track department.id || $index) {
+            <option [ngValue]="department">{{ department.name }}</option>
+            }
+        </select>
+    </div>
+
+    <div class="mt-5">
+        <label class="mb-1.5 block text-[13px] font-medium text-[#101827] dark:text-slate-200">Visit Reason <span
+                class="text-hmc-critical">*</span></label>
+        <textarea [ngModel]="reason" (ngModelChange)="onReasonInput($event)" rows="2"
+            placeholder="e.g. Sudden severe pain, Accident..."
+            class="w-full resize-y rounded-[9px] border border-[#d7e2ed] dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-3 text-[14px] leading-5 text-[#172235] dark:text-slate-200 outline-none transition focus:border-[#0ea5e9]"></textarea>
+    </div>
+
+    <div class="mt-5">
+        <label class="mb-1.5 block text-[13px] font-medium text-[#101827] dark:text-slate-200">Describe your symptoms
+            <span class="text-hmc-critical">*</span></label>
+        <textarea [ngModel]="symptoms" (ngModelChange)="onSymptomsInput($event)" rows="5"
+            placeholder="e.g. Severe chest pain radiating to my left arm..."
+            class="min-h-32 w-full resize-y rounded-[9px] border border-[#d7e2ed] dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-3 text-[14px] leading-5 text-[#172235] dark:text-slate-200 placeholder:text-[#91a4ba] dark:placeholder:text-slate-500 outline-none transition focus:border-[#0ea5e9] focus:ring-2 focus:ring-[#0ea5e9]/10"></textarea>
+    </div>
+
+    <div
+        class="mt-2 flex items-start gap-2.5 rounded-[9px] border border-[#b9e5ff] bg-[#f0faff] dark:border-sky-800 dark:bg-sky-500/5 px-3 py-2.5">
+        <div class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center text-[#0ea5e9]">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="7" width="14" height="12" rx="2"></rect>
+                <path d="M9 7V4h6v3"></path>
+                <path d="M9 11h.01M15 11h.01M9 15h6"></path>
+                <path d="M3 12h2M19 12h2"></path>
+            </svg>
+        </div>
+        <p class="text-[12px] leading-4.5 text-[#53708f] dark:text-slate-400"><span
+                class="font-semibold text-[#0b83c9] dark:text-sky-400">AI Triage Engine Active</span> — your urgency
+            score is derived from this description combined with your medical history.</p>
+    </div>
+
+    <div class="mt-6">
+        <label class="mb-1.5 block text-[13px] font-medium text-[#101827] dark:text-slate-200">Supporting Documents
+            (Optional)</label>
+        <label
+            class="flex min-h-37.5 cursor-pointer flex-col items-center justify-center rounded-[10px] border border-dashed border-[#c9d9e9] bg-white dark:bg-slate-900 transition hover:border-[#9fcfe7] hover:bg-[#fafdff] dark:hover:border-slate-600 dark:hover:bg-slate-800">
+            <input type="file" accept=".pdf,.jpg,.jpeg,.png" (change)="fileSelected.emit($event)" class="hidden">
+            <div
+                class="flex h-10 w-10 items-center justify-center rounded-full bg-[#eef4fa] dark:bg-slate-800 text-[#60758f] dark:text-slate-300">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path
+                        d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v8A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5v-10Z">
+                    </path>
+                    <path d="M3 10h18"></path>
+                </svg>
+            </div>
+            <span class="mt-3 text-[13px] font-medium text-[#172235] dark:text-slate-200">Upload a doctor's note or
+                medical scan</span>
+            <span class="mt-2 text-[12px] text-[#66809f] dark:text-slate-400">PDF, JPG or PNG · max 10 MB</span>
+            @if (fileName) {
+            <span class="mt-2 max-w-full truncate px-5 text-[11px] font-medium text-[#0ea5e9]">{{
+                fileName }}</span>
+            }
+        </label>
+    </div>
+
+    @if (!isEmergency) {
+    <div (click)="toggleEmergency.emit()"
+        class="mt-5 flex cursor-pointer items-start gap-3 rounded-[11px] border border-[#d7e2ed] dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-4 transition hover:border-[#f4a5a5] hover:bg-[#fffafa] dark:hover:border-red-900 dark:hover:bg-red-950/10">
+        <div
+            class="mt-0.5 flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full border-2 border-slate-300 transition-colors dark:border-slate-600">
+        </div>
+        <div>
+            <div class="flex items-center gap-2">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round" class="text-[#60758f] dark:text-slate-400">
+                    <path d="M10.3 3.6 2.9 17a2 2 0 0 0 1.8 3h14.6a2 2 0 0 0 1.8-3L13.7 3.6a2 2 0 0 0-3.4 0Z"></path>
+                    <path d="M12 9v4"></path>
+                    <path d="M12 17h.01"></path>
+                </svg>
+                <span class="text-[13px] font-semibold text-[#172235] dark:text-slate-200">I am experiencing a severe
+                    emergency and am heading to the hospital now</span>
+            </div>
+            <p class="mt-1 ml-5.75 text-[11px] leading-4.5 text-[#66809f] dark:text-slate-400">Check this only if
+                you are on your way to the hospital right now. Emergency staff will be notified immediately.</p>
+        </div>
+    </div>
+    }
+
+    @if (isEmergency) {
+    <div
+        class="mt-5 relative flex items-start gap-3 rounded-[11px] border border-[#ff6b6b] bg-[#fff6f6] dark:border-red-700 dark:bg-red-950/20 px-4 py-4">
+        <div
+            class="mt-0.5 flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full border-2 border-[#e5232d] bg-[#e5232d] transition-colors">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 6 9 17l-5-5"></path>
+            </svg>
+        </div>
+        <div class="min-w-0 flex-1 pr-6">
+            <div class="flex items-center gap-2">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round" class="text-[#e5232d]">
+                    <path d="M10.3 3.6 2.9 17a2 2 0 0 0 1.8 3h14.6a2 2 0 0 0 1.8-3L13.7 3.6a2 2 0 0 0-3.4 0Z"></path>
+                    <path d="M12 9v4"></path>
+                    <path d="M12 17h.01"></path>
+                </svg>
+                <span class="text-[13px] font-semibold text-[#101827] dark:text-white">I am experiencing a severe
+                    emergency and am heading to the hospital now</span>
+            </div>
+            <p class="mt-1 ml-5.75 text-[11px] leading-4.5 text-[#ef3030]">Submitting will instantly alert
+                emergency staff and reception to prepare for your arrival. No scheduling required.</p>
+        </div>
+        <button type="button" (click)="cancelEmergency.emit($event)"
+            class="absolute right-3 top-3 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-[#b94a4a] transition hover:bg-red-100 hover:text-[#e5232d] dark:hover:bg-red-900/30">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round">
+                <path d="M6 6l12 12"></path>
+                <path d="M18 6L6 18"></path>
+            </svg>
+        </button>
+    </div>
+    }
+
+    <div class="mt-7 flex items-center justify-between gap-3">
+        <button type="button" (click)="goBack.emit()"
+            class="flex h-9 cursor-pointer items-center gap-2 rounded-[8px] border border-[#dce5ef] dark:border-slate-700 bg-white dark:bg-slate-800 px-4 text-[13px] font-medium text-[#172235] dark:text-slate-200 hover:bg-[#f6f8fb] dark:hover:bg-slate-700"><span
+                class="text-[16px] leading-none">‹</span><span>Back</span></button>
+        <button type="button" (click)="submitUrgent.emit()" [disabled]="!canSubmitEmergency()"
+            class="flex min-h-9.5 cursor-pointer items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-[13px] font-semibold text-white shadow-sm transition-all disabled:cursor-not-allowed disabled:opacity-50"
+            [ngClass]="canSubmitEmergency() ? 'bg-red-500 hover:bg-red-600 shadow-red-200' : 'bg-slate-300 dark:bg-slate-700'">
+            @if (!isSubmitting) {
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10.3 3.6 2.9 17a2 2 0 0 0 1.8 3h14.6a2 2 0 0 0 1.8-3L13.7 3.6a2 2 0 0 0-3.4 0Z"></path>
+                <path d="M12 9v4"></path>
+                <path d="M12 17h.01"></path>
+            </svg>
+            }
+            @if (isSubmitting) {
+            <svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" class="opacity-30"></circle>
+                <path d="M21 12a9 9 0 0 1-9 9" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+            </svg>
+            }
+            <span>{{ isSubmitting ? 'Submitting...' : 'Alert Hospital & Submit' }}</span>
+        </button>
+    </div>
+</section>

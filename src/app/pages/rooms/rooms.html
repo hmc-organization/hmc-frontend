@@ -1,0 +1,25 @@
+@if (isLoading) {
+<div class="h-full overflow-y-auto p-4 sm:p-6">
+    <app-room-page-skeleton />
+</div>
+} @else {
+<div class="h-full flex flex-col p-4 sm:p-6">
+    <div class="flex-1 flex flex-col overflow-hidden">
+        <app-room-table [rooms]="rooms" [departments]="departments" [doctors]="doctors" [stats]="stats"
+            [totalElements]="totalElements" [totalPages]="totalPages" [currentPage]="currentPage"
+            [(pageSize)]="pageSize" [(searchQuery)]="searchQuery" [(selectedDepartmentId)]="selectedDepartmentId"
+            [(selectedType)]="selectedType" [isLoading]="isLoading" (search)="onSearch()"
+            (filterChange)="onFilterChange()" (pageChange)="changePage($event)" (edit)="openEditModal($event)"
+            (delete)="onDeleteRoom($event)" (add)="openAddModal()" (viewBeds)="openBedsModal($event)">
+        </app-room-table>
+    </div>
+</div>
+
+<app-room-form-modal [isOpen]="isModalOpen" [mode]="modalMode" [roomData]="selectedRoom" [departments]="departments"
+    [rooms]="allRooms" [doctors]="doctors" [urgencyRoomNames]="urgencyRoomNames" (close)="closeModal()"
+    (submitForm)="handleSaveRoom($event)">
+</app-room-form-modal>
+
+<app-bed-management-modal [isOpen]="isBedsModalOpen" [room]="roomForBeds" (close)="closeBedsModal()">
+</app-bed-management-modal>
+}

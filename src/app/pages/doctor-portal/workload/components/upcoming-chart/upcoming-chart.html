@@ -1,0 +1,43 @@
+<div class="mt-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
+    <div class="flex items-baseline gap-3 border-b border-slate-100 dark:border-slate-800 px-6 py-4">
+        <h2 class="text-base font-bold text-slate-800 dark:text-slate-100">Upcoming load</h2>
+        <span class="text-xs text-slate-500 dark:text-slate-400">Booked appointments · next 7 days</span>
+    </div>
+
+    <div class="p-6">
+        @if (isLoading) {
+        <hlm-skeleton class="h-64 w-full rounded-lg dark:bg-slate-800" />
+        } @else if (days.length === 0) {
+        <p class="py-12 text-center text-sm text-slate-400 dark:text-slate-500">No booked appointments in the next 7 days.</p>
+        } @else {
+        <div class="relative ml-8 h-56">
+            @for (tick of axis.ticks; track tick) {
+            <div class="absolute inset-x-0 border-t border-dashed border-slate-200 dark:border-slate-800" [style.bottom.%]="percent(tick)">
+                <span class="absolute -left-8 w-6 -translate-y-1/2 text-right text-[11px] text-slate-400 dark:text-slate-500">{{ tick }}</span>
+            </div>
+            }
+
+            <div class="absolute inset-0 grid" [style.grid-template-columns]="columns">
+                @for (day of days; track $index) {
+                <div class="flex h-full flex-col items-center justify-end">
+                    @if (day.busiest) {
+                    <span class="mb-0.5 rounded-full bg-sky-700 px-2 py-0.5 text-[10px] font-bold text-white">Busiest</span>
+                    }
+                    <span class="mb-1 text-xs font-bold text-slate-800 dark:text-slate-100">{{ day.count }}</span>
+                    <div class="w-12 rounded-t-md md:w-14"
+                        [ngClass]="day.busiest ? 'bg-sky-700' : 'bg-sky-300'"
+                        [style.height.%]="percent(day.count)"
+                        [attr.title]="day.dayLabel + ' ' + (day.date | date: 'MMM') + ': ' + day.count + ' booked'"></div>
+                </div>
+                }
+            </div>
+        </div>
+
+        <div class="ml-8 mt-3 grid" [style.grid-template-columns]="columns">
+            @for (day of days; track $index) {
+            <span class="text-center text-xs text-slate-500 dark:text-slate-400">{{ day.dayLabel }}</span>
+            }
+        </div>
+        }
+    </div>
+</div>

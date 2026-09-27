@@ -1,0 +1,99 @@
+<div class="w-full animate-pulse" aria-label="Loading overview" role="status">
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div
+            class="rounded-[13px] border border-[#dbe4ed] bg-white px-6 py-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div class="flex items-center gap-4">
+                <hlm-skeleton class="size-16.25 rounded-[18px] dark:bg-slate-800" />
+                <div class="flex flex-1 flex-col gap-2">
+                    <hlm-skeleton class="h-5 w-44 dark:bg-slate-800" />
+                    <hlm-skeleton class="h-3 w-32 dark:bg-slate-800" />
+                </div>
+            </div>
+
+            <hlm-skeleton class="my-3.75 h-px w-full dark:bg-slate-800" />
+
+            <div class="grid grid-cols-1 gap-y-3 sm:grid-cols-2 sm:gap-x-8">
+                @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+                <div class="flex items-center gap-2.5">
+                    <hlm-skeleton class="size-8 rounded-[8px] dark:bg-slate-800" />
+                    <div class="flex flex-1 flex-col gap-1.5">
+                        <hlm-skeleton class="h-2 w-20 dark:bg-slate-800" />
+                        <hlm-skeleton class="h-3 w-28 dark:bg-slate-800" />
+                    </div>
+                </div>
+                }
+            </div>
+
+            <div class="mt-3.75 flex gap-2.5">
+                <hlm-skeleton class="h-8.25 flex-1 rounded-[8px] dark:bg-slate-800" />
+                <hlm-skeleton class="h-8.25 w-26 rounded-[8px] dark:bg-slate-800" />
+            </div>
+        </div>
+
+        <div class="rounded-[13px] bg-sky-500 px-6 py-6">
+            <div class="flex items-center justify-between">
+                <hlm-skeleton class="h-4 w-32 bg-white/30" />
+                <hlm-skeleton class="h-5 w-20 rounded-full bg-white/30" />
+            </div>
+            <div class="mt-6">
+                <hlm-skeleton class="h-8 w-40 bg-white/30" />
+                <hlm-skeleton class="mt-3 h-5 w-24 bg-white/30" />
+            </div>
+            <div class="mt-7 flex items-center gap-3 rounded-[13px] bg-white/10 px-3 py-2.5">
+                <hlm-skeleton class="size-12 rounded-full bg-white/30" />
+                <div class="flex flex-col gap-2">
+                    <hlm-skeleton class="h-4 w-32 bg-white/30" />
+                    <hlm-skeleton class="h-3 w-24 bg-white/30" />
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+
+        <div
+            class="flex flex-col rounded-[13px] border border-[#dbe4ed] bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+
+            <div class="flex flex-col gap-2">
+                <hlm-skeleton class="h-4 w-32 dark:bg-slate-800" />
+                <hlm-skeleton class="h-3 w-48 dark:bg-slate-800" />
+            </div>
+
+            <hlm-skeleton class="mt-8 min-h-57.5 w-full rounded-xl dark:bg-slate-800" />
+
+            <div class="mt-5 flex items-center justify-between border-t border-[#e5edf4] pt-4 dark:border-slate-800">
+                <div class="flex items-center gap-3">
+                    <hlm-skeleton class="size-9 rounded-xl dark:bg-slate-800" />
+                    <div class="flex flex-col gap-1.5">
+                        <hlm-skeleton class="h-3 w-28 dark:bg-slate-800" />
+                        <hlm-skeleton class="h-2 w-20 dark:bg-slate-800" />
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <hlm-skeleton class="h-5 w-16 dark:bg-slate-800" />
+                    <hlm-skeleton class="h-4 w-12 rounded-full dark:bg-slate-800" />
+                </div>
+            </div>
+        </div>
+
+        <div class="rounded-[13px] border border-[#dbe4ed] bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+            <hlm-skeleton class="h-4 w-36 dark:bg-slate-800" />
+
+            <div class="mt-6 flex flex-col gap-3">
+                @for (item of [1, 2, 3, 4]; track item) {
+                <div class="flex items-center gap-3 py-3 border-b border-[#dce5ed] dark:border-slate-800">
+                    <hlm-skeleton class="size-10 rounded-[12px] dark:bg-slate-800" />
+                    <div class="flex flex-1 flex-col gap-1.5">
+                        <hlm-skeleton class="h-3.5 w-40 dark:bg-slate-800" />
+                        <hlm-skeleton class="h-2.5 w-56 dark:bg-slate-800" />
+                    </div>
+                    <hlm-skeleton class="h-2.5 w-16 dark:bg-slate-800" />
+                </div>
+                }
+            </div>
+        </div>
+
+    </div>
+
+</div>

@@ -1,0 +1,46 @@
+@if (isOpen) {
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4"
+    (mousedown)="onBackdropClick($event)">
+    <div class="bg-white dark:bg-[#1e293b] rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-200 border border-transparent dark:border-slate-800">
+        <div class="px-6 py-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+            <h2 class="text-lg font-bold text-slate-800 dark:text-slate-100">Add allergy</h2>
+            <button type="button" (click)="close.emit()"
+                class="text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 rounded-full p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+                <lucide-icon [img]="CloseIcon" class="size-5"></lucide-icon>
+            </button>
+        </div>
+
+        <form (ngSubmit)="onSubmit()" class="px-6 py-5 space-y-5">
+            <div>
+                <label for="allergy-name" class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Allergy name</label>
+                <input hlmInput id="allergy-name" name="allergyName" type="text" [(ngModel)]="name" placeholder="e.g. Aspirin" maxlength="100"
+                    class="w-full h-10 shadow-sm border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white" />
+            </div>
+
+            <div>
+                <span class="block text-[13px] font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Severity</span>
+                <div class="grid grid-cols-3 gap-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-1">
+                    @for (item of severities; track item.value) {
+                    <button type="button" (click)="severity = item.value"
+                        class="h-8 rounded-md text-sm font-medium transition-colors cursor-pointer"
+                        [ngClass]="severity === item.value
+                            ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-white'
+                            : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white'">
+                        {{ item.label }}
+                    </button>
+                    }
+                </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-3">
+                <button hlmBtn variant="outline" type="button" (click)="close.emit()"
+                    class="cursor-pointer dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">Cancel</button>
+                <button hlmBtn variant="default" type="submit" [disabled]="!name.trim() || isSaving"
+                    class="bg-sky-500 hover:bg-sky-600 text-white cursor-pointer transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed">
+                    Add allergy
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+}

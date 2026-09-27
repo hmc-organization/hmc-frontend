@@ -1,0 +1,209 @@
+<div class="bg-[#f4f7fb] dark:bg-[#0f172a] text-[#0f172a] dark:text-slate-100 transition-colors min-h-screen">
+  <main class="px-5 pb-10 pt-6 md:px-8">
+
+    <!-- STEP INDICATOR -->
+    @if (currentStep >= 1 && currentStep !== 4) {
+    <div class="mx-auto mb-5.5 flex max-w-170 flex-col items-center">
+      <div class="flex items-center">
+        <div class="flex h-8 w-8 items-center justify-center rounded-full border-2"
+          [ngClass]="currentStep >= 1 ? 'border-[#0ea5e9] bg-[#e0f5ff] dark:bg-sky-500/10 text-[#0ea5e9]' : 'border-[#dce5ef] dark:border-slate-700 text-[#66809f] dark:text-slate-400'">
+          @if (currentStep <= 1) { <span>1</span>
+            } @else {
+            <span>✓</span>
+            }
+        </div>
+        <div class="h-0.5 w-10" [ngClass]="currentStep >= 2 ? 'bg-[#0ea5e9]' : 'bg-[#dce5ef] dark:bg-slate-700'">
+        </div>
+        <div class="flex h-8 w-8 items-center justify-center rounded-full border-2"
+          [ngClass]="currentStep >= 2 ? 'border-[#0ea5e9] bg-[#e0f5ff] dark:bg-sky-500/10 text-[#0ea5e9]' : 'border-[#dce5ef] dark:border-slate-700 text-[#66809f] dark:text-slate-400'">
+          2</div>
+        <div class="h-0.5 w-10" [ngClass]="currentStep >= 3 ? 'bg-[#0ea5e9]' : 'bg-[#dce5ef] dark:bg-slate-700'">
+        </div>
+        <div class="flex h-8 w-8 items-center justify-center rounded-full border-2"
+          [ngClass]="currentStep >= 3 ? 'border-[#0ea5e9] bg-[#e0f5ff] dark:bg-sky-500/10 text-[#0ea5e9]' : 'border-[#dce5ef] dark:border-slate-700 text-[#66809f] dark:text-slate-400'">
+          3</div>
+      </div>
+      <div class="mt-5 text-[12px] font-medium uppercase tracking-[0.5px] text-[#53708f] dark:text-slate-400">
+        @if (currentStep === 1) {
+        <span>Step 1 · Department &amp; Doctor</span>
+        }
+        @if (currentStep === 2) {
+        <span>Step 2 · Date &amp; Time</span>
+        }
+        @if (currentStep === 3) {
+        <span>Step 3 · Review</span>
+        }
+      </div>
+    </div>
+    }
+
+    <!-- COMPONENTS INJECTION -->
+    @if (currentStep === 0) {
+    <app-step-type (selectType)="selectAppointment($event)"></app-step-type>
+    }
+
+    @if (currentStep === 1) {
+    <app-step-department [departments]="departments" [departmentsError]="departmentsError"
+      [selectedDepartment]="selectedDepartment" [doctors]="doctors" [doctorsError]="doctorsError"
+      [isLoadingDoctors]="isLoadingDoctors" [selectedDoctor]="selectedDoctor"
+      (departmentChange)="onDepartmentChange($event)" (doctorSelect)="selectDoctor($event)"
+      (retryDepartments)="loadDepartments()" (retryDoctors)="loadDoctorsForDepartment(selectedDepartment!.id)"
+      (goBack)="goBack()" (goNext)="goToDateTime()"></app-step-department>
+    }
+
+    @if (currentStep === 2) {
+    <app-step-datetime [selectedDoctor]="selectedDoctor" [selectedDepartment]="selectedDepartment" [dates]="dates"
+      [visibleDates]="visibleDates" [selectedDate]="selectedDate" [timeSlots]="timeSlots" [selectedTime]="selectedTime"
+      [slotsError]="slotsError" [canMoveBack]="canMoveDateWindowBack" [canMoveForward]="canMoveDateWindowForward"
+      (moveWindow)="moveDateWindow($event)" (dateSelect)="selectDate($event)" (timeSelect)="selectTime($event)"
+      (retrySlots)="loadAvailableSlots(selectedDoctor!.id, selectedDate!.iso)" (goBack)="goBack()"
+      (goNext)="goToSummary()"></app-step-datetime>
+    }
+
+    @if (currentStep === 3) {
+    <app-step-summary [selectedDepartment]="selectedDepartment" [selectedDoctor]="selectedDoctor"
+      [selectedDate]="selectedDate" [selectedTime]="selectedTime" [isConfirming]="isConfirming" (goBack)="goBack()"
+      (confirm)="confirmBooking()"></app-step-summary>
+    }
+
+    @if (currentStep === 4) {
+    <app-step-urgent [departments]="departments" [selectedDepartment]="selectedDepartment" [reason]="urgentReason"
+      [symptoms]="urgentSymptoms" [isEmergency]="urgentEmergency" [fileName]="urgentFileName"
+      [isSubmitting]="isUrgentSubmitting" (departmentChange)="onDepartmentChange($event)"
+      (reasonChange)="urgentReason = $event" (symptomsChange)="urgentSymptoms = $event"
+      (toggleEmergency)="toggleEmergency()" (cancelEmergency)="cancelEmergencySelection($event)"
+      (fileSelected)="onUrgentFileSelected($event)" (goBack)="goBack()"
+      (submitUrgent)="alertHospitalAndSubmit()"></app-step-urgent>
+    }
+
+  </main>
+
+  <!-- CONFIRMATION MODAL -->
+  @if (showConfirmationModal && confirmedAppointment) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-[3px] px-4">
+    <div class="w-full max-w-102.5 overflow-hidden rounded-xl bg-white dark:bg-slate-900 shadow-2xl">
+      <div
+        class="relative bg-linear-to-b from-emerald-50 to-white dark:from-emerald-950 dark:to-slate-900 px-6 pt-7 pb-5 text-center">
+        <button type="button" (click)="closeModal()"
+          class="absolute right-3 top-3 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-gray-400 transition hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-slate-800">✕</button>
+        <div
+          class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-900">
+          <div class="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-400 text-white"><svg
+              xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="3">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6" />
+            </svg></div>
+        </div>
+        <h2 class="text-lg font-bold text-gray-800 dark:text-white">Appointment Confirmed!</h2>
+      </div>
+      <div class="border-t border-gray-100 dark:border-slate-800 px-5 py-3">
+        <div class="flex items-center justify-between border-b border-gray-100 dark:border-slate-800 py-2.5"><span
+            class="text-xs text-gray-400 dark:text-slate-500">Doctor</span><span
+            class="text-xs font-semibold text-gray-700 dark:text-slate-200">{{ confirmedAppointment.doctor }}</span>
+        </div>
+        <div class="flex items-center justify-between border-b border-gray-100 dark:border-slate-800 py-2.5"><span
+            class="text-xs text-gray-400 dark:text-slate-500">Date &amp; Time</span>
+          <div class="text-right">
+            <p class="text-xs font-semibold text-gray-700 dark:text-slate-200">{{ confirmedAppointment.date }}</p>
+            <p class="mt-0.5 text-[11px] text-blue-500">{{ confirmedAppointment.time }}</p>
+          </div>
+        </div>
+      </div>
+      <div class="px-5 pb-5">
+        <button type="button" (click)="viewAppointment()"
+          class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-sky-500 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-sky-600 active:scale-[0.99]">View
+          My Appointment</button>
+      </div>
+    </div>
+  </div>
+  }
+
+  <!-- EMERGENCY MODAL -->
+  @if (showEmergencyModal) {
+  <div class="fixed inset-0 z-9999 flex items-center justify-center bg-slate-900/60 backdrop-blur-[3px] px-4">
+    <div
+      class="w-full max-w-87.5 overflow-hidden rounded-[16px] border border-[#ffb2b2] bg-white shadow-[0_20px_60px_rgba(15,23,42,0.25)] dark:bg-slate-900">
+      <div class="px-6 pt-6 pb-5 text-center">
+        <div
+          class="mx-auto mb-5 flex h-13 w-13 items-center justify-center rounded-full bg-[#fde4e4] dark:bg-red-500/10">
+          <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="#ef3030" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.3 3.6 2.9 17a2 2 0 0 0 1.8 3h14.6a2 2 0 0 0 1.8-3L13.7 3.6a2 2 0 0 0-3.4 0Z"></path>
+            <path d="M12 9v4"></path>
+            <path d="M12 17h.01"></path>
+          </svg>
+        </div>
+        <h2 class="text-[17px] font-bold text-[#ef3030]">Emergency Staff Notified!</h2>
+        <p class="mx-auto mt-3 max-w-72.5 text-[12px] leading-5.25 text-[#66809f] dark:text-slate-400">Your request
+          has been sent immediately. Please <strong class="font-bold text-[#172235] dark:text-white">head to the
+            hospital right away.</strong> We are expecting you.</p>
+      </div>
+      <div class="px-5 pb-5">
+        <button type="button" (click)="closeEmergencyModal()"
+          class="flex h-8.5 w-full cursor-pointer items-center justify-center rounded-[7px] border border-[#ffb2b2] bg-white text-[12px] font-medium text-[#ef3030] transition hover:bg-[#fff5f5] active:scale-[0.99] dark:bg-slate-900 dark:hover:bg-red-950/20">Close</button>
+      </div>
+    </div>
+  </div>
+  }
+
+  <!-- ✅ URGENT SUCCESS / AI TRIAGE NOTIFICATION MODAL -->
+  @if (showUrgentSuccessModal) {
+  <div class="fixed inset-0 z-9999 flex items-center justify-center bg-slate-900/60 backdrop-blur-[3px] px-4">
+    <div
+      class="w-full max-w-87.5 overflow-hidden rounded-[16px] border border-[#0ea5e9] bg-white shadow-[0_20px_60px_rgba(15,23,42,0.25)] dark:bg-slate-900">
+      <div class="px-6 pt-6 pb-5 text-center">
+        <div
+          class="mx-auto mb-5 flex h-13 w-13 items-center justify-center rounded-full bg-[#e0f5ff] dark:bg-sky-500/10">
+          <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+          </svg>
+        </div>
+        <h2 class="text-[17px] font-bold text-[#0ea5e9]">Request Registered Successfully!</h2>
+        <p class="mx-auto mt-3 max-w-72.5 text-[12px] leading-5.25 text-[#66809f] dark:text-slate-400">
+          Your urgent request has been saved and is currently being processed by AI Triage.
+          <strong class="font-bold text-[#172235] dark:text-white">You will receive a notification with your scheduled
+            time slot starting from tomorrow.</strong>
+        </p>
+      </div>
+      <div class="px-5 pb-5">
+        <button type="button" (click)="closeUrgentSuccessModal()"
+          class="flex h-8.5 w-full cursor-pointer items-center justify-center rounded-[7px] border border-[#0ea5e9] bg-sky-500 text-[12px] font-medium text-white transition hover:bg-sky-600 active:scale-[0.99]">Go
+          to My Appointments</button>
+      </div>
+    </div>
+  </div>
+  }
+
+  <!-- ALREADY NOTIFIED MODAL (CONFLICT 409) -->
+  @if (showAlreadyNotifiedModal) {
+  <div class="fixed inset-0 z-9999 flex items-center justify-center bg-slate-900/60 backdrop-blur-[3px] px-4">
+    <div
+      class="w-full max-w-87.5 overflow-hidden rounded-[16px] border border-[#f5a623] bg-white shadow-[0_20px_60px_rgba(15,23,42,0.25)] dark:bg-slate-900">
+      <div class="px-6 pt-6 pb-5 text-center">
+        <div
+          class="mx-auto mb-5 flex h-13 w-13 items-center justify-center rounded-full bg-[#fff8eb] dark:bg-orange-500/10">
+          <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="#f5a623" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+        </div>
+        <h2 class="text-[17px] font-bold text-[#f5a623]">Already Notified!</h2>
+        <p class="mx-auto mt-3 max-w-72.5 text-[12px] leading-5.25 text-[#66809f] dark:text-slate-400">
+          You already have an active emergency request in this department. <strong
+            class="font-bold text-[#172235] dark:text-white">Our staff is expecting you.</strong>
+        </p>
+      </div>
+      <div class="px-5 pb-5">
+        <button type="button" (click)="closeAlreadyNotifiedModal()"
+          class="flex h-8.5 w-full cursor-pointer items-center justify-center rounded-[7px] border border-[#f5a623] bg-white text-[12px] font-medium text-[#f5a623] transition hover:bg-[#fff8eb] active:scale-[0.99] dark:bg-slate-900 dark:hover:bg-orange-950/20">Go
+          to My Appointments</button>
+      </div>
+    </div>
+  </div>
+  }
+
+</div>

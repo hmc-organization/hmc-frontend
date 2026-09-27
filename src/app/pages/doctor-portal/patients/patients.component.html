@@ -1,0 +1,64 @@
+<div class="h-full flex flex-col p-6">
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 mb-6 w-full">
+        @if (isLoading) {
+        <hlm-skeleton class="h-5 w-24 dark:bg-slate-800" />
+        } @else {
+        <span class="text-sm font-medium text-slate-500 dark:text-slate-400">
+            {{ patients.length }} {{ patients.length === 1 ? 'patient' : 'patients' }}
+        </span>
+        }
+
+        <div class="relative w-full sm:w-96 flex items-center">
+            <lucide-icon [img]="SearchIcon"
+                class="absolute left-1.5 size-4 text-slate-400 pointer-events-none z-10"></lucide-icon>
+            <input hlmInput type="text" placeholder="Search by name or CIN..." [(ngModel)]="searchQuery"
+                (ngModelChange)="onSearchChange()"
+                class="w-full pl-10 pr-4 h-10 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-sm border-slate-200 dark:border-slate-800 rounded-md outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/20 focus-visible:border-sky-500 transition-all">
+        </div>
+    </div>
+
+    @if (isLoading) {
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+        @for (skeleton of [1, 2, 3, 4, 5, 6]; track $index) {
+        <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm">
+            <div class="flex items-center gap-3">
+                <hlm-skeleton class="size-11 rounded-xl dark:bg-slate-800" />
+                <div>
+                    <hlm-skeleton class="h-4 w-32 dark:bg-slate-800" />
+                    <hlm-skeleton class="mt-2 h-3 w-20 dark:bg-slate-800" />
+                </div>
+            </div>
+            <div class="mt-5 space-y-3">
+                <hlm-skeleton class="h-4 w-full dark:bg-slate-800" />
+                <hlm-skeleton class="h-4 w-full dark:bg-slate-800" />
+                <hlm-skeleton class="h-4 w-full dark:bg-slate-800" />
+            </div>
+            <div class="mt-4 grid grid-cols-3 gap-2">
+                <hlm-skeleton class="h-11 w-full rounded-lg dark:bg-slate-800" />
+                <hlm-skeleton class="h-11 w-full rounded-lg dark:bg-slate-800" />
+                <hlm-skeleton class="h-11 w-full rounded-lg dark:bg-slate-800" />
+            </div>
+            <div class="mt-5 grid grid-cols-2 gap-3">
+                <hlm-skeleton class="h-10 w-full rounded-lg dark:bg-slate-800" />
+                <hlm-skeleton class="h-10 w-full rounded-lg dark:bg-slate-800" />
+            </div>
+        </div>
+        }
+    </div>
+    } @else if (patients.length === 0) {
+    <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-6 py-12 text-center text-slate-500 dark:text-slate-400 shadow-sm">
+        No patients found. Try adjusting your search.
+    </div>
+    } @else {
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+        @for (patient of patients; track patient.id) {
+        <app-patient-card [patient]="patient" (summary)="openSummary($event)" (records)="openRecords($event)">
+        </app-patient-card>
+        }
+    </div>
+    }
+</div>
+
+<app-patient-summary-dialog [isOpen]="isSummaryOpen" [patient]="selectedPatient" [isLoading]="isSummaryLoading" (close)="closeSummary()"
+    (openRecords)="openRecords($event)">
+</app-patient-summary-dialog>

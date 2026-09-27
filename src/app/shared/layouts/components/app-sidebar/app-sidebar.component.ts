@@ -13,21 +13,26 @@ import {
   Cpu,
   ShieldCheck,
   Building,
+  Building2,
   Stethoscope,
   ClipboardList,
   LayoutDashboard,
+  LayoutGrid,
   Users,
   Activity,
   CalendarDays,
   Timer,
   CalendarClock,
-  UserPlus,
   Gauge,
+  BedDouble,
+  UserPlus,
 } from 'lucide-angular';
-import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
+
+import { HlmSidebarImports, HlmSidebarService } from '@spartan-ng/helm/sidebar';
 import { NavMainComponent } from '../nav-main/nav-main.component';
 import { NavUserComponent } from '../nav-user/nav-user.component';
 import { AuthService } from '../../../../core/services/auth/auth';
+import { WebsocketService } from '../../../../core/services/websocket/websocket';
 
 @Component({
   selector: 'spartan-app-sidebar-inset',
@@ -38,20 +43,20 @@ import { AuthService } from '../../../../core/services/auth/auth';
 })
 export class AppSidebarComponent {
   public authService = inject(AuthService);
+  public websocketService = inject(WebsocketService);
+  public sidebarService = inject(HlmSidebarService);
 
   readonly chevronsIcon = ChevronsUpDown;
 
   public mappedUser = computed(() => {
     const u = this.authService.getCurrentUser();
     if (!u) return null;
-    return {
-      name: u.name,
-      email: u.email,
-    };
+    return { name: u.name, email: u.email };
   });
 
   public workspaceConfig = computed(() => {
     const role = this.authService.getCurrentUser()?.role;
+
     switch (role) {
       case 'IT_DEV':
         return { label: 'WORKSPACE', title: 'IT Dev', icon: Cpu, menuLabel: 'DEV & SUPPORT' };
@@ -86,75 +91,86 @@ export class AppSidebarComponent {
 
   public navItems = computed(() => {
     const role = this.authService.getCurrentUser()?.role;
+    const unreadCount = this.websocketService.liveUnreadCount();
+    const badgeStr = unreadCount > 0 ? unreadCount.toString() : undefined;
+
     switch (role) {
       case 'IT_DEV':
         return [
-          { title: 'System Monitoring', url: '/it-admin/system-monitoring', icon: Gauge },
-          { title: 'Security Logs', url: '/it-admin/security-logs', icon: ShieldCheck },
-          { title: 'AI Module Settings', url: '/it-admin/ai-settings', icon: Cpu },
+          { title: 'System Overview', url: '/overview', icon: LayoutDashboard },
+          // Not built yet — hidden until they are (routes still exist).
+          // { title: 'System Monitoring', url: '/system-monitoring', icon: Gauge },
+          // { title: 'Security Logs', url: '/security-logs', icon: ShieldCheck },
+          // { title: 'AI Module Settings', url: '/ai-settings', icon: Cpu },
         ];
       case 'IT_MANAGER':
         return [
           { title: 'System Overview', url: '/overview', icon: LayoutDashboard },
-          { title: 'User Management', url: '/it-admin/user-management', icon: Users },
-          { title: 'Security Logs', url: '/it-admin/security-logs', icon: ShieldCheck },
-          { title: 'AI Module Settings', url: '/it-admin/ai-settings', icon: Cpu },
+          { title: 'User Management', url: '/users', icon: Users },
+          { title: 'Departments', url: '/departments', icon: Building2 },
+          { title: 'Rooms Management', url: '/rooms', icon: BedDouble },
+          // Not built yet — hidden until they are (routes still exist).
+          // { title: 'Security Logs', url: '/security-logs', icon: ShieldCheck },
+          // { title: 'AI Module Settings', url: '/ai-settings', icon: Cpu },
         ];
       case 'DIRECTOR':
         return [
           { title: 'Overview', url: '/overview', icon: LayoutDashboard },
-          { title: 'Statistics', url: '/director/statistics', icon: Activity },
-          { title: 'Payments', url: '/director/payments', icon: CreditCard },
-          { title: 'Staff Management', url: '/director/staff', icon: Users },
-          { title: 'Rooms & Departments', url: '/director/rooms', icon: Building },
+          { title: 'Departments', url: '/departments', icon: Building2 },
+          { title: 'Rooms Management', url: '/rooms', icon: BedDouble },
+          // Not built yet — hidden until they are (routes still exist).
+          // { title: 'Staff Management', url: '/staff', icon: Users },
+          // { title: 'Statistics', url: '/statistics', icon: Activity },
+          // { title: 'Payments', url: '/billing', icon: CreditCard },
         ];
       case 'DOCTOR':
         return [
-          { title: 'My Agenda', url: '/clinical/agenda', icon: CalendarDays },
-          { title: 'My Patients', url: '/clinical/patients', icon: Users },
-          { title: 'Medical Records', url: '/clinical/records', icon: Folder },
-          { title: 'AI Triage Queue', url: '/clinical/triage-queue', icon: Activity, badge: '4' },
-          { title: 'Prescriptions', url: '/clinical/prescriptions', icon: Pill },
-          { title: 'My Workload', url: '/clinical/workload', icon: Timer },
+          // Daily work
+          { title: 'My Agenda', url: '/appointments', icon: CalendarDays },
+          { title: 'My Patients', url: '/patients', icon: Users },
+          // Urgent care
+          { title: 'AI Triage Queue', url: '/triage-queue', icon: Activity, badge: '4' },
+          { title: 'Patient Flow Board', url: '/patient-flow', icon: LayoutGrid },
+          // Follow-up & insights
+          { title: 'Prescriptions', url: '/prescriptions', icon: Pill },
+          { title: 'My Workload', url: '/workload', icon: Timer },
         ];
       case 'RECEPTIONIST':
         return [
-          { title: 'Appointments', url: '/front-desk/appointments', icon: CalendarClock },
-          { title: 'Patient Directory', url: '/front-desk/patients', icon: Users },
-          {
-            title: 'Live Triage Queue',
-            url: '/front-desk/triage-queue',
-            icon: Activity,
-            badge: '4',
-          },
-          { title: 'Walk-in Registration', url: '/front-desk/registration', icon: UserPlus },
-          { title: 'Billing', url: '/front-desk/billing', icon: CreditCard },
-          { title: 'Notifications', url: '/front-desk/notifications', icon: Bell, badge: '2' },
+          { title: 'Overview', url: '/overview', icon: LayoutDashboard },
+          { title: 'Appointments', url: '/appointments', icon: CalendarClock },
+          { title: 'Patient Directory', url: '/patients', icon: Users },
+          { title: 'Live Triage Queue', url: '/triage-queue', icon: Activity, badge: '4' },
+          { title: 'Walk-in Registration', url: '/walk-in-registration', icon: UserPlus },
+          // Not built yet — hidden until it is (route still exists).
+          // { title: 'Billing', url: '/billing', icon: CreditCard },
+          { title: 'Notifications', url: '/notifications', icon: Bell, badge: badgeStr },
         ];
       case 'PATIENT':
       default:
         return [
-          { title: 'My Appointments', url: '/patient-portal/appointments', icon: Calendar },
-          { title: 'Medical Records', url: '/patient-portal/records', icon: Folder },
-          { title: 'Prescriptions', url: '/patient-portal/prescriptions', icon: Pill },
-          { title: 'Payments', url: '/patient-portal/payments', icon: CreditCard },
-          { title: 'Notifications', url: '/patient-portal/notifications', icon: Bell, badge: '2' },
+          { title: 'Overview', url: '/overview', icon: LayoutDashboard },
+          {
+            title: 'Appointments',
+            icon: Calendar,
+            items: [
+              { title: 'My Appointments', url: '/patient/appointments' },
+              { title: 'Book Appointment', url: '/patient/appointments/book' },
+            ],
+          },
+          // Not built yet — hidden until they are (routes still exist).
+          // { title: 'Medical Records', url: '/patient/records', icon: Folder },
+          { title: 'Prescriptions', url: '/patient/prescriptions', icon: Pill },
+          // { title: 'Payments', url: '/patient/billing', icon: CreditCard },
+          { title: 'Notifications', url: '/patient/notifications', icon: Bell, badge: badgeStr },
         ];
     }
   });
 
   getBottomNav() {
     return [
-      {
-        title: 'Support',
-        url: '/support',
-        icon: LifeBuoy,
-      },
-      {
-        title: 'Feedback',
-        url: '/feedback',
-        icon: MessageSquare,
-      },
+      { title: 'Support', url: '/support', icon: LifeBuoy },
+      { title: 'Feedback', url: '/feedback', icon: MessageSquare },
     ];
   }
 }

@@ -1,0 +1,41 @@
+<div class="flex flex-col p-6">
+    <app-agenda-alerts></app-agenda-alerts>
+
+    <app-consultation-header [scheduledTime]="session?.scheduledTime ?? ''"
+        [elapsed]="elapsed" [isLoading]="isLoading" (scheduleFollowUp)="isFollowUpOpen = true"
+        (endConsultation)="isEndDialogOpen = true">
+    </app-consultation-header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 items-start">
+        <div class="lg:col-span-2">
+            <app-patient-panel [session]="session" [isLoading]="isLoading" [isSavingVitals]="isSavingVitals"
+                [isUploading]="isUploading" (saveVitals)="saveVitals($event)" (vitalsDirty)="vitalsDirty = $event"
+                (insertDocument)="insertDocument($event)" (downloadDocument)="downloadDocument($event)" (openDocument)="openDocument($event)">
+            </app-patient-panel>
+        </div>
+
+        <div class="lg:col-span-3">
+            <app-clinical-notes [notes]="notes" [savedAt]="notesSavedAt" [isDirty]="notesDirty"
+                [isSaving]="isSavingNotes" [isLoading]="isLoading" (notesChange)="onNotesChange($event)"
+                (save)="saveNotes()" (addPrescription)="isPrescriptionOpen = true"
+                (addAllergy)="isAllergyOpen = true">
+            </app-clinical-notes>
+        </div>
+    </div>
+</div>
+
+<app-end-consultation-dialog [isOpen]="isEndDialogOpen" [hasUnsavedChanges]="hasUnsavedChanges" [isEnding]="isEnding"
+    (close)="isEndDialogOpen = false" (confirm)="confirmEnd()">
+</app-end-consultation-dialog>
+
+<app-follow-up-dialog [isOpen]="isFollowUpOpen" [appointmentId]="appointmentId" [patientName]="session?.patient?.name ?? ''" [doctorId]="doctorId"
+    (close)="isFollowUpOpen = false">
+</app-follow-up-dialog>
+
+<app-add-allergy-dialog [isOpen]="isAllergyOpen" [isSaving]="isSavingAllergy" (close)="isAllergyOpen = false"
+    (add)="addAllergy($event)">
+</app-add-allergy-dialog>
+
+<app-prescription-dialog [isOpen]="isPrescriptionOpen" [patientName]="session?.patient?.name ?? ''"
+    [isSaving]="isSavingPrescription" (close)="isPrescriptionOpen = false" (issue)="issuePrescription($event)">
+</app-prescription-dialog>

@@ -1,0 +1,136 @@
+<div class="flex flex-col sm:flex-row items-center justify-between gap-4 mb-6 w-full">
+    <h2 class="text-base font-bold text-slate-800 dark:text-slate-100">Today's consultations</h2>
+
+    <div class="flex flex-col sm:flex-row items-center gap-3">
+        <div class="inline-flex h-10 items-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-1 shadow-sm">
+            @for (tab of tabs; track tab.value) {
+            <button type="button" (click)="typeChange.emit(tab.value)"
+                class="h-full px-3 rounded-md text-sm font-medium transition-colors cursor-pointer"
+                [ngClass]="selectedType === tab.value
+                    ? 'bg-sky-500 text-white shadow-sm'
+                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white'">
+                {{ tab.label }}
+            </button>
+            }
+        </div>
+
+        <div class="inline-flex h-10 items-center gap-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 shadow-sm">
+            <button type="button" (click)="dateChange.emit(-1)" title="Previous day"
+                class="text-slate-400 hover:text-sky-500 transition-colors cursor-pointer">
+                <lucide-icon [img]="PrevIcon" class="size-4"></lucide-icon>
+            </button>
+            <span class="text-sm font-medium text-slate-700 dark:text-slate-200 whitespace-nowrap">
+                {{ selectedDate | date: 'EEE, d MMM y' }}
+            </span>
+            <button type="button" (click)="dateChange.emit(1)" title="Next day"
+                class="text-slate-400 hover:text-sky-500 transition-colors cursor-pointer">
+                <lucide-icon [img]="NextIcon" class="size-4"></lucide-icon>
+            </button>
+        </div>
+    </div>
+</div>
+
+<div
+    class="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 flex-1 flex flex-col overflow-hidden transition-colors">
+    <div class="overflow-x-auto flex-1" hlmTableContainer>
+        <table hlmTable class="w-full text-left text-sm whitespace-nowrap">
+            <thead hlmTHead
+                class="uppercase text-[11px] font-bold tracking-widest text-slate-400 dark:text-slate-500 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50">
+                <tr hlmTr>
+                    <th hlmTh class="px-6 py-4 font-semibold">TIME</th>
+                    <th hlmTh class="px-6 py-4 font-semibold">PATIENT</th>
+                    <th hlmTh class="px-6 py-4 font-semibold text-right">ACTION</th>
+                </tr>
+            </thead>
+            <tbody hlmTBody class="divide-y divide-slate-100 dark:divide-slate-800/50">
+                @if (isLoading) {
+                @for (skeleton of [1, 2, 3, 4, 5]; track $index) {
+                <tr hlmTr>
+                    <td hlmTd class="px-6 py-4">
+                        <hlm-skeleton class="h-4 w-12 dark:bg-slate-800" />
+                    </td>
+                    <td hlmTd class="px-6 py-4">
+                        <div class="flex items-center gap-3">
+                            <hlm-skeleton class="size-9 rounded-xl dark:bg-slate-800" />
+                            <div>
+                                <hlm-skeleton class="h-4 w-32 dark:bg-slate-800" />
+                                <hlm-skeleton class="mt-1.5 h-4 w-20 rounded-full dark:bg-slate-800" />
+                            </div>
+                        </div>
+                    </td>
+                    <td hlmTd class="px-6 py-4">
+                        <div class="flex justify-end"><hlm-skeleton class="h-6 w-16 rounded-full dark:bg-slate-800" /></div>
+                    </td>
+                </tr>
+                }
+                } @else {
+                @if (appointments.length === 0) {
+                <tr hlmTr>
+                    <td hlmTd colspan="3" class="px-6 py-12 text-center text-slate-500 dark:text-slate-400">
+                        No consultations scheduled for this day.
+                    </td>
+                </tr>
+                }
+
+                @for (appointment of appointments; track appointment.id) {
+                <tr hlmTr [ngClass]="isHighlighted(appointment) ? 'bg-sky-50/70 dark:bg-sky-500/5' : ''">
+                    <td hlmTd class="px-6 py-4">
+                        <div class="font-mono text-xs font-medium text-slate-400 dark:text-slate-500">{{ formatTime(appointment.appointmentTime) }}</div>
+                        <div class="text-[11px] text-slate-400 dark:text-slate-500">{{ appointment.appointmentDate | date: 'd MMM' }}</div>
+                    </td>
+
+                    <td hlmTd class="px-6 py-4">
+                        <div class="flex items-center gap-3">
+                            <div class="flex size-9 shrink-0 items-center justify-center rounded-xl text-xs font-bold"
+                                [ngClass]="isHighlighted(appointment)
+                                    ? 'bg-sky-100 text-sky-600 dark:bg-sky-500/20'
+                                    : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'">
+                                {{ getInitials(appointment.patientName) }}
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-semibold"
+                                        [ngClass]="isHighlighted(appointment) ? 'text-sky-600 dark:text-sky-400' : 'text-slate-700 dark:text-slate-200'">
+                                        {{ appointment.patientName }}
+                                    </span>
+                                    @if (isHighlighted(appointment)) {
+                                    <span class="rounded-full bg-sky-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+                                        {{ appointment.status === 'IN_PROGRESS' ? 'In session' : 'Next' }}
+                                    </span>
+                                    }
+                                </div>
+                                <div class="mt-1 flex items-center gap-2">
+                                    <span class="inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide"
+                                        [ngClass]="getTypeClass(appointment.type)">
+                                        {{ getTypeLabel(appointment.type) }}
+                                    </span>
+                                    @if (appointment.reason) {
+                                    <span class="max-w-xs truncate text-xs text-slate-400 dark:text-slate-500">{{ appointment.reason }}</span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <td hlmTd class="px-6 py-4 text-right">
+                        @if (isActionable(appointment)) {
+                        <button hlmBtn variant="default" [disabled]="startingId === appointment.id" (click)="onStart(appointment)"
+                            class="h-10 px-5 inline-flex items-center gap-2 bg-sky-500 hover:bg-sky-600 text-white rounded-lg shadow-sm cursor-pointer transition-colors font-medium disabled:opacity-60">
+                            <lucide-icon [img]="StartIcon" class="size-4"></lucide-icon>
+                            {{ appointment.status === 'IN_PROGRESS' ? 'Resume' : 'Start' }}
+                            <lucide-icon [img]="ArrowIcon" class="size-4"></lucide-icon>
+                        </button>
+                        } @else {
+                        <div class="inline-flex items-center gap-2">
+                            <div class="size-2 rounded-full" [ngClass]="getStatusDotClass(appointment.status)"></div>
+                            <span class="font-medium text-xs" [ngClass]="getStatusTextClass(appointment.status)">{{ getStatusLabel(appointment.status) }}</span>
+                        </div>
+                        }
+                    </td>
+                </tr>
+                }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

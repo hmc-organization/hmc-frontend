@@ -125,9 +125,10 @@ export class UserManagementComponent implements OnInit {
           this.loadUsers();
         },
         error: (err) => {
-          console.error(err);
+          console.error('Create user payload:', dataToSend);
+          console.error('Create user backend response:', err.error ?? err);
           this.isLoading = false;
-          toast.error('Error creating user. Email might exist.');
+          toast.error(err.error?.message || 'Error creating user.');
           this.cdr.detectChanges();
         },
       });

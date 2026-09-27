@@ -41,19 +41,15 @@ export class RegisterComponent {
   readonly loaderIcon = LoaderCircle;
 
   registerForm: FormGroup = this.fb.group({
-    firstName: ['', Validators.required],
-    lastName: ['', Validators.required],
-    cin: ['', Validators.required],
+    firstName: ['', [Validators.required, Validators.pattern(/^[a-zA-ZÀ-ÿ\s'-]+$/)]],
+    lastName: ['', [Validators.required, Validators.pattern(/^[a-zA-ZÀ-ÿ\s'-]+$/)]],
+    cin: ['', [Validators.required, Validators.pattern(/^[A-Z0-9]{5,10}$/)]],
     dateOfBirth: ['', [Validators.required]],
     phone: ['', [Validators.required, Validators.pattern(/^\+?212[0-9]{9}$|^0[67][0-9]{8}$/)]],
     gender: ['', Validators.required],
     email: [
       '',
-      [
-        Validators.required,
-        Validators.email,
-        Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/),
-      ],
+      [Validators.email, Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)],
     ],
     password: ['', [Validators.required, Validators.minLength(8), Validators.pattern(/^[^<>]*$/)]],
   });
@@ -90,11 +86,19 @@ export class RegisterComponent {
   onSubmit() {
     if (this.registerForm.valid) {
       this.isLoading.set(true);
-      setTimeout(() => {
-        this.isLoading.set(false);
-        toast.success('Account created successfully. Please login.');
-        this.router.navigate(['/login']);
-      }, 1000);
+
+      this.authService.register(this.registerForm.value).subscribe({
+        next: (response: any) => {
+          this.isLoading.set(false);
+          toast.success(response.message || 'Account created successfully. Please login.');
+          this.router.navigate(['/login']);
+        },
+        error: (err) => {
+          this.isLoading.set(false);
+          const errorMsg = err.error?.message || 'Registration failed.';
+          toast.error(errorMsg);
+        },
+      });
     } else {
       this.registerForm.markAllAsTouched();
       toast.warning('Please fill in all required fields correctly.');

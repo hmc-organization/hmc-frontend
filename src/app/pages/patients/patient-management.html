@@ -1,0 +1,28 @@
+<section class="flex h-full min-h-0 flex-col gap-6 p-4 sm:p-6 lg:p-8 bg-slate-50/50 dark:bg-[#0f172a]">
+
+  <!-- Search & Filters -->
+  <div class="flex items-center justify-between gap-4">
+    <label class="relative block w-full max-w-md">
+      <lucide-icon [img]="SearchIcon"
+        class="absolute left-1.5 top-1/2 -translate-y-1/2 size-4 text-slate-400"></lucide-icon>
+      <input [(ngModel)]="searchQuery" (keyup.enter)="onSearch()" type="search"
+        placeholder="Search by name, phone or CIN..."
+        class="h-11 w-full rounded-lg border border-slate-200 bg-white pl-10 pr-4 text-sm shadow-sm transition-colors placeholder:text-slate-400 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 dark:border-slate-800 dark:bg-slate-900 dark:text-white dark:focus:border-sky-500" />
+    </label>
+    <button type="button" (click)="openCreateModal()" aria-label="New patient"
+      class="flex shrink-0 items-center justify-center gap-2 rounded-lg bg-sky-500 px-3 py-2.5 text-sm font-medium text-white shadow-sm transition-all hover:bg-sky-600 focus:ring-2 focus:ring-sky-500/50 cursor-pointer sm:px-5">
+      <lucide-icon [img]="PlusIcon" class="size-4"></lucide-icon>
+      <span class="hidden whitespace-nowrap sm:inline">New patient</span>
+    </button>
+  </div>
+
+  <!-- Table Content -->
+  <app-patient-table [patients]="patients" [totalPages]="totalPages" [currentPage]="currentPage" [isLoading]="isLoading"
+    (pageChange)="changePage($event)" (view)="openShowModal($event)" (edit)="openEditModal($event)">
+  </app-patient-table>
+
+  <!-- Modal -->
+  <app-patient-form-modal [isOpen]="isModalOpen" [mode]="modalMode" [patientData]="selectedPatient"
+    [isSaving]="isSaving" (close)="closeModal()" (submitForm)="submitPatient($event)">
+  </app-patient-form-modal>
+</section>
