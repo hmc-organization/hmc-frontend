@@ -11,6 +11,7 @@ export interface WorkloadStatsDTO {
 }
 
 export interface WorkloadDayDTO {
+  date: string;
   label: string;
   completed: number;
   cancelled: number;

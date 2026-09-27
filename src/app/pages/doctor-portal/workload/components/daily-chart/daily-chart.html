@@ -33,7 +33,7 @@
 
         <div class="ml-8 mt-3 grid" [style.grid-template-columns]="columns">
             @for (day of days; track $index) {
-            <span class="truncate text-center text-[11px] text-slate-500 dark:text-slate-400">{{ day.label }}</span>
+            <span class="truncate text-center text-[11px] text-slate-500 dark:text-slate-400">{{ displayLabel(day, $index) }}</span>
             }
         </div>
         }

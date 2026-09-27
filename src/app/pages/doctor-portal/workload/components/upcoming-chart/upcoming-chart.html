@@ -27,7 +27,7 @@
                     <div class="w-12 rounded-t-md md:w-14"
                         [ngClass]="day.busiest ? 'bg-sky-700' : 'bg-sky-300'"
                         [style.height.%]="percent(day.count)"
-                        [attr.title]="day.dayLabel + ' ' + (day.date | date: 'd MMM') + ': ' + day.count + ' booked'"></div>
+                        [attr.title]="day.dayLabel + ' ' + (day.date | date: 'MMM') + ': ' + day.count + ' booked'"></div>
                 </div>
                 }
             </div>
@@ -35,7 +35,7 @@
 
         <div class="ml-8 mt-3 grid" [style.grid-template-columns]="columns">
             @for (day of days; track $index) {
-            <span class="text-center text-xs text-slate-500 dark:text-slate-400">{{ day.dayLabel }} {{ day.date | date: 'd' }}</span>
+            <span class="text-center text-xs text-slate-500 dark:text-slate-400">{{ day.dayLabel }}</span>
             }
         </div>
         }
