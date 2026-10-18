@@ -8,7 +8,7 @@ on:
     branches:
       - staging # Validation par scan Trivy lors d'une PR vers staging
   schedule:
-    - cron: '59 22 * * *' # Scan automatique nocturne à 23h59 (heure marocaine / UTC+1)
+    - cron: '59 22 * * *' # Scan automatique nocturne ï¿½ 23h59 (heure marocaine / UTC+1)
 
 jobs:
   build-and-push-staging:
@@ -37,13 +37,13 @@ jobs:
           load: true # Rend l'image disponible localement dans le runner pour Trivy
           tags: ghcr.io/hmc-organization/hmc-frontend:staging
 
-      # 2. Scan de sécurité Trivy de l'image Nginx/Angular (Bloquant sur CRITICAL)
+      # 2. Scan de sï¿½curitï¿½ Trivy de l'image Nginx/Angular (Bloquant sur CRITICAL)
       - name: Run Trivy vulnerability scanner
         uses: aquasecurity/trivy-action@master
         with:
           image-ref: 'ghcr.io/hmc-organization/hmc-frontend:staging'
           format: 'table'
-          exit-code: '1' # Bloque le pipeline si une faille CRITICAL est trouvée
+          exit-code: '1' # Bloque le pipeline si une faille CRITICAL est trouvï¿½e
           ignore-unfixed: true
           vuln-type: 'os,library'
           severity: 'CRITICAL' # Ciblage exclusif des failles CRITICAL pour le blocage
