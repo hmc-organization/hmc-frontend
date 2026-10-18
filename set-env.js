@@ -6,8 +6,8 @@ dotenv.config();
 const targetPathDev = './src/environments/environment.development.ts';
 const targetPathProd = './src/environments/environment.ts';
 
-const backendUrl = process.env.BACKEND_URL || 'http://localhost:8080';
-const apiUrl = `${backendUrl}/api`;
+const backendUrl = 'http://' + window.location.hostname + ':8080';
+const apiUrl = backendUrl + '/api';
 
 const envConfigFile = `
 export const environment = {
