@@ -6,8 +6,8 @@ dotenv.config();
 const targetPathDev = './src/environments/environment.development.ts';
 const targetPathProd = './src/environments/environment.ts';
 
-const backendUrl = 'http://' + window.location.hostname + ':8080';
-const apiUrl = backendUrl + '/api';
+const backendUrl = '';
+const apiUrl = '/api';
 
 const envConfigFile = `
 export const environment = {
@@ -24,7 +24,7 @@ fs.writeFile(targetPathDev, envConfigFile, function (err) {
     console.error(err);
     throw err;
   } else {
-    console.log(`✅ Angular environment.development.ts generated correctly at ${targetPathDev}`);
+    console.log(`✅ environment.development.ts generated`);
   }
 });
 
@@ -33,6 +33,6 @@ fs.writeFile(targetPathProd, envConfigFile, function (err) {
     console.error(err);
     throw err;
   } else {
-    console.log(`✅ Angular environment.ts generated correctly at ${targetPathProd} \n`);
+    console.log(`✅ environment.ts generated`);
   }
 });
